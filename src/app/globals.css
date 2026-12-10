@@ -1,6 +1,20 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary-purple: #A48FF5;
+  --color-dark-purple: #120339;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #A48FF5;
+  --color-background-primary: #120339;
+  --color-background-secondary: #000000;
+  --font-heading: var(--font-poppins), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-accent: var(--font-montserrat), sans-serif;
+  --radius-card: 12px;
+  --radius-button: 16px;
+}
 
 :root {
   --foreground-rgb: 255, 255, 255;
