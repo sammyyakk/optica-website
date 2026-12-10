@@ -23,12 +23,12 @@ export default function EventCover({
   imgClassName?: string;
 }) {
   return (
-    <div className={clsx("relative overflow-hidden bg-ink", className)}>
+    <div className={clsx("relative overflow-hidden bg-ink/60", className)}>
       {src ? (
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} data-parallax={parallax ? "" : undefined} className={clsx("object-cover", parallax && "scale-110", imgClassName)} />
       ) : (
-        <div aria-hidden className="absolute inset-0 flex items-end bg-ink-raised/60 p-4">
-          <span className="font-display text-[clamp(2.5rem,8vw,5rem)] font-bold uppercase leading-none tracking-tight text-violet/25">{label}</span>
+        <div aria-hidden className="absolute inset-0 flex items-end bg-[linear-gradient(140deg,rgb(111_76_255/0.35),rgb(233_30_99/0.12)_70%,rgb(8_2_26/0.6))] p-4">
+          <span aria-hidden className="font-display text-[clamp(2.5rem,8vw,5rem)] font-bold uppercase leading-none tracking-tight text-violet-soft/35 glow-text">{label}</span>
         </div>
       )}
     </div>

@@ -17,7 +17,7 @@ export default function Countdown({ target, label, closedLabel = "Registration c
     return (
       <div>
         <p className="eyebrow mb-3">{label}</p>
-        <p className="font-display text-3xl font-semibold text-paper">{closedLabel}</p>
+        <p className="font-display text-3xl font-semibold text-paper"><span className="text-spectrum">{closedLabel}</span></p>
       </div>
     );
   }
@@ -31,10 +31,10 @@ export default function Countdown({ target, label, closedLabel = "Registration c
   return (
     <div>
       <p className="eyebrow mb-3">{label}</p>
-      <div className="flex gap-5 sm:gap-8" role="timer" aria-label={`${label}: ${cells[0][1]} days ${cells[1][1]} hours`}>
+      <div className="flex gap-2.5 sm:gap-4" role="timer" aria-label={`${label}: ${cells[0][1]} days ${cells[1][1]} hours`}>
         {cells.map(([k, v]) => (
-          <div key={k}>
-            <p className="font-display text-5xl font-bold leading-none tracking-tight tnum sm:text-7xl">{String(v).padStart(2, "0")}</p>
+          <div key={k} className="card min-w-[4.25rem] px-3 py-4 text-center sm:min-w-[6.5rem] sm:px-5 sm:py-6">
+            <p className="font-display text-4xl font-bold leading-none tracking-tight text-spectrum glow-text tnum sm:text-6xl">{String(v).padStart(2, "0")}</p>
             <p className="mt-2 font-mono text-[0.65rem] uppercase tracking-widest text-fog">{k}</p>
           </div>
         ))}

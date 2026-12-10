@@ -1,3 +1,4 @@
+import { Trophy, Mail, Phone, MapPin } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import Countdown from "@/components/events/static/Countdown";
@@ -166,7 +167,7 @@ const contacts = [
 
 export default function AISolutionExpoPage() {
   return (
-    <main>
+    <div>
       <Hero
         eyebrow="R&D CELL, BVCOE X BVP OPTICA"
         kicker="Presents"
@@ -196,7 +197,7 @@ export default function AISolutionExpoPage() {
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {["AI/ML", "Hackathon", "\u20b910K+ Prizes"].map((t) => (
-              <li key={t} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-mist">{t}</li>
+              <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">{t}</li>
             ))}
           </ul>
         </Reveal>
@@ -219,12 +220,14 @@ export default function AISolutionExpoPage() {
       </Chapter>
 
       <Chapter eyebrow="Prizes" title={<>Prizes</>} tone="ink">
-        <Reveal as="ol" stagger={0.12} className="grid gap-px border-y border-white/10 md:grid-cols-3">
-          {prizes.map((p) => (
-            <li key={p.place} className="border-b border-white/10 py-10 last:border-b-0 md:border-b-0 md:pr-8">
-              <p className="eyebrow mb-4">{p.place} place</p>
-              <p className="h-display text-spectrum tnum">{p.amount}</p>
-              <p className="mt-4 text-fog">+ Certificate</p>
+        <Reveal as="ol" stagger={0.12} className="grid gap-4 md:grid-cols-3">
+          {prizes.map((p, i) => (
+            <li key={p.place} className="card card-lift relative overflow-hidden p-8 md:p-10">
+              <span aria-hidden className="num-ghost pointer-events-none absolute -right-3 -top-3 text-[9rem]">{i + 1}</span>
+              <span className="icon-tile relative mb-6"><Trophy aria-hidden size={22} strokeWidth={1.6} /></span>
+              <p className="eyebrow relative mb-4">{p.place} place</p>
+              <p className="h-display relative text-spectrum glow-text tnum">{p.amount}</p>
+              <p className="relative mt-4 text-fog">+ Certificate</p>
             </li>
           ))}
         </Reveal>
@@ -235,29 +238,37 @@ export default function AISolutionExpoPage() {
       </Chapter>
 
       <Chapter eyebrow="Contact" title={<>Connect <span className="text-spectrum">to what counts</span></>} tone="ink">
-        <div className="grid gap-12 md:grid-cols-2">
-          <Reveal>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Reveal className="card p-6 md:p-8">
             <h3 className="eyebrow mb-6">Contact</h3>
             <ul className="space-y-6">
               {contacts.map((c) => (
-                <li key={c.name}>
-                  <p className="font-display text-xl font-semibold">{c.name}</p>
-                  <a href={`mailto:${c.email}`} className="link-draw inline-flex min-h-11 items-center break-all text-sm">{c.email}</a>
-                  <br />
-                  <a href={`tel:${c.tel}`} className="link-draw inline-flex min-h-11 items-center text-sm">{c.phone}</a>
+                <li key={c.name} className="flex items-start gap-4">
+                  <span className="icon-tile shrink-0"><Mail aria-hidden size={22} strokeWidth={1.6} /></span>
+                  <div className="min-w-0">
+                    <p className="font-display text-xl font-semibold">{c.name}</p>
+                    <a href={`mailto:${c.email}`} className="link-draw inline-flex min-h-11 items-center break-all text-sm">{c.email}</a>
+                    <br />
+                    <a href={`tel:${c.tel}`} className="link-draw inline-flex min-h-11 items-center gap-2 text-sm"><Phone aria-hidden size={14} strokeWidth={1.6} />{c.phone}</a>
+                  </div>
                 </li>
               ))}
             </ul>
           </Reveal>
-          <Reveal>
+          <Reveal className="card p-6 md:p-8">
             <h3 className="eyebrow mb-6">Venue</h3>
-            <p className="font-display text-xl font-semibold">Bharati Vidyapeeth&apos;s College of Engineering</p>
-            <p className="mt-1 text-fog">West Delhi, Delhi, India</p>
-            <ButtonLink href={REGISTER} className="mt-10">Register now</ButtonLink>
+            <div className="flex items-start gap-4">
+              <span className="icon-tile shrink-0"><MapPin aria-hidden size={22} strokeWidth={1.6} /></span>
+              <div>
+                <p className="font-display text-xl font-semibold">Bharati Vidyapeeth&apos;s College of Engineering</p>
+                <p className="mt-1 text-fog">West Delhi, Delhi, India</p>
+              </div>
+            </div>
+            <ButtonLink href={REGISTER} className="mt-8">Register now</ButtonLink>
           </Reveal>
         </div>
       </Chapter>
       <BackLink />
-    </main>
+    </div>
   );
 }

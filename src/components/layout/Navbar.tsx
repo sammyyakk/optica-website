@@ -90,7 +90,7 @@ export default function Navbar() {
     <header ref={bar} className="fixed inset-x-0 top-0 z-50">
       <div
         className={`transition-[background-color,backdrop-filter,border-color] duration-500 border-b ${
-          solid && !open ? "bg-void/60 backdrop-blur-xl border-white/10" : "border-transparent"
+          solid && !open ? "bg-ink/55 backdrop-blur-xl border-violet/15 shadow-[0_20px_60px_-30px_rgb(164_143_245/0.6)]" : "border-transparent"
         }`}
       >
         <nav aria-label="Primary" className="wrap flex h-[var(--nav-h)] items-center justify-between gap-6">
@@ -116,7 +116,7 @@ export default function Navbar() {
                     className="group relative block py-2 text-[0.92rem] text-mist transition-colors hover:text-paper aria-[current=page]:text-paper"
                   >
                     {l.name}
-                    <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-violet transition-transform duration-500 ease-(--ease-out-expo) group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
+                    <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[linear-gradient(90deg,#A48FF5,#E91E63)] shadow-[0_0_10px_#A48FF5] transition-transform duration-500 ease-(--ease-out-expo) group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
                   </Link>
                 </li>
               );

@@ -21,7 +21,7 @@ function nameSize(groupId: string, p: Person) {
 
 function Initial({ name }: { name: string }) {
   return (
-    <span className="grid size-full place-items-center bg-ink-raised font-display text-5xl font-bold text-violet" aria-hidden>
+    <span className="grid size-full place-items-center bg-[linear-gradient(140deg,rgb(111_76_255/0.35),rgb(233_30_99/0.15))] font-display text-5xl font-bold text-violet" aria-hidden>
       {name.charAt(0)}
     </span>
   );
@@ -87,8 +87,9 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
 
   return (
     <div ref={root}>
-      <section className="surface-ink relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-36 md:pb-24">
+      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-36 md:pb-24">
         <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
+        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
         <div className="wrap relative">
           <p className="eyebrow mb-8">Team · {total} people</p>
           <SplitHeading as="h1" trigger={false} delay={0.2} className="h-hero max-w-[11ch]">
@@ -101,17 +102,18 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
       </section>
 
       {groups.map((g, gi) => (
-        <section key={g.id} aria-labelledby={`team-${g.id}`} className={`border-t border-white/10 py-16 md:py-28 ${gi % 2 === 0 ? "bg-ink-deep" : "bg-void"}`}>
-          <div className="wrap grid gap-10 md:grid-cols-12 md:gap-8">
+        <section key={g.id} aria-labelledby={`team-${g.id}`} className="relative overflow-hidden py-16 md:py-28">
+          <div aria-hidden className={`${gi % 2 === 0 ? "glow-corner" : "glow-mid"} pointer-events-none absolute inset-0`} />
+          <div className="wrap relative grid gap-10 md:grid-cols-12 md:gap-8">
             <div className="md:col-span-3">
               <div className="md:sticky md:top-28">
                 <p className="eyebrow mb-3 tnum">{String(g.members.length).padStart(2, "0")} members</p>
-                <h2 id={`team-${g.id}`} className="h-title">
+                <h2 id={`team-${g.id}`} className="h-title text-spectrum">
                   {g.label}
                 </h2>
               </div>
             </div>
-            <Reveal as="ul" stagger={0.05} y={28} className="grid grid-cols-2 gap-x-4 gap-y-10 md:col-span-9 md:block">
+            <Reveal as="ul" stagger={0.05} y={28} className="grid grid-cols-2 gap-3 md:col-span-9 md:block">
               {g.members.map((p) => {
                 const key = keyOf(g.id, p);
                 return (
@@ -119,22 +121,23 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
                     key={key}
                     data-row
                     data-key={key}
-                    className="group/row flex flex-col gap-3 md:flex-row md:items-center md:gap-8 md:border-t md:border-white/10 md:py-5 md:transition-colors md:duration-300 md:hover:border-violet/60 md:focus-within:border-violet/60"
+                    className="group/row card relative flex flex-col gap-3 overflow-hidden p-2 pb-4 md:flex-row md:items-center md:gap-8 md:rounded-none md:border-t md:border-white/10 md:!bg-none md:!shadow-none md:!backdrop-blur-none md:px-4 md:py-5 md:transition-colors md:duration-300 md:hover:border-violet/60 md:focus-within:border-violet/60"
                   >
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] bg-ink md:hidden">
+                    <span aria-hidden className="pointer-events-none absolute inset-0 -z-0 hidden origin-left scale-x-0 bg-[linear-gradient(90deg,rgb(164_143_245/0.18),rgb(233_30_99/0.08)_60%,transparent)] transition-transform duration-700 ease-(--ease-out-expo) group-hover/row:scale-x-100 group-focus-within/row:scale-x-100 md:block" />
+                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] md:hidden">
                       {p.image ? (
                         <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(min-width:768px) 0px, 45vw" className="object-cover" />
                       ) : (
                         <Initial name={p.name} />
                       )}
                     </div>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-8">
+                    <div className="relative flex min-w-0 flex-1 flex-col gap-1 px-2 md:flex-row md:items-baseline md:justify-between md:gap-8">
                       <h3 className={`font-display text-xl font-semibold leading-[1.05] tracking-[-0.02em] transition-transform duration-500 ease-(--ease-out-expo) md:font-bold md:group-hover/row:translate-x-3 md:group-focus-within/row:translate-x-3 ${nameSize(g.id, p)}`}>
                         {p.name}
                       </h3>
                       <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-fog md:max-w-[16rem] md:shrink-0 md:text-right md:text-xs">{p.role}</p>
                     </div>
-                    <Socials person={p} className="md:w-[11.5rem] md:shrink-0 md:justify-end" />
+                    <Socials person={p} className="relative px-2 md:w-[11.5rem] md:shrink-0 md:justify-end md:px-0" />
                   </li>
                 );
               })}
@@ -144,7 +147,10 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
       ))}
 
       {/* Floating portrait, desktop pointer only. Images are decorative duplicates of the row names. */}
-      <div ref={pv} aria-hidden className="pointer-events-none invisible fixed left-0 top-0 z-30 hidden h-[17.5rem] w-56 overflow-hidden rounded-[var(--radius-card)] border border-violet/40 bg-ink opacity-0 md:block">
+      <div ref={pv} aria-hidden className="pointer-events-none invisible fixed left-0 top-0 z-30 hidden h-[17.5rem] w-56 opacity-0 md:block">
+        <div className="absolute -inset-5 bg-[radial-gradient(closest-side,rgb(164_143_245/0.55),rgb(233_30_99/0.2)_60%,transparent)] blur-2xl" />
+        <div className="card absolute inset-0 p-2">
+        <div className="relative size-full overflow-hidden rounded-[14px]">
         {groups.flatMap((g) =>
           g.members.map((p) => {
             const key = keyOf(g.id, p);
@@ -155,10 +161,13 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
             );
           }),
         )}
+        </div>
+        </div>
       </div>
 
-      <section className="surface-ink relative flex min-h-[70svh] items-center overflow-hidden py-24 md:py-36">
+      <section className="relative flex min-h-[70svh] items-center overflow-hidden py-24 md:py-36">
         <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
+        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
         <div className="wrap relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow mb-6">Join us</p>

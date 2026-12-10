@@ -13,6 +13,15 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const first = useRef(true);
 
+  // Re-measure every trigger once fonts and images have settled.
+  useEffect(() => {
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts.ready.then(refresh);
+    window.addEventListener("load", refresh);
+    return () => window.removeEventListener("load", refresh);
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) return;

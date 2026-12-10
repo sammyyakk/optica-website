@@ -34,8 +34,8 @@ export default function EventRegistrationButton({ registrationLink, registration
               {currentParticipants} / {maxParticipants}
             </span>
           </div>
-          <div className="h-1 overflow-hidden rounded-full bg-white/10" role="presentation">
-            <div className="h-full bg-violet" style={{ width: `${pct}%` }} />
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="presentation">
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#6F4CFF,#A48FF5,#ff6fa3)] shadow-[0_0_12px_rgb(164_143_245/0.8)]" style={{ width: `${pct}%` }} />
           </div>
         </div>
       ) : null}

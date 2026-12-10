@@ -23,7 +23,10 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="rounded-[var(--radius-card)] border border-white/10 bg-paper p-3">
+      <div className="relative">
+        <span aria-hidden className="pointer-events-none absolute -inset-8 bg-[radial-gradient(closest-side,rgb(111_76_255/0.55),rgb(233_30_99/0.18)_60%,transparent)] blur-2xl" />
+        <div className="card relative p-2">
+        <div className="rounded-[14px] bg-paper p-3">
         <QRCodeCanvas
           ref={canvasRef}
           value={url}
@@ -33,6 +36,8 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
           level="M"
           marginSize={1}
         />
+        </div>
+        </div>
       </div>
       <button
         type="button"

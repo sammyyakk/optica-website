@@ -122,7 +122,7 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
           {links.map((link, index) => (
             <div
               key={link.id}
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink/70 p-2 sm:p-3"
+              className="flex items-center gap-3 rounded-2xl card p-2 sm:p-3"
             >
               <div className="flex flex-col sm:gap-1">
                 <button

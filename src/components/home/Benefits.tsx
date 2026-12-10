@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef } from "react";
+import { GraduationCap, Presentation, BookOpen, FlaskConical, Trophy, Users, type LucideIcon } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/motion/gsap";
+
+const ICONS: LucideIcon[] = [GraduationCap, Presentation, BookOpen, FlaskConical, Trophy, Users];
 
 const BENEFITS = [
   { t: "Scholarships & grants", d: "Travel grants for international conferences and scholarship opportunities." },
@@ -24,7 +27,7 @@ export default function Benefits() {
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         const t = track.current!;
         const dist = () => t.scrollWidth - window.innerWidth + 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gutter") || "0");
-        gsap.to(t, {
+        const scrollTween = gsap.to(t, {
           x: () => -Math.max(0, t.scrollWidth - (root.current!.clientWidth)),
           ease: "none",
           scrollTrigger: {
@@ -35,12 +38,28 @@ export default function Benefits() {
             end: () => "+=" + Math.max(600, t.scrollWidth - root.current!.clientWidth) * 1.1,
             invalidateOnRefresh: true,
             anticipatePin: 1,
+            refreshPriority: 1,
             onUpdate: (self) => {
               if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
             },
           },
         });
         void dist;
+        // each card swings in from depth as it crosses into view
+        gsap.utils.toArray<HTMLElement>("[data-card]").forEach((card, i) => {
+          if (i < 2) return;
+          gsap.fromTo(
+            card,
+            { rotateY: -38, z: -220, autoAlpha: 0.25, xPercent: 20 },
+            { rotateY: 0, z: 0, autoAlpha: 1, xPercent: 0, ease: "power2.out", scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: "left 100%", end: "left 62%", scrub: true } },
+          );
+        });
+        gsap.from("[data-card]:nth-child(-n+2)", { y: 80, autoAlpha: 0, rotateX: -20, duration: 1.2, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%", once: true } });
+      });
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-card]").forEach((el) =>
+          gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }),
+        );
       });
       return () => mm.revert();
     },
@@ -48,27 +67,38 @@ export default function Benefits() {
   );
 
   return (
-    <section ref={root} id="benefits" data-snap className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24 max-md:overflow-visible">
+    <section ref={root} id="benefits" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24 max-md:overflow-visible">
       <div className="wrap mb-12 md:mb-16">
         <p className="eyebrow mb-5">Life as a member</p>
-        <h2 className="h-display max-w-[14ch]">Six reasons to show up.</h2>
+        <h2 className="h-display max-w-[14ch]">Six <span className="text-spectrum">reasons</span> to show up.</h2>
       </div>
       <div
         ref={track}
-        className="flex gap-5 px-[var(--gutter)] will-change-transform max-md:flex-col md:w-max"
+        className="flex gap-5 px-[var(--gutter)] will-change-transform [perspective:1400px] [transform-style:preserve-3d] max-md:flex-col md:w-max"
       >
-        {BENEFITS.map((b, i) => (
-          <article
-            key={b.t}
-            className="group relative flex w-full flex-col justify-between rounded-[var(--radius-card)] border border-white/10 bg-ink/70 p-8 backdrop-blur-md transition-[transform,border-color,background-color] duration-500 ease-(--ease-out-expo) hover:-translate-y-1 hover:border-violet/50 hover:bg-ink md:h-[22rem] md:w-[26rem] md:shrink-0"
-          >
-            <span className="font-mono text-xs tracking-[0.2em] text-violet">0{i + 1} / 06</span>
-            <div>
-              <h3 className="font-display text-3xl font-semibold leading-none tracking-tight">{b.t}</h3>
-              <p className="mt-4 text-[0.95rem] leading-relaxed text-mist">{b.d}</p>
-            </div>
-          </article>
-        ))}
+        {BENEFITS.map((b, i) => {
+          const Icon = ICONS[i];
+          return (
+            <article
+              key={b.t}
+              data-card
+              className="card card-lift group flex w-full flex-col justify-between overflow-hidden p-8 md:h-[24rem] md:w-[27rem] md:shrink-0"
+            >
+              <span aria-hidden className="num-ghost pointer-events-none absolute -right-3 -top-4 text-[9rem] transition-[-webkit-text-stroke-color] duration-500 group-hover:[-webkit-text-stroke-color:rgb(233_30_99/0.55)]">
+                0{i + 1}
+              </span>
+              <div className="flex items-center justify-between">
+                <span className="icon-tile transition-transform duration-500 ease-(--ease-out-expo) group-hover:-rotate-6 group-hover:scale-110">
+                  <Icon aria-hidden className="size-6" strokeWidth={1.6} />
+                </span>
+              </div>
+              <div className="relative">
+                <h3 className="font-display text-3xl font-semibold leading-none tracking-tight">{b.t}</h3>
+                <p className="mt-4 text-[0.95rem] leading-relaxed text-mist">{b.d}</p>
+              </div>
+            </article>
+          );
+        })}
       </div>
       <div aria-hidden className="wrap mt-12 hidden md:block">
         <div className="h-px w-full bg-white/10">

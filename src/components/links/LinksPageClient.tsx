@@ -60,7 +60,7 @@ export default function LinksPageClient({ pageUrl, links }: LinksPageClientProps
   return (
     <div
       ref={root}
-      className="relative isolate min-h-dvh overflow-hidden bg-ink-deep px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]"
+      className="relative isolate min-h-dvh overflow-hidden bg-[linear-gradient(180deg,#120339_0%,#0a0222_60%,#08021a_100%)] px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]"
     >
       {/* static fallback, also the base under the canvas */}
       <div
@@ -77,6 +77,9 @@ export default function LinksPageClient({ pageUrl, links }: LinksPageClientProps
         </div>
       )}
       <div aria-hidden className="absolute inset-0 -z-[5] bg-void/35" />
+      <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-[4]" />
+      <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 -z-[4]" />
+      <div aria-hidden className="glow-mid pointer-events-none absolute inset-0 -z-[4] opacity-70" />
 
       <div className="mx-auto flex w-full max-w-[30rem] flex-col items-center">
         <Link href="/" aria-label="BVP Optica home" className="mt-2 inline-flex min-h-11 items-center" data-intro>
@@ -84,8 +87,8 @@ export default function LinksPageClient({ pageUrl, links }: LinksPageClientProps
         </Link>
 
         <div className="mt-8 text-center" data-intro>
-          <p className="eyebrow text-violet">Links</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-paper">BVP Optica</h1>
+          <p className="eyebrow justify-center text-violet">Links</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-paper">BVP <span className="text-spectrum glow-text">Optica</span></h1>
           <p className="mx-auto mt-3 max-w-xs text-mist">Everything you need, one tap away.</p>
         </div>
 

@@ -17,7 +17,7 @@ const SITE = "https://www.bvpoptica.com";
 
 function Toc({ headings, onJump }: { headings: Heading[]; onJump: (id: string) => (e: React.MouseEvent) => void }) {
   return (
-    <ol className="space-y-1 border-l border-white/10">
+    <ol className="space-y-1 border-l border-violet/20">
       {headings.map((h) => (
         <li key={h.id}>
           <a
@@ -118,9 +118,9 @@ export default function BlogPostClient({
 
   if (!post) {
     return (
-      <section className="flex min-h-[80vh] items-center bg-ink-deep pt-[var(--nav-h)]">
+      <section className="flex min-h-[80vh] items-center pt-[var(--nav-h)]">
         <div className="wrap">
-          <FileTextIcon className="mb-6 size-10 text-violet" />
+          <span className="icon-tile mb-6"><FileTextIcon className="size-6" /></span>
           <h1 className="h-display mb-6">Article not found</h1>
           <p className="lede mb-8">That article moved or never existed.</p>
           <Link href="/blog" className="link-draw inline-flex min-h-11 items-center gap-2 text-violet">
@@ -131,6 +131,15 @@ export default function BlogPostClient({
     );
   }
 
+  const words = post.title.split(" ");
+  const headTitle =
+    words.length > 1 ? (
+      <>
+        {words.slice(0, -1).join(" ")} <span className="text-spectrum">{words[words.length - 1]}</span>
+      </>
+    ) : (
+      <span className="text-spectrum">{post.title}</span>
+    );
   const url = `${SITE}/blog/${post.slug}`;
   const copy = async () => {
     try {
@@ -142,17 +151,18 @@ export default function BlogPostClient({
     }
   };
   const shareBtn =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 px-5 font-mono text-xs uppercase tracking-wider text-mist transition-[border-color,color,transform] duration-300 hover:border-violet/60 hover:text-paper active:scale-[0.97]";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-violet/30 bg-violet/[0.08] px-5 font-mono text-xs uppercase tracking-wider text-mist shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)] transition-[border-color,color,transform] duration-300 hover:border-violet/70 hover:text-paper active:scale-[0.97]";
 
   return (
-    <div ref={root} className="bg-void">
+    <div ref={root} className="relative">
       <div aria-hidden className="fixed inset-x-0 top-0 z-[70] h-[3px] bg-transparent">
-        <div ref={bar} className="h-full origin-left scale-x-0 bg-violet" />
+        <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-violet to-[#ff6fa3] shadow-[0_0_14px_2px_rgb(164_143_245/0.8),0_0_30px_rgb(233_30_99/0.5)]" />
       </div>
 
-      <header className="surface-ink relative overflow-hidden pt-[calc(var(--nav-h)+2.5rem)] pb-12 md:pt-[calc(var(--nav-h)+4.5rem)] md:pb-20">
+      <header className="relative overflow-hidden pt-[calc(var(--nav-h)+2.5rem)] pb-12 md:pt-[calc(var(--nav-h)+4.5rem)] md:pb-20">
         <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
         <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 opacity-60" />
+        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0 opacity-60" />
         <div className="wrap relative">
           <Link href="/blog" className="link-draw mb-10 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-violet">
             <ArrowLeft /> All articles
@@ -163,14 +173,14 @@ export default function BlogPostClient({
             trigger={false}
             className="mb-10 max-w-[22ch] font-display text-[clamp(2.1rem,1rem+5.4vw,6rem)] leading-[0.95] font-bold tracking-[-0.035em] text-balance break-words"
           >
-            {post.title}
+            {headTitle}
           </SplitHeading>
           <p className="lede mb-10 max-w-[56ch]">{post.excerpt}</p>
 
-          <div data-meta className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/10 pt-6">
+          <div data-meta className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-violet/25 pt-6">
             <div className="flex items-center gap-3">
               {post.author.image && (
-                <Image src={post.author.image} alt="" width={40} height={40} className="size-10 rounded-full border border-white/10 object-cover" />
+                <Image src={post.author.image} alt="" width={40} height={40} className="size-10 rounded-full border border-violet/40 object-cover shadow-[0_0_20px_-4px_rgb(164_143_245/0.9)]" />
               )}
               <div>
                 <p className="text-sm font-medium text-paper">{post.author.name}</p>
@@ -187,26 +197,27 @@ export default function BlogPostClient({
       </header>
 
       {post.coverImage && (
-        <div className="bg-ink-deep pb-12 md:pb-20">
+        <div className="relative pb-12 md:pb-20">
           <div className="wrap">
             <PostCover post={post} priority sizes="100vw" className="aspect-[16/9] md:aspect-[21/9]" />
           </div>
         </div>
       )}
 
-      <section className="py-14 md:py-24">
-        <div className="wrap grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-20">
+      <section className="relative py-14 md:py-24">
+        <div aria-hidden className="glow-mid pointer-events-none absolute inset-x-0 top-0 h-[60rem] max-h-full opacity-50" />
+        <div className="wrap relative grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-20">
           {headings.length > 0 && (
             <>
-              <details className="rounded-[14px] border border-white/10 bg-ink/70 px-5 lg:hidden">
+              <details className="card px-5 lg:hidden">
                 <summary className="flex min-h-12 cursor-pointer items-center font-mono text-xs uppercase tracking-wider text-violet">On this page</summary>
                 <nav aria-label="Table of contents" className="pb-3">
                   <Toc headings={headings} onJump={jump} />
                 </nav>
               </details>
               <aside className="hidden lg:block">
-                <nav aria-label="Table of contents" className="sticky top-[calc(var(--nav-h)+2rem)]">
-                  <p className="mb-4 font-mono text-xs uppercase tracking-wider text-fog">On this page</p>
+                <nav aria-label="Table of contents" className="card sticky top-[calc(var(--nav-h)+2rem)] p-5">
+                  <p className="eyebrow mb-4">On this page</p>
                   <Toc headings={headings} onJump={jump} />
                 </nav>
               </aside>
@@ -215,11 +226,11 @@ export default function BlogPostClient({
           <div ref={article} className={clsx("min-w-0", headings.length === 0 && "lg:col-span-2 lg:mx-auto")}>
             <article>{children}</article>
 
-            <footer className="mt-16 max-w-[65ch] border-t border-white/10 pt-8">
+            <footer className="mt-16 max-w-[65ch] border-t border-violet/25 pt-8">
               {post.tags.length > 0 && (
                 <ul className="mb-8 flex flex-wrap gap-2" aria-label="Tags">
                   {post.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-white/12 px-3.5 py-1.5 font-mono text-xs text-mist">
+                    <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3.5 py-1.5 font-mono text-xs text-mist shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">
                       {t}
                     </li>
                   ))}
@@ -243,15 +254,16 @@ export default function BlogPostClient({
       </section>
 
       {relatedPosts.length > 0 && (
-        <section aria-labelledby="related-h" className="bg-ink-deep py-16 md:py-28">
-          <div className="wrap">
+        <section aria-labelledby="related-h" className="relative py-16 md:py-28">
+          <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 opacity-70" />
+          <div className="wrap relative">
             <Reveal>
-              <h2 id="related-h" className="h-title mb-10">Keep reading</h2>
+              <h2 id="related-h" className="h-title mb-10">Keep <span className="text-spectrum">reading</span></h2>
             </Reveal>
-            <ul className="border-t border-white/10">
+            <ul className="flex flex-col gap-4">
               {relatedPosts.map((p) => (
-                <li key={p.slug} className="border-b border-white/10">
-                  <Link href={`/blog/${p.slug}`} className="group grid min-h-11 items-center gap-3 py-8 md:grid-cols-12 md:gap-8 md:py-10">
+                <li key={p.slug}>
+                  <Link href={`/blog/${p.slug}`} className="group card card-lift grid min-h-11 items-center gap-3 p-6 md:grid-cols-12 md:gap-8 md:p-8">
                     <p className="tnum font-mono text-xs uppercase tracking-wider text-fog md:col-span-3">
                       <span className="text-violet">{p.category}</span>
                       <br />

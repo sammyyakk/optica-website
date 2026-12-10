@@ -36,7 +36,7 @@ export default function HomeStage() {
 
   if (!ok) return null;
   return (
-    <div ref={wrap} aria-hidden className="pointer-events-none fixed inset-0 z-0">
+    <div ref={wrap} aria-hidden className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-700 ${active ? "opacity-100" : "opacity-0"}`}>
       <Canvas
         dpr={[1, 1.5]}
         gl={{ antialias: false, powerPreference: "high-performance", alpha: false }}

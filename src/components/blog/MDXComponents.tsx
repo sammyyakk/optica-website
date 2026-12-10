@@ -12,11 +12,11 @@ import { ArrowUpRight } from "./Icons";
 type CalloutVariant = "info" | "warning" | "success" | "danger" | "tip";
 
 const CALLOUT: Record<CalloutVariant, { label: string; bar: string }> = {
-  info: { label: "Note", bar: "bg-violet" },
-  tip: { label: "Tip", bar: "bg-violet-soft" },
-  success: { label: "Done", bar: "bg-paper" },
-  warning: { label: "Heads up", bar: "bg-paper" },
-  danger: { label: "Careful", bar: "bg-paper" },
+  info: { label: "Note", bar: "bg-gradient-to-b from-violet to-[#ff6fa3]" },
+  tip: { label: "Tip", bar: "bg-gradient-to-b from-violet-soft to-violet" },
+  success: { label: "Done", bar: "bg-gradient-to-b from-paper to-violet" },
+  warning: { label: "Heads up", bar: "bg-gradient-to-b from-[#ff6fa3] to-violet" },
+  danger: { label: "Careful", bar: "bg-gradient-to-b from-[#ff6fa3] to-[#e91e63]" },
 };
 
 function Callout({
@@ -30,8 +30,8 @@ function Callout({
 }) {
   const s = CALLOUT[type] ?? CALLOUT.info;
   return (
-    <aside className="relative my-8 overflow-hidden rounded-[14px] border border-white/10 bg-ink/70 py-5 pr-5 pl-7">
-      <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${s.bar}`} />
+    <aside className="relative my-8 overflow-hidden card py-5 pr-5 pl-7">
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-1 shadow-[0_0_16px_rgb(164_143_245/0.9)] ${s.bar}`} />
       <p className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-violet">
         {s.label}
         {title ? <span className="text-paper"> / {title}</span> : null}
@@ -44,13 +44,13 @@ function Callout({
 // ---- Steps ----
 
 function Steps({ children }: { children: React.ReactNode }) {
-  return <div className="my-8 space-y-6 border-l border-white/15 pl-7">{children}</div>;
+  return <div className="my-8 space-y-6 border-l border-violet/30 pl-7">{children}</div>;
 }
 
 function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
     <div className="relative">
-      <span className="tnum absolute top-0.5 -left-[2.65rem] flex size-8 items-center justify-center rounded-full border border-violet/50 bg-ink font-mono text-xs text-violet">
+      <span className="tnum absolute top-0.5 -left-[2.65rem] flex size-8 items-center justify-center rounded-full border border-violet/50 bg-violet/15 font-mono text-xs text-paper shadow-[0_0_18px_-2px_rgb(164_143_245/0.9)]">
         {number}
       </span>
       <h4 className="mb-1.5 font-display text-lg font-semibold tracking-tight text-paper">{title}</h4>
@@ -62,13 +62,13 @@ function Step({ number, title, children }: { number: number; title: string; chil
 // ---- Stats ----
 
 function StatGrid({ children }: { children: React.ReactNode }) {
-  return <div className="my-8 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 sm:grid-cols-3">{children}</div>;
+  return <div className="my-8 grid grid-cols-2 gap-3 sm:grid-cols-3">{children}</div>;
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="bg-ink p-5">
-      <div className="tnum font-display text-3xl font-bold tracking-tight text-paper">{value}</div>
+    <div className="card p-5">
+      <div className="tnum text-spectrum glow-text font-display text-3xl font-bold tracking-tight">{value}</div>
       <div className="mt-1 font-mono text-[0.7rem] uppercase tracking-wider text-fog">{label}</div>
     </div>
   );
@@ -76,7 +76,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 function Badge({ children }: { children: React.ReactNode; color?: string }) {
   return (
-    <span className="inline-block rounded-full border border-violet/40 px-2.5 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-violet">
+    <span className="inline-block rounded-full border border-violet/30 bg-violet/[0.08] px-2.5 py-0.5 shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)] font-mono text-[0.7rem] uppercase tracking-wider text-violet">
       {children}
     </span>
   );
@@ -86,7 +86,7 @@ function Badge({ children }: { children: React.ReactNode; color?: string }) {
 
 function YouTube({ id }: { id: string }) {
   return (
-    <div className="relative my-8 aspect-video w-full overflow-hidden rounded-[14px] border border-white/10 bg-void">
+    <div className="relative my-8 aspect-video w-full overflow-hidden rounded-[14px] border border-violet/30 bg-void shadow-[0_0_50px_-14px_rgb(111_76_255/0.8)]">
       <iframe
         src={`https://www.youtube.com/embed/${id}`}
         title="YouTube video player"
@@ -114,7 +114,7 @@ function BlogImage({
 }) {
   return (
     <figure className="my-10">
-      <div className="overflow-hidden rounded-[14px] border border-white/10">
+      <div className="overflow-hidden rounded-[14px] border border-violet/30 shadow-[0_0_50px_-14px_rgb(111_76_255/0.8)]">
         <Image src={src} alt={alt} width={width} height={height} sizes="(min-width:1024px) 65ch, 100vw" className="h-auto w-full" />
       </div>
       {caption && <figcaption className="mt-3 font-mono text-xs tracking-wide text-fog">{caption}</figcaption>}
@@ -125,7 +125,7 @@ function BlogImage({
 function LinkCard({ href, title, description }: { href: string; title: string; description?: string }) {
   const external = href.startsWith("http");
   const inner = (
-    <span className="group flex min-h-11 items-center justify-between gap-4 rounded-[14px] border border-white/10 bg-ink/70 p-4 transition-[transform,border-color] duration-300 ease-(--ease-out-expo) hover:-translate-y-1 hover:border-violet/50">
+    <span className="group flex min-h-11 items-center justify-between gap-4 card card-lift p-4">
       <span className="min-w-0">
         <span className="block truncate font-display text-base font-semibold text-paper">{title}</span>
         {description && <span className="block truncate text-sm text-fog">{description}</span>}
@@ -145,7 +145,7 @@ function LinkCard({ href, title, description }: { href: string; title: string; d
 }
 
 function Divider() {
-  return <hr className="my-12 h-px border-0 bg-gradient-to-r from-violet/50 to-violet/5" />;
+  return <hr className="my-12 h-px border-0 bg-gradient-to-r from-violet/60 via-[#ff6fa3]/30 to-transparent shadow-[0_0_14px_rgb(164_143_245/0.6)]" />;
 }
 
 // ---- Standard element overrides ----
@@ -192,8 +192,11 @@ export const mdxComponents = {
   blockquote: (p: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote
       {...p}
-      className="my-10 border-l-2 border-violet pl-6 font-display text-2xl leading-snug font-medium tracking-tight text-paper [&>p]:mb-0"
-    />
+      className="card relative my-10 overflow-hidden py-6 pr-6 pl-8 font-display text-2xl leading-snug font-medium tracking-tight text-paper [&>p]:mb-0"
+    >
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-violet to-[#ff6fa3] shadow-[0_0_16px_rgb(164_143_245/0.9)]" />
+      {p.children}
+    </blockquote>
   ),
   code: ({ children, className, ...props }: React.HTMLAttributes<HTMLElement>) =>
     className ? (
@@ -208,14 +211,14 @@ export const mdxComponents = {
   pre: (p: React.HTMLAttributes<HTMLPreElement>) => <pre {...p} tabIndex={0} data-lenis-prevent="" />,
   img: (p: React.ImgHTMLAttributes<HTMLImageElement>) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img {...p} alt={p.alt || ""} loading="lazy" className="my-10 h-auto max-w-full rounded-[14px] border border-white/10" />
+    <img {...p} alt={p.alt || ""} loading="lazy" className="my-10 h-auto max-w-full rounded-[14px] border border-violet/30 shadow-[0_0_50px_-14px_rgb(111_76_255/0.8)]" />
   ),
   hr: () => <Divider />,
   table: (p: React.TableHTMLAttributes<HTMLTableElement>) => (
     <div
       data-lenis-prevent=""
       tabIndex={0}
-      className="my-8 overflow-x-auto rounded-[14px] border border-white/10"
+      className="my-8 overflow-x-auto rounded-[14px] border border-violet/30 bg-void/40 shadow-[0_0_50px_-20px_rgb(111_76_255/0.7)]"
     >
       <table
         {...p}

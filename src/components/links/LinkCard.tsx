@@ -20,11 +20,11 @@ export default function LinkCard({ link }: LinkCardProps) {
       href={link.url}
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
-      className="group flex min-h-[4.5rem] items-center gap-4 rounded-[var(--radius-card)] border border-white/10 bg-ink/70 px-4 backdrop-blur-sm transition-[transform,border-color,background-color] duration-300 ease-(--ease-out-expo) hover:-translate-y-1 hover:border-violet/50 active:scale-[0.98] sm:min-h-20 sm:px-5"
+      className="group card card-lift flex min-h-[4.5rem] items-center gap-4 px-4 active:scale-[0.98] sm:min-h-20 sm:px-5"
     >
       {icon && (
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-violet/10 text-violet transition-colors duration-300 group-hover:bg-violet group-hover:text-void">
-          {createElement(icon, { className: "size-5" })}
+        <span className="icon-tile !size-11 shrink-0 !rounded-[0.9rem] transition-transform duration-500 ease-(--ease-out-expo) group-hover:scale-110">
+          {createElement(icon, { className: "size-5", strokeWidth: 1.6 })}
         </span>
       )}
       <span className="min-w-0 flex-1">

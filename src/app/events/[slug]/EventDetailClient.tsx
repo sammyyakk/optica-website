@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { CalendarDays, Clock, MapPin, Activity, Check, UserRound } from "lucide-react";
 import { Reveal, SplitHeading } from "@/components/ui/Reveal";
 import EventStatusBadge from "@/components/events/EventStatusBadge";
 import EventRegistrationButton from "@/components/events/EventRegistrationButton";
@@ -14,30 +15,32 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
   const done = event.status === "completed";
   const dateText = event.endDate && event.endDate !== event.date ? `${fmtLong(event.date)} to ${fmtLong(event.endDate)}` : fmtLong(event.date);
   const facts = [
-    { k: "Date", v: dateText },
-    { k: "Time", v: event.time },
-    { k: "Location", v: event.location },
-    { k: "Status", v: STATUS_LABEL[event.status] },
+    { k: "Date", v: dateText, Icon: CalendarDays },
+    { k: "Time", v: event.time, Icon: Clock },
+    { k: "Location", v: event.location, Icon: MapPin },
+    { k: "Status", v: STATUS_LABEL[event.status], Icon: Activity },
   ];
   const gallery = (event.gallery || []).filter(Boolean);
 
   return (
-    <main>
-      <header className="relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden bg-ink-deep pb-12 pt-40 md:pb-20">
+    <div>
+      <header className="relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden pb-12 pt-40 md:pb-20">
         {event.coverImage ? (
           <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
         ) : (
-          <div aria-hidden className="absolute inset-0 -z-20 flex items-center overflow-hidden bg-ink">
-            <span className="whitespace-nowrap font-display text-[clamp(8rem,34vw,34rem)] font-bold uppercase leading-none tracking-tighter text-violet/10">{CATEGORY_LABEL[event.category]}</span>
+          <div aria-hidden className="absolute inset-0 -z-20 flex items-center overflow-hidden">
+            <span className="whitespace-nowrap font-display text-[clamp(8rem,34vw,34rem)] font-bold uppercase leading-none tracking-tighter text-violet/15">{CATEGORY_LABEL[event.category]}</span>
           </div>
         )}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-void via-void/70 to-void/20" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-void/90 via-void/50 to-void/10" />
+        <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-10" />
+        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 -z-10" />
         <div className="wrap">
           <Link href="/events" className="link-draw mb-10 inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest">
             ← All events
           </Link>
           <div className="mb-6 flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-violet">{CATEGORY_LABEL[event.category]}</span>
+            <span className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">{CATEGORY_LABEL[event.category]}</span>
             <EventStatusBadge status={event.status} />
           </div>
           <SplitHeading as="h1" trigger={false} className="h-hero max-w-[18ch] [font-size:clamp(2.75rem,1.2rem+7vw,8rem)]">
@@ -47,19 +50,23 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
         </div>
       </header>
 
-      <section aria-label="Event facts" className="border-y border-white/10 bg-void">
-        <dl className="wrap grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map((f) => (
-            <div key={f.k} className="border-b border-white/10 py-6 last:border-b-0 sm:border-b-0 lg:pr-6">
-              <dt className="eyebrow mb-3">{f.k}</dt>
-              <dd className="font-display text-xl font-semibold leading-tight tracking-tight">{f.v}</dd>
+      <section aria-label="Event facts" className="relative py-10 md:py-14">
+        <Reveal as="dl" stagger={0.08} className="wrap grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map(({ k, v, Icon }) => (
+            <div key={k} className="card card-lift flex items-start gap-4 p-5">
+              <span className="icon-tile shrink-0"><Icon aria-hidden size={22} strokeWidth={1.6} /></span>
+              <div className="min-w-0">
+                <dt className="font-mono text-xs uppercase tracking-widest text-violet">{k}</dt>
+                <dd className="mt-2 font-display text-lg font-semibold leading-tight tracking-tight">{v}</dd>
+              </div>
             </div>
           ))}
-        </dl>
+        </Reveal>
       </section>
 
-      <section className="relative overflow-hidden bg-void py-20 md:py-32">
+      <section className="relative overflow-hidden py-20 md:py-32">
         <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
+        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
         <div className="wrap relative grid gap-16 lg:grid-cols-[1fr_22rem] lg:gap-24">
           <div>
             <Reveal>
@@ -71,13 +78,15 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
               <div className="mt-20">
                 <Reveal>
                   <p className="eyebrow mb-5">Highlights</p>
-                  <h2 className="h-title mb-8">What stood out.</h2>
+                  <h2 className="h-title mb-8">What <span className="text-spectrum">stood out.</span></h2>
                 </Reveal>
-                <Reveal as="ol" stagger={0.08} className="border-t border-white/10">
+                <Reveal as="ol" stagger={0.08} className="grid gap-3">
                   {event.highlights.map((h, i) => (
-                    <li key={i} className="grid grid-cols-[3.5rem_1fr] items-baseline gap-4 border-b border-white/10 py-5 md:grid-cols-[5rem_1fr]">
-                      <span className="font-mono text-sm text-violet tnum">{String(i + 1).padStart(2, "0")}</span>
+                    <li key={i} className="group card card-lift relative flex items-center gap-4 overflow-hidden p-4 md:p-5">
+                      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 origin-left scale-x-0 bg-[linear-gradient(90deg,rgb(164_143_245/0.18),rgb(233_30_99/0.08)_60%,transparent)] transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-x-100" />
+                      <span className="icon-tile !size-11 !rounded-xl shrink-0"><Check aria-hidden size={18} strokeWidth={1.8} /></span>
                       <span className="text-lg leading-snug text-paper">{h}</span>
+                      <span aria-hidden className="num-ghost ml-auto hidden text-5xl sm:block">{String(i + 1).padStart(2, "0")}</span>
                     </li>
                   ))}
                 </Reveal>
@@ -85,7 +94,8 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
             )}
           </div>
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-[var(--radius-card)] border border-white/10 bg-ink/70 p-6">
+            <div className="card relative p-6">
+              <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-70" />
               <p className="eyebrow mb-4">{done ? "Registration" : "Take part"}</p>
               {done ? (
                 <p className="text-mist">This event has concluded. Registration is closed.</p>
@@ -100,7 +110,7 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
               {event.tags?.length > 0 && (
                 <ul className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-6">
                   {event.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-mist">
+                    <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">
                       {t}
                     </li>
                   ))}
@@ -114,38 +124,41 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
       {gallery.length > 0 && <EventGallery images={gallery} title={event.title} />}
 
       {event.organizers && event.organizers.length > 0 && (
-        <section className="bg-void py-20 md:py-32">
+        <section className="relative py-20 md:py-32">
           <div className="wrap">
             <Reveal className="mb-10">
               <p className="eyebrow mb-5">Organizers</p>
-              <h2 className="h-title">Run by.</h2>
+              <h2 className="h-title">Run <span className="text-spectrum">by.</span></h2>
             </Reveal>
-            <ul className="grid gap-px border-t border-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            <Reveal as="ul" stagger={0.08} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {event.organizers.map((o, i) => (
-                <li key={i} className="flex items-center gap-4 border-b border-white/10 py-5">
+                <li key={i} className="card card-lift flex items-center gap-4 p-5">
                   {o.image ? (
-                    <span className="relative size-14 shrink-0 overflow-hidden rounded-full border border-white/10">
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-full shadow-[0_0_24px_-4px_rgb(164_143_245/0.8)] ring-1 ring-violet/40">
                       <Image src={o.image} alt="" fill sizes="56px" className="object-cover" />
                     </span>
-                  ) : null}
-                  <span>
+                  ) : (
+                    <span className="icon-tile shrink-0"><UserRound aria-hidden size={22} strokeWidth={1.6} /></span>
+                  )}
+                  <span className="min-w-0">
                     <span className="block font-display text-lg font-semibold">{o.name}</span>
                     <span className="block font-mono text-xs uppercase tracking-widest text-fog">{o.role}</span>
                   </span>
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </section>
       )}
 
       {relatedEvents.length > 0 && (
-        <section className="surface-ink relative py-20 md:py-32">
-          <div className="wrap">
+        <section className="relative overflow-hidden py-20 md:py-32">
+          <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
+          <div className="wrap relative">
             <Reveal className="mb-10 flex items-end justify-between gap-6">
               <div>
                 <p className="eyebrow mb-5">Keep going</p>
-                <h2 className="h-title">Related events.</h2>
+                <h2 className="h-title">Related <span className="text-spectrum">events.</span></h2>
               </div>
               <Link href="/events" className="link-draw hidden h-11 items-center md:inline-flex">
                 All events
@@ -155,6 +168,6 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

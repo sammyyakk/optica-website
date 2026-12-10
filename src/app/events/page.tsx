@@ -3,7 +3,7 @@ import { toCard } from "@/components/events/lib";
 import EventsPageClient from "./EventsPageClient";
 
 export const metadata = {
-  title: "Events | BVP Optica",
+  title: "Events",
   description: "Explore our diverse range of events from ideathons and seminars to research visits and competitions.",
 };
 

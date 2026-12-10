@@ -5,8 +5,8 @@ import type { EventCard } from "@/components/events/lib";
 
 export default function EventsPageClient({ events }: { events: EventCard[] }) {
   return (
-    <main>
+    <div>
       <EventsIndex events={events} />
-    </main>
+    </div>
   );
 }

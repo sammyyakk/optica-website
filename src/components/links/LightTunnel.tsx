@@ -128,13 +128,10 @@ function Tunnel() {
 
 export default function LightTunnel() {
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      gl={{ antialias: false, alpha: false, powerPreference: "low-power" }}
-      className="!absolute inset-0"
-      aria-hidden
-    >
-      <Tunnel />
-    </Canvas>
+    <div aria-hidden className="absolute inset-0">
+      <Canvas dpr={[1, 1.5]} gl={{ antialias: false, alpha: false, powerPreference: "low-power" }}>
+        <Tunnel />
+      </Canvas>
+    </div>
   );
 }

@@ -48,12 +48,14 @@ export default function Footer() {
   );
 
   return (
-    <footer ref={root} className="relative overflow-hidden bg-ink text-paper">
-      <div className="wrap pt-28 md:pt-40">
+    <footer ref={root} className="relative overflow-hidden bg-[linear-gradient(180deg,#120339_0%,#0a0222_60%,#05010f_100%)] text-paper">
+      <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-1/3 left-1/2 h-[60vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(164_143_245/0.35),rgb(233_30_99/0.12),transparent)] blur-3xl" />
+      <div className="wrap relative pt-28 md:pt-40">
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-6">
             <p className="eyebrow mb-6">Join the chapter</p>
-            <p className="h-title max-w-[16ch]">Light is the language. Come learn to speak it.</p>
+            <p className="h-title max-w-[16ch]">Light is the language. Come learn to <span className="text-spectrum">speak it.</span></p>
             <div className="mt-10 flex flex-wrap gap-3">
               <ButtonLink href="https://www.optica.org/get_involved/students/">Become a member</ButtonLink>
               <ButtonLink href="mailto:bvpoptica@gmail.com" variant="ghost" arrow={false}>
@@ -100,8 +102,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div ref={word} aria-hidden className="pointer-events-none select-none px-[var(--gutter)] pb-2 text-center">
-        <p className="h-hero translate-y-[6%] text-[clamp(4rem,21vw,26rem)] text-violet/90">OPTICA</p>
+      <div ref={word} aria-hidden className="relative pointer-events-none select-none px-[var(--gutter)] pb-2 text-center">
+        <p className="h-hero text-spectrum glow-text translate-y-[6%] text-[clamp(4rem,21vw,26rem)] opacity-90">OPTICA</p>
       </div>
     </footer>
   );

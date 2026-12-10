@@ -1,3 +1,4 @@
+import { Check, User, Timer, ListChecks, Trophy, Mail, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import Countdown from "@/components/events/static/Countdown";
@@ -13,6 +14,8 @@ const faqs = [
   { q: "How will winners be determined?", a: "Winners will be determined based on the highest scores in the quiz round. In case of a tie, the participant who completed the quiz faster will be ranked higher. Top scorers will be recognized and rewarded." },
   { q: "What is the Warm-Up Round?", a: "The Warm-Up Round on March 22, 2026 (10:00-10:30 AM IST) will be hosted exclusively on our Instagram page @bvpoptica. It's a practice session to help you get familiar with the quiz format and topics." },
 ];
+
+const FACT_ICONS = [User, ListChecks, Timer, Trophy];
 
 const quickFacts = [
   { k: "Individual", v: "Solo participation only" },
@@ -42,7 +45,7 @@ const contacts = [
 
 export default function QuantumQuotient3Page() {
   return (
-    <main>
+    <div>
       <Hero
         eyebrow="BVP OPTICA PRESENTS"
         title={<>Quantum <span className="text-spectrum">Quotient 3.0</span></>}
@@ -63,22 +66,27 @@ export default function QuantumQuotient3Page() {
             Get ready for the next edition of Quantum Quotient, a thrilling quizzing competition designed to test your expertise in optics and photonics. This time, we are pushing the boundaries even further—challenging not just your knowledge, but your ability to apply it under pressure.
           </p>
         </Reveal>
-        <Reveal as="dl" stagger={0.1} className="grid gap-px border-y border-white/10 sm:grid-cols-2 lg:grid-cols-4">
-          {quickFacts.map((f) => (
-            <div key={f.k} className="border-b border-white/10 py-8 last:border-b-0 sm:pr-6 lg:border-b-0">
-              <dt className="font-display text-2xl font-semibold tracking-tight">{f.k}</dt>
-              <dd className="mt-2 text-fog">{f.v}</dd>
-            </div>
-          ))}
+        <Reveal as="dl" stagger={0.1} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {quickFacts.map((f, i) => {
+            const Icon = FACT_ICONS[i];
+            return (
+              <div key={f.k} className="card card-lift p-6">
+                <span className="icon-tile mb-5"><Icon aria-hidden size={22} strokeWidth={1.6} /></span>
+                <dt className="font-display text-2xl font-semibold tracking-tight">{f.k}</dt>
+                <dd className="mt-2 text-fog">{f.v}</dd>
+              </div>
+            );
+          })}
         </Reveal>
       </Chapter>
 
       <Chapter eyebrow="Rules" title={<>Rules &amp; <span className="text-spectrum">guidelines</span></>} tone="ink">
-        <Reveal as="ol" stagger={0.1} className="grid gap-x-16 border-t border-white/10 md:grid-cols-2">
+        <Reveal as="ol" stagger={0.1} className="grid gap-4 md:grid-cols-2">
           {rules.map((r, i) => (
-            <li key={r.t} className="grid grid-cols-[3rem_1fr] gap-4 border-b border-white/10 py-8">
-              <span className="font-mono text-sm text-violet tnum">{String(i + 1).padStart(2, "0")}</span>
-              <div>
+            <li key={r.t} className="card card-lift relative flex gap-4 overflow-hidden p-6 md:p-8">
+              <span aria-hidden className="num-ghost pointer-events-none absolute -right-2 -top-2 text-[7rem]">{String(i + 1).padStart(2, "0")}</span>
+              <span className="icon-tile relative shrink-0"><Check aria-hidden size={22} strokeWidth={1.6} /></span>
+              <div className="relative">
                 <h3 className="font-display text-xl font-semibold">{r.t}</h3>
                 <p className="mt-2 text-mist">{r.d}</p>
               </div>
@@ -97,26 +105,30 @@ export default function QuantumQuotient3Page() {
 
       <Chapter eyebrow="Contact" title={<>Get in <span className="text-spectrum">touch</span></>}>
         <p className="lede mb-10">Have questions? Reach out to our organizers</p>
-        <ul className="grid gap-12 md:grid-cols-2">
+        <Reveal as="ul" stagger={0.1} className="grid gap-5 md:grid-cols-2">
           {contacts.map((c) => (
-            <li key={c.name}>
-              <h3 className="font-display text-2xl font-semibold">{c.name}</h3>
-              {c.links.map((l) => (
-                <a key={l.href} href={l.href} className="link-draw flex min-h-11 w-fit items-center break-all text-sm">{l.label}</a>
-              ))}
+            <li key={c.name} className="card card-lift flex items-start gap-4 p-6 md:p-8">
+              <span className="icon-tile shrink-0"><Mail aria-hidden size={22} strokeWidth={1.6} /></span>
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl font-semibold">{c.name}</h3>
+                {c.links.map((l) => (
+                  <a key={l.href} href={l.href} className="link-draw flex min-h-11 w-fit items-center gap-2 break-all text-sm">{l.href.startsWith("tel") ? <Phone aria-hidden size={14} strokeWidth={1.6} /> : null}{l.label}</a>
+                ))}
+              </div>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </Chapter>
 
-      <section className="surface-ink relative flex min-h-[60svh] items-center overflow-hidden py-24">
+      <section className="relative flex min-h-[60svh] items-center overflow-hidden py-24">
         <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div className="wrap relative">
+        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
+        <Reveal className="wrap relative">
           <h2 className="h-display">Registration <span className="text-spectrum">Closed</span></h2>
           <p className="lede mt-6">Registration has closed. Stay tuned for the results!</p>
-        </div>
+        </Reveal>
       </section>
       <BackLink />
-    </main>
+    </div>
   );
 }

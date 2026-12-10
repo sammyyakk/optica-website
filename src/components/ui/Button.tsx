@@ -10,9 +10,10 @@ const base =
   "active:scale-[0.97] focus-visible:outline-offset-4";
 
 const variants: Record<Variant, string> = {
-  solid: "bg-violet text-void hover:bg-paper",
-  ghost: "bg-white/[0.06] text-paper hover:bg-white/[0.12] border border-white/10",
-  line: "border border-violet/40 text-violet hover:bg-violet hover:text-void",
+  solid:
+    "btn-shine bg-[linear-gradient(110deg,#A48FF5,#c9bcfa_55%,#A48FF5)] text-void shadow-[0_10px_34px_-10px_rgb(164_143_245/0.85)] hover:shadow-[0_14px_44px_-8px_rgb(233_30_99/0.55)]",
+  ghost: "btn-shine bg-white/[0.06] text-paper backdrop-blur-md hover:bg-white/[0.12] border border-violet/25 hover:border-violet/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]",
+  line: "btn-shine border border-violet/40 text-violet hover:bg-violet hover:text-void hover:shadow-[0_10px_34px_-10px_rgb(164_143_245/0.85)]",
 };
 
 function Arrow() {

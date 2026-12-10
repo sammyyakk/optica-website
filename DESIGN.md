@@ -23,3 +23,15 @@ Concept: **light, refracted.** Void black stage, ink-purple depth, one violet ac
 - Headings name things; buttons are verb + object; sentence case; no emoji icons; no invented stats.
 - Sections have a clear h2 first; transparent sections only where the home canvas shows (home only). Elsewhere use solid `bg-void` / `bg-ink` / `bg-ink-deep`.
 - Mobile first: single column at 390px, tap targets ≥ 44px, no horizontal overflow. Pinned/horizontal scroll only from `md` up.
+
+## Bling layer (required — the user rejected the plain look twice)
+The site must feel rich: purple glow, glass, light. Flat black blocks and plain bordered boxes are bugs.
+- **Backdrop:** `components/layout/Ambient.tsx` paints drifting violet/pink glows + stars behind every site page. Sections should be **transparent** (or semi-transparent gradients) so it shows. Never use opaque `bg-void`/`bg-black` section fills; avoid hard colour seams between sections. Layer `.glow-top/.glow-mid/.glow-corner` inside sections for local light.
+- **Cards:** every card/tile/panel uses `.card` (glass gradient, live conic gradient rim on hover, cursor spotlight fed by `components/ui/Spotlight.tsx`). Add `.card-lift` on linked/interactive cards. Do not put `bg-*`/`border-*` utilities on a `.card` (they override it). Use `overflow-hidden` + an inner rounded wrapper for images inside cards.
+- **Image frames:** photos sit in a `.card p-2` frame with an inner `rounded-[14px] overflow-hidden`, optional blurred radial glow behind (`absolute -inset-6 blur-2xl` violet→pink radial). Hover: image scale 1.04.
+- **Icons:** `.icon-tile` (gradient squircle with glow) with lucide icons at `strokeWidth={1.6}`.
+- **Numerals:** big numbers use `.text-spectrum` + `.glow-text`; decorative `.num-ghost` outline numerals behind card content.
+- **Chips/pills/badges:** `border-violet/30 bg-violet/[0.08] shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]`; active state gradient fill.
+- **Headings:** one `.text-spectrum` key word per major heading.
+- **Lists/rows:** hover sweeps a gradient band in from the left (see `components/home/EventsRail.tsx`).
+- **Motion:** every section's content rises in (Reveal / stagger) once; nothing stays invisible. Pins are created synchronously inside `useGSAP` (never after an async await), with `refreshPriority` so triggers below measure correctly.

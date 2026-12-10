@@ -201,8 +201,13 @@ export default function CoreScene({ animated }: { animated: boolean }) {
     const t = animated ? clock.elapsedTime : 0;
     if (rig.current) {
       const m = mobile ? 0.45 : 1;
-      rig.current.position.set(c.x * viewport.width * m, c.y * viewport.height + (mobile ? 1.3 : 0), 0);
-      rig.current.scale.setScalar(c.s * (mobile ? 0.68 : 1));
+      if (mobile) {
+        rig.current.position.set(0, viewport.height * 0.26, 0);
+        rig.current.scale.setScalar(0.62 * Math.max(0.45, 1 - sceneState.progress * 0.8));
+      } else {
+        rig.current.position.set(c.x * viewport.width * m, c.y * viewport.height, 0);
+        rig.current.scale.setScalar(c.s);
+      }
       rig.current.rotation.y = t * 0.08 + px * 0.3;
       rig.current.rotation.x = py * 0.2;
     }

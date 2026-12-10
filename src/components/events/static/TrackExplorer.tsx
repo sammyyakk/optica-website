@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { clsx } from "clsx";
+import { Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 
 export type Problem = {
@@ -41,24 +42,24 @@ export default function TrackExplorer({ tracks, registerHref }: { tracks: Track[
             onClick={() => setActive(i)}
             className={clsx(
               "inline-flex h-12 items-center rounded-full border px-6 font-mono text-xs uppercase tracking-widest transition-[background-color,color,border-color,transform] duration-300 active:scale-[0.97]",
-              i === active ? "border-violet bg-violet text-void" : "border-white/15 text-mist hover:border-violet/60 hover:text-paper",
+              i === active ? "border-violet bg-[linear-gradient(110deg,#6F4CFF,#A48FF5)] text-void shadow-[0_0_24px_-6px_rgb(164_143_245/0.9)]" : "border-violet/30 bg-violet/[0.08] text-mist hover:border-violet/60 hover:text-paper",
             )}
           >
             {t.title}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="track-panel" aria-labelledby={`track-tab-${active}`} className="border-t border-white/10">
+      <div role="tabpanel" id="track-panel" aria-labelledby={`track-tab-${active}`} className="grid gap-3">
         {track.problems.map((p) => (
-          <details key={p.title} className="group border-b border-white/10">
-            <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-6 py-6 marker:hidden [&::-webkit-details-marker]:hidden">
+          <details key={p.title} className="group card overflow-hidden">
+            <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-6 px-5 py-5 marker:hidden md:px-8 md:py-6 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block font-display text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{p.title}</span>
                 <span className="mt-2 block text-fog">{p.shortDescription}</span>
               </span>
-              <span aria-hidden className="font-mono text-xl text-violet transition-transform duration-300 group-open:rotate-45">+</span>
+              <span aria-hidden className="icon-tile !size-10 !rounded-xl transition-transform duration-300 group-open:rotate-45"><Plus size={18} strokeWidth={1.8} /></span>
             </summary>
-            <div className="pb-10">
+            <div className="px-5 pb-8 md:px-8 md:pb-10">
               <dl className="grid max-w-3xl gap-6">
                 <Detail k="Problem">{p.problemStatement}</Detail>
                 <Detail k="Objective">{p.objective}</Detail>

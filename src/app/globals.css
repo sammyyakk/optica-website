@@ -55,7 +55,7 @@
 }
 
 html {
-  background: var(--color-void);
+  background: linear-gradient(to bottom, #100330 0%, #05010f 45%, #000 100%) fixed, var(--color-void);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -66,7 +66,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 body {
-  background: linear-gradient(to bottom, #100330 0%, #000 100%) fixed, var(--color-void);
+  background: transparent;
   color: var(--color-paper);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -146,3 +146,153 @@ p { text-wrap: pretty; }
 .glow-mid { background: radial-gradient(55% 55% at 50% 50%, rgb(111 76 255 / 0.18), transparent 70%); }
 .glow-corner { background: radial-gradient(60% 60% at 100% 100%, rgb(164 143 245 / 0.22), transparent 65%); }
 .surface-ink { background: linear-gradient(180deg, #170547 0%, #0a0222 100%); }
+
+/* ------------------------------------------------------------------
+   Bling layer: glass cards with a live gradient rim and a cursor spotlight
+------------------------------------------------------------------- */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-rim { to { --angle: 360deg; } }
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(9vw, 7vh, 0) scale(1.18); }
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+@layer components {
+
+.card {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background:
+    linear-gradient(160deg, rgb(111 76 255 / 0.22) 0%, rgb(18 3 57 / 0.72) 38%, rgb(8 2 26 / 0.85) 70%, rgb(233 30 99 / 0.08) 100%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 -1px 0 rgb(164 143 245 / 0.06),
+    0 24px 60px -34px rgb(111 76 255 / 0.65);
+  transition: transform 0.6s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo);
+}
+.card::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--angle),
+    rgb(164 143 245 / 0.12) 0deg, rgb(164 143 245 / 0.85) 60deg, rgb(233 30 99 / 0.7) 110deg,
+    rgb(164 143 245 / 0.12) 170deg, rgb(164 143 245 / 0.12) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.55;
+  animation: spin-rim 7s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 0.5s;
+}
+.card::after {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, -20%), rgb(164 143 245 / 0.26), rgb(233 30 99 / 0.06) 40%, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.card:hover, .card:focus-within {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 30px 80px -30px rgb(164 143 245 / 0.7),
+    0 0 40px -12px rgb(233 30 99 / 0.35);
+}
+.card:hover::before, .card:focus-within::before { opacity: 1; animation-play-state: running; }
+.card:hover::after, .card:focus-within::after { opacity: 1; }
+.card-lift:hover { transform: translateY(-6px); }
+
+/* glowing icon tile */
+.icon-tile {
+  display: grid; place-items: center;
+  width: 3.25rem; height: 3.25rem; border-radius: 1rem;
+  background: linear-gradient(140deg, rgb(164 143 245 / 0.35), rgb(233 30 99 / 0.18));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 30px -10px rgb(164 143 245 / 0.8);
+  color: var(--color-paper);
+}
+
+/* outline numerals */
+.num-ghost {
+  font-family: var(--font-display); font-weight: 800; line-height: 0.8; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1px rgb(164 143 245 / 0.35);
+}
+
+/* eyebrow gets a glowing lead-in tick */
+.eyebrow { display: inline-flex; align-items: center; gap: 0.75rem; }
+.eyebrow::before {
+  content: ""; width: 1.75rem; height: 1px; flex: none;
+  background: linear-gradient(90deg, transparent, var(--color-violet));
+  box-shadow: 0 0 10px var(--color-violet);
+}
+
+/* button shine sweep */
+.btn-shine { overflow: hidden; }
+.btn-shine::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.btn-shine:hover::after { transform: translateX(120%); }
+
+/* glowing headline accents */
+.glow-text { text-shadow: 0 0 40px rgb(164 143 245 / 0.45), 0 0 90px rgb(111 76 255 / 0.3); }
+
+
+/* ambient backdrop */
+.ambient-blob {
+  position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform;
+  animation: drift 30s ease-in-out infinite alternate;
+}
+.ambient-a { width: 60vw; height: 60vw; left: -18vw; top: -22vw; background: radial-gradient(circle, rgb(111 76 255 / 0.55), transparent 65%); }
+.ambient-b { width: 48vw; height: 48vw; right: -14vw; top: 28vh; background: radial-gradient(circle, rgb(164 143 245 / 0.35), transparent 65%); animation-duration: 38s; animation-delay: -12s; }
+.ambient-c { width: 42vw; height: 42vw; left: 28vw; bottom: -24vw; background: radial-gradient(circle, rgb(233 30 99 / 0.22), transparent 65%); animation-duration: 46s; animation-delay: -20s; }
+.ambient-stars {
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 141px 97px, rgb(201 188 250 / 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 213px 181px, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 77px 233px, rgb(201 188 250 / 0.6), transparent),
+    radial-gradient(1px 1px at 289px 31px, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 331px 263px, rgb(233 30 99 / 0.6), transparent);
+  background-size: 360px 300px;
+}
+
+/* animated shimmer for spectrum words in hero-scale type */
+.text-shimmer {
+  background: linear-gradient(100deg, #c9bcfa 0%, #A48FF5 25%, #ff6fa3 45%, #ffffff 50%, #ff6fa3 55%, #A48FF5 75%, #c9bcfa 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+  filter: drop-shadow(0 0 24px rgb(164 143 245 / 0.45));
+}
+
+/* floating glass chip */
+.chip-glass {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 1rem; border-radius: 999px;
+  background: linear-gradient(135deg, rgb(164 143 245 / 0.18), rgb(18 3 57 / 0.55));
+  border: 1px solid rgb(164 143 245 / 0.3);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 12px 40px -14px rgb(164 143 245 / 0.7);
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-mist);
+}
+.chip-glass .dot { width: 6px; height: 6px; border-radius: 50%; background: #E91E63; box-shadow: 0 0 10px #E91E63; }
+
+/* stroked display text */
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(164 143 245 / 0.55); }
+
+
+}
+@media (prefers-reduced-motion: reduce) {
+  .card::before { animation: none; }
+  .card-lift:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ambient-blob { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .text-shimmer { animation: none; } }

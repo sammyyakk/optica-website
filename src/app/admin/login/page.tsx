@@ -39,7 +39,7 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-void px-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-[var(--radius-card)] border border-white/10 bg-ink/70 p-6"
+        className="w-full max-w-sm card p-6"
       >
         <p className="eyebrow text-violet">Admin</p>
         <h1 className="mt-2 font-display text-2xl font-semibold text-paper">Sign in</h1>
