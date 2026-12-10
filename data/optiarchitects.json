@@ -1,0 +1,91 @@
+{
+  "tagline": "The dedicated team behind the BVP Optica website, crafting digital experiences and maintaining our online presence.",
+  "groups": [
+    {
+      "id": "lead",
+      "label": "Creator & Lead OptiArchitect",
+      "members": [
+        {
+          "name": "Samyak Jain",
+          "role": "Lead Developer",
+          "title": "Creator",
+          "image": "/team/samyak.jpeg",
+          "linkedin": "https://www.linkedin.com/in/sammyyakk/",
+          "instagram": "https://www.instagram.com/sammyyakk/",
+          "github": "https://github.com/sammyyakk"
+        }
+      ]
+    },
+    {
+      "id": "blog",
+      "label": "Blog & Writing",
+      "members": [
+        {
+          "name": "Dhriti Goswami",
+          "role": "Blog & Writing",
+          "title": "Blog Lead",
+          "image": "/team/dhriti.jpg",
+          "linkedin": "https://www.linkedin.com/in/dhriti-goswami-a5b489381/"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "Design & Creative",
+      "members": [
+        {
+          "name": "Khushi Mittal",
+          "role": "Design & Creative",
+          "title": "UI/UX Contributor",
+          "image": "/maintainers/khushi.jpeg",
+          "linkedin": "https://www.linkedin.com/in/khushi-mittal-a376a2390/",
+          "instagram": "https://www.instagram.com/just_another_khushi/"
+        },
+        {
+          "name": "Gaurangi Chawla",
+          "role": "Design & Creative",
+          "title": "Visual Designer",
+          "image": "/maintainers/gaurangi.jpeg",
+          "linkedin": "https://www.linkedin.com/in/gaurangi-chawla-339708366/",
+          "instagram": "https://www.instagram.com/gaurangi_chawla_/"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "label": "Code & Development",
+      "members": [
+        {
+          "name": "Aastha Gupta",
+          "role": "Code & Development",
+          "title": "Code Maintainer",
+          "image": "/maintainers/aastha.jpeg",
+          "linkedin": "https://www.linkedin.com/in/aastha-gupta-b1b31732a/",
+          "instagram": "https://www.instagram.com/aasthagupta_.01"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Content & Documentation",
+      "members": [
+        {
+          "name": "Yashika Kaushik",
+          "role": "Content & Documentation",
+          "title": "Documentation Lead",
+          "image": "/maintainers/yashika.jpeg",
+          "linkedin": "https://www.linkedin.com/in/yashika-kaushik-401850319/",
+          "instagram": "https://www.instagram.com/_yashika_kaushik/"
+        },
+        {
+          "name": "Arya Bhardwaj",
+          "role": "Content & Documentation",
+          "title": "Documentation Contributor",
+          "image": "/team/arya.jpg",
+          "linkedin": "https://www.linkedin.com/in/arya-bhardwaj-438368381",
+          "instagram": "https://www.instagram.com/awryaaa._"
+        }
+      ]
+    }
+  ]
+}

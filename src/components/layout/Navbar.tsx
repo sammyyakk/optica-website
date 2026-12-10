@@ -25,6 +25,7 @@ export default function Navbar() {
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const menuOpenRef = useRef(false);
 
   // hide on scroll down, show on scroll up; solid after the fold
   useEffect(() => {
@@ -45,11 +46,6 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const menuOpenRef = useRef(false);
-  useEffect(() => {
-    menuOpenRef.current = open;
-  }, [open]);
-
   useGSAP(
     () => {
       gsap.from(bar.current, { yPercent: -100, autoAlpha: 0, duration: 1.2, delay: 0.2, ease: "expo.out" });
@@ -65,6 +61,7 @@ export default function Navbar() {
   );
 
   useEffect(() => {
+    menuOpenRef.current = open;
     const t = tl.current;
     if (!t) return;
     if (open) {

@@ -1,0 +1,182 @@
+{
+  "intro": "The passionate individuals driving BVP Optica forward through innovation and collaboration.",
+  "groups": [
+    {
+      "id": "core",
+      "label": "Core team",
+      "members": [
+        {
+          "name": "Anand Ambastha",
+          "role": "President",
+          "image": "/team/anand.jpeg",
+          "linkedin": "https://www.linkedin.com/in/anand-kumar05",
+          "instagram": "https://www.instagram.com/anand_ambastha",
+          "github": "https://github.com/Anand-Ambastha"
+        },
+        {
+          "name": "Akshat Arora",
+          "role": "President",
+          "image": "/team/akshat.jpg",
+          "linkedin": "https://www.linkedin.com/in/akshat-a-72a772324/",
+          "instagram": "https://www.instagram.com/aroraakshat5379/"
+        },
+        {
+          "name": "Samyak Jain",
+          "role": "Vice President",
+          "image": "/team/samyak.jpeg",
+          "linkedin": "https://www.linkedin.com/in/sammyyakk/",
+          "instagram": "https://www.instagram.com/sammyyakk/",
+          "github": "https://github.com/sammyyakk"
+        },
+        {
+          "name": "Gaurav Sharma",
+          "role": "General Secretary",
+          "image": "/team/gaurav.jpeg",
+          "linkedin": "https://www.linkedin.com/in/gaurav-sharma-373757327",
+          "github": "https://github.com/Gauravsharma2040"
+        },
+        {
+          "name": "Pratham Gupta",
+          "role": "General Secretary",
+          "image": "/team/pratham.jpeg",
+          "linkedin": "https://www.linkedin.com/in/pratham-gupta-5b67b5330",
+          "instagram": "https://www.instagram.com/_pratham_gupta_3913"
+        },
+        {
+          "name": "Lavanya Mathur",
+          "role": "Treasurer",
+          "image": "/team/lavanya.jpeg",
+          "linkedin": "https://linkedin.com/in/Lavanya-Mathur",
+          "instagram": "https://instagram.com/_lava.nya"
+        },
+        {
+          "name": "Avni Kanungo",
+          "role": "Treasurer",
+          "image": "/team/avni.jpg",
+          "linkedin": "https://www.linkedin.com/in/avni-kanungo",
+          "instagram": "https://www.instagram.com/avnikanungo"
+        },
+        {
+          "name": "Simran Kaur",
+          "role": "Chapter Officer",
+          "image": "/team/simran.jpeg",
+          "linkedin": "https://www.linkedin.com/in/simran-kaur-93a64730a",
+          "instagram": "https://www.instagram.com/simrankaurx24"
+        }
+      ]
+    },
+    {
+      "id": "heads",
+      "label": "Department heads",
+      "members": [
+        {
+          "name": "Dhriti Goswami",
+          "role": "Content and Documentation",
+          "image": "/team/dhriti.jpg",
+          "linkedin": "https://www.linkedin.com/in/dhriti-goswami-a5b489381"
+        },
+        {
+          "name": "Arya Bhardwaj",
+          "role": "Content and Documentation",
+          "image": "/team/arya.jpg",
+          "linkedin": "https://www.linkedin.com/in/arya-bhardwaj-438368381",
+          "instagram": "https://www.instagram.com/awryaaa._"
+        },
+        {
+          "name": "Chetna Negi",
+          "role": "Social Media and Publicity",
+          "image": "/team/chetna.jpeg",
+          "linkedin": "https://www.linkedin.com/in/chetnanegi/",
+          "instagram": "https://www.instagram.com/_chetna_negi/"
+        },
+        {
+          "name": "Sambhav Jain",
+          "role": "Social Media and Publicity",
+          "image": "/team/sambhav.jpeg",
+          "linkedin": "https://www.linkedin.com/in/sambhav-jain-0566a230b",
+          "instagram": "https://www.instagram.com/sambhav006"
+        },
+        {
+          "name": "Gaurangi Chawla",
+          "role": "Design and Creative",
+          "image": "/team/gaurangi.jpg",
+          "linkedin": "https://www.linkedin.com/in/gaurangi-chawla-339708366",
+          "instagram": "https://www.instagram.com/gaurangi_chawla_"
+        },
+        {
+          "name": "Khushi Mittal",
+          "role": "Design and Creative",
+          "image": "/team/khushi.jpg",
+          "linkedin": "https://www.linkedin.com/in/khushi-mittal-a376a2390",
+          "instagram": "https://www.instagram.com/just_another_khushi"
+        },
+        {
+          "name": "Tanisha Kaur",
+          "role": "Design and Creative",
+          "image": "/team/tanisha.png",
+          "linkedin": "https://www.linkedin.com/in/tanisha-kaur-833754249",
+          "instagram": "https://www.instagram.com/teeshaa_in"
+        },
+        {
+          "name": "Arav Jain",
+          "role": "Outreach and Communication",
+          "image": "/team/arav.jpg",
+          "linkedin": "https://www.linkedin.com/in/arav-jain-80173731a",
+          "instagram": "https://www.instagram.com/arav_jain___"
+        },
+        {
+          "name": "Aamir Zaidi",
+          "role": "Outreach and Communication",
+          "image": "/team/aamir.jpg",
+          "instagram": "https://www.instagram.com/aamir_._ali_"
+        },
+        {
+          "name": "Pakhshi Luthra",
+          "role": "Logistics and Operations",
+          "image": "/team/pakhshi.jpg",
+          "linkedin": "https://www.linkedin.com/in/pakhshi-luthra-8ab968290",
+          "instagram": "https://www.instagram.com/ft.pakhshiii"
+        },
+        {
+          "name": "Krish Chhabra",
+          "role": "Logistics and Operations",
+          "image": "/team/krish.jpeg",
+          "linkedin": "https://www.linkedin.com/in/krish-chhabra-90896a1b1/",
+          "instagram": "https://www.instagram.com/krishchhabra_15/"
+        },
+        {
+          "name": "Disha Gandhi",
+          "role": "Technical",
+          "image": "/team/disha.jpg",
+          "linkedin": "https://www.linkedin.com/in/disha-gandhi-081410296"
+        },
+        {
+          "name": "Krishiv",
+          "role": "Technical",
+          "image": "/team/krishiv.jpg",
+          "linkedin": "https://www.linkedin.com/in/krishiv-wahi/",
+          "instagram": "https://www.instagram.com/krishivwahi/"
+        },
+        {
+          "name": "Vansh Tyagi",
+          "role": "Event Management",
+          "image": "/team/vansh.png"
+        },
+        {
+          "name": "Ananya Suman",
+          "role": "Event Management",
+          "image": "/team/ananya.jpeg",
+          "linkedin": "https://www.linkedin.com/in/ananya-suman",
+          "instagram": "https://www.instagram.com/ananya._suman._"
+        },
+        {
+          "name": "Vibhu Maheshwari",
+          "role": "Video Editing",
+          "image": "/team/vibhu.jpg",
+          "linkedin": "https://www.linkedin.com/in/vibhu-maheshwari-ab218838b/",
+          "instagram": "https://www.instagram.com/vibhu_maheshwariii/"
+        }
+      ]
+    }
+  ]
+}
