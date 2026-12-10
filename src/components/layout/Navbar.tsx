@@ -1,579 +1,176 @@
 "use client";
 
-import type React from "react";
-
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
+import { useLenis } from "@/lib/motion/LenisProvider";
+import { ButtonLink } from "@/components/ui/Button";
 
-gsap.registerPlugin(ScrollTrigger);
+const LINKS = [
+  { name: "About", href: "/about" },
+  { name: "Events", href: "/events" },
+  { name: "Team", href: "/team" },
+  { name: "Blog", href: "/blog" },
+  { name: "OptiArchitects", href: "/optiarchitects" },
+];
+const JOIN = "https://www.optica.org/get_involved/students/";
 
 export default function Navbar() {
-  const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-  const navItemsRef = useRef<(HTMLElement | null)[]>([]);
+  const lenis = useLenis();
+  const bar = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const tl = useRef<gsap.core.Timeline | null>(null);
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
 
+  // hide on scroll down, show on scroll up; solid after the fold
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    let last = window.scrollY;
+    let hidden = false;
+    const el = bar.current;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      const shouldHide = y > last && y > 240;
+      if (shouldHide !== hidden && el && !menuOpenRef.current) {
+        hidden = shouldHide;
+        gsap.to(el, { yPercent: hidden ? -110 : 0, duration: 0.6, ease: "power3.out", overwrite: true });
+      }
+      last = y;
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const menuOpenRef = useRef(false);
+  useEffect(() => {
+    menuOpenRef.current = open;
+  }, [open]);
+
+  useGSAP(
+    () => {
+      gsap.from(bar.current, { yPercent: -100, autoAlpha: 0, duration: 1.2, delay: 0.2, ease: "expo.out" });
+      const m = menu.current!;
+      tl.current = gsap
+        .timeline({ paused: true, defaults: { ease: "expo.inOut" } })
+        .set(m, { visibility: "visible" })
+        .fromTo(m, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9 })
+        .fromTo(m.querySelectorAll("[data-m]"), { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06 }, "-=0.45")
+        .fromTo(m.querySelectorAll("[data-f]"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.05, ease: "expo.out" }, "-=0.5");
+    },
+    { scope: bar },
+  );
 
   useEffect(() => {
-    if (!navRef.current) return;
-
-    gsap.fromTo(
-      navRef.current,
-      { y: -100, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 1.2,
-        ease: "cubic-bezier(0.22, 1, 0.36, 1)",
-        delay: 0.3,
-      },
-    );
-
-    const sections = document.querySelectorAll("section[id]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.3 },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    target: string,
-  ) => {
-    e.preventDefault();
-    const element = document.querySelector(target);
-    if (element) {
-      gsap.to(window, {
-        duration: 1.2,
-        scrollTo: { y: element, offsetY: 80 },
-        ease: "expo.inOut",
-      });
-      setIsMenuOpen(false);
+    const t = tl.current;
+    if (!t) return;
+    if (open) {
+      t.timeScale(1).play();
+      lenis?.stop();
+      gsap.to(bar.current, { yPercent: 0, duration: 0.3, overwrite: true });
+    } else {
+      t.timeScale(1.4).reverse();
+      lenis?.start();
     }
-  };
+  }, [open, lenis]);
 
-  const navItems = [
-    { name: "Home", href: "/", isRoute: true },
-    { name: "About", href: "/about", isRoute: true },
-    { name: "Events", href: "/events", isRoute: true },
-    { name: "Team", href: "/team", isRoute: true },
-    { name: "Blog", href: "/blog", isRoute: true },
-    { name: "OptiArchitects", href: "/optiarchitects", isRoute: true },
-    {
-      name: "Join",
-      href: "https://www.optica.org/get_involved/students/",
-      isRoute: false,
-      isExternal: true,
-    },
-  ];
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <>
-      <motion.nav
-        ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? "bg-black/75 backdrop-blur-2xl border-b border-white/10 shadow-[0_24px_60px_-24px_rgba(168,144,255,0.4)]"
-            : "bg-transparent"
+    <header ref={bar} className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={`transition-[background-color,backdrop-filter,border-color] duration-500 border-b ${
+          solid && !open ? "bg-void/60 backdrop-blur-xl border-white/10" : "border-transparent"
         }`}
       >
-        <div className="container mx-auto px-3 md:px-4 lg:px-6 xl:px-8">
-          <div className="flex items-center justify-between h-16 md:h-18 lg:h-20">
-            {/* Logo */}
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="transition-transform duration-300"
-            >
-              <Link href="/" className="flex items-center space-x-3">
-                <div className="relative">
-                  <Image
-                    src="/navbar_logo_dark.png"
-                    alt="BVP Optica Logo"
-                    width={440}
-                    height={116}
-                    className="h-7 md:h-8 lg:h-9 w-auto object-contain dark:hidden"
-                    quality={100}
-                    priority
-                    unoptimized
-                  />
-                  <Image
-                    src="/navbar_logo_light.png"
-                    alt="BVP Optica Logo"
-                    width={440}
-                    height={116}
-                    className="h-7 md:h-8 lg:h-9 w-auto object-contain hidden dark:block"
-                    quality={100}
-                    priority
-                    unoptimized
-                  />
-                </div>
-                <div className="h-6 md:h-7 lg:h-8 w-px bg-white/20" />
-                <div className="relative">
-                  <Image
-                    src="/college-logo.png"
-                    alt="Bharati Vidyapeeth Logo"
-                    width={620}
-                    height={310}
-                    className="h-8 md:h-9 lg:h-10 w-auto object-contain"
-                    quality={100}
-                    priority
-                    unoptimized
-                  />
-                </div>
-              </Link>
-            </motion.div>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-0.5 lg:space-x-1 xl:space-x-2">
-              {navItems.map((item, index) => {
-                const isActive = item.isRoute && pathname === item.href;
-                return item.isRoute ? (
-                  <Link key={item.name} href={item.href}>
-                    <motion.span
-                      ref={(el) => {
-                        navItemsRef.current[index] = el;
-                      }}
-                      data-cursor-hover
-                      className={`relative px-2 lg:px-3 xl:px-4 py-1.5 font-accent text-xs lg:text-sm xl:text-base font-medium transition-all duration-300 cursor-pointer group ${
-                        isActive
-                          ? "text-white"
-                          : isScrolled
-                            ? "text-white/80 hover:text-white"
-                            : "text-white/70 hover:text-white"
-                      }`}
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      {/* Glow background on hover */}
-                      <motion.div
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20 blur-sm"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileHover={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.2 }}
-                      />
-                      {/* Active/Hover background */}
-                      <motion.div
-                        className={`absolute inset-0 rounded-lg transition-all duration-300 ${
-                          isActive
-                            ? "bg-gradient-to-r from-purple-500/30 via-pink-500/20 to-purple-500/30"
-                            : "bg-transparent group-hover:bg-white/5"
-                        }`}
-                      />
-                      <span className="relative z-10">{item.name}</span>
-                      {/* Active indicator line */}
-                      {isActive ? (
-                        <motion.div
-                          className="absolute bottom-0 left-2 right-2 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full"
-                          layoutId="activeNavIndicator"
-                          transition={{
-                            type: "spring",
-                            stiffness: 380,
-                            damping: 30,
-                          }}
-                        />
-                      ) : (
-                        <motion.div
-                          className="absolute bottom-0 left-2 right-2 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full"
-                          initial={{ scaleX: 0, opacity: 0 }}
-                          whileHover={{ scaleX: 1, opacity: 1 }}
-                          transition={{ duration: 0.3, ease: "easeOut" }}
-                          style={{ transformOrigin: "center" }}
-                        />
-                      )}
-                    </motion.span>
-                  </Link>
-                ) : (item as { isExternal?: boolean }).isExternal ? (
-                  <motion.a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor-hover
-                    className={`relative px-2 lg:px-3 xl:px-4 py-1.5 font-accent text-xs lg:text-sm xl:text-base font-medium transition-all duration-300 group ${
-                      isScrolled
-                        ? "text-white/80 hover:text-white"
-                        : "text-white/70 hover:text-white"
-                    }`}
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    {/* Glow background on hover */}
-                    <motion.div
-                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20 blur-sm"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileHover={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.2 }}
-                    />
-                    <motion.div className="absolute inset-0 rounded-lg bg-transparent group-hover:bg-white/5 transition-all duration-300" />
-                    <span className="relative z-10">{item.name}</span>
-                    <motion.div
-                      className="absolute bottom-0 left-2 right-2 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full"
-                      initial={{ scaleX: 0, opacity: 0 }}
-                      whileHover={{ scaleX: 1, opacity: 1 }}
-                      transition={{ duration: 0.3, ease: "easeOut" }}
-                      style={{ transformOrigin: "center" }}
-                    />
-                  </motion.a>
-                ) : (
-                  <motion.a
-                    key={item.name}
-                    href={item.href}
-                    onClick={(e) => handleNavClick(e, item.href)}
-                    data-cursor-hover
-                    className={`relative px-2 lg:px-3 xl:px-4 py-1.5 font-accent text-xs lg:text-sm xl:text-base font-medium transition-all duration-300 group ${
-                      activeSection === item.href.slice(1)
-                        ? "text-white"
-                        : isScrolled
-                          ? "text-white/80 hover:text-white"
-                          : "text-white/70 hover:text-white"
-                    }`}
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    {/* Glow background on hover */}
-                    <motion.div
-                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20 blur-sm"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileHover={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.2 }}
-                    />
-                    <motion.div
-                      className={`absolute inset-0 rounded-lg transition-all duration-300 ${
-                        activeSection === item.href.slice(1)
-                          ? "bg-gradient-to-r from-purple-500/30 via-pink-500/20 to-purple-500/30"
-                          : "bg-transparent group-hover:bg-white/5"
-                      }`}
-                    />
-                    <span className="relative z-10">{item.name}</span>
-                    {activeSection === item.href.slice(1) && (
-                      <motion.div
-                        className="absolute bottom-0 left-2 right-2 lg:left-3 lg:right-3 xl:left-4 xl:right-4 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full"
-                        layoutId="activeSection"
-                        transition={{
-                          type: "spring",
-                          stiffness: 380,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                  </motion.a>
-                );
-              })}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <motion.button
-              className="md:hidden relative w-12 h-12 flex items-center justify-center"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              whileTap={{ scale: 0.9 }}
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isMenuOpen}
-              aria-controls="mobile-menu"
-            >
-              <motion.div
-                className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-300 ${
-                  isScrolled
-                    ? "bg-white/15 hover:bg-white/25"
-                    : "bg-white/20 hover:bg-white/30"
-                }`}
-                animate={isMenuOpen ? { scale: 1.15 } : { scale: 1 }}
-              >
-                <div className="relative w-6 h-5">
-                  <motion.span
-                    className={`absolute left-0 w-full h-0.5 rounded-full ${
-                      isScrolled ? "bg-white" : "bg-white"
-                    }`}
-                    animate={
-                      isMenuOpen
-                        ? { top: "50%", rotate: 45, y: "-50%" }
-                        : { top: 0, rotate: 0, y: 0 }
-                    }
-                    transition={{
-                      duration: 0.4,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  />
-                  <motion.span
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-full h-0.5 rounded-full ${
-                      isScrolled ? "bg-white" : "bg-white"
-                    }`}
-                    animate={
-                      isMenuOpen
-                        ? { opacity: 0, scale: 0.8 }
-                        : { opacity: 1, scale: 1 }
-                    }
-                    transition={{ duration: 0.3 }}
-                  />
-                  <motion.span
-                    className={`absolute left-0 bottom-0 w-full h-0.5 rounded-full ${
-                      isScrolled ? "bg-white" : "bg-white"
-                    }`}
-                    animate={
-                      isMenuOpen
-                        ? { bottom: "50%", rotate: -45, y: "50%" }
-                        : { bottom: 0, rotate: 0, y: 0 }
-                    }
-                    transition={{
-                      duration: 0.4,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  />
-                </div>
-              </motion.div>
-            </motion.button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              className="md:hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              onClick={() => setIsMenuOpen(false)}
-              aria-hidden="true"
+        <nav aria-label="Primary" className="wrap flex h-[var(--nav-h)] items-center justify-between gap-6">
+          <Link href="/" aria-label="BVP Optica home" className="relative z-[60] block shrink-0">
+            <Image
+              src="/navbar_logo_light.png"
+              alt="BVP Optica, formerly OSA"
+              width={4976}
+              height={592}
+              priority
+              className="h-6 w-auto md:h-7"
             />
+          </Link>
 
-            {/* Menu Panel */}
-            <motion.div
-              id="mobile-menu"
-              className="md:hidden fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-[#0a0118] via-[#0d0320] to-[#050010] border-l border-white/10 shadow-2xl overflow-y-auto"
-              initial={{ x: "100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "100%", opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              role="dialog"
-              aria-label="Mobile navigation menu"
-            >
-              {/* Close Button */}
-              <div className="flex justify-end p-6">
-                <motion.button
-                  onClick={() => setIsMenuOpen(false)}
-                  className="w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md transition-colors"
-                  whileHover={{ scale: 1.15, rotate: 90 }}
-                  whileTap={{ scale: 0.9 }}
-                  aria-label="Close menu"
-                >
-                  <svg
-                    className="w-6 h-6 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+          <ul className="hidden items-center gap-9 lg:flex">
+            {LINKS.map((l) => {
+              const active = pathname === l.href || pathname.startsWith(l.href + "/");
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={active ? "page" : undefined}
+                    className="group relative block py-2 text-[0.92rem] text-mist transition-colors hover:text-paper aria-[current=page]:text-paper"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </motion.button>
-              </div>
+                    {l.name}
+                    <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-violet transition-transform duration-500 ease-(--ease-out-expo) group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-              {/* Logo */}
-              <div className="px-8 mb-12 flex items-center gap-3">
-                <Image
-                  src="/navbar_logo_light.png"
-                  alt="BVP Optica"
-                  width={220}
-                  height={58}
-                  className="h-10 w-auto"
-                  unoptimized
-                />
-                <div className="h-8 w-px bg-white/20" />
-                <Image
-                  src="/college-logo.png"
-                  alt="Bharati Vidyapeeth"
-                  width={620}
-                  height={310}
-                  className="h-11 w-auto"
-                  unoptimized
-                />
-              </div>
+          <div className="relative z-[60] flex items-center gap-3">
+            <ButtonLink href={JOIN} variant="solid" className="hidden h-10 px-5 sm:inline-flex">
+              Join Optica
+            </ButtonLink>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => setOpen((v) => !v)}
+              className="relative grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.04] lg:hidden"
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              <span aria-hidden className={`absolute h-px w-5 bg-paper transition-transform duration-500 ease-(--ease-out-expo) ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
+              <span aria-hidden className={`absolute h-px w-5 bg-paper transition-transform duration-500 ease-(--ease-out-expo) ${open ? "-rotate-45" : "translate-y-[3px]"}`} />
+            </button>
+          </div>
+        </nav>
+      </div>
 
-              {/* Menu Items */}
-              <nav className="px-8 space-y-3">
-                {navItems.map((item, index) => {
-                  const isActive = item.isRoute && pathname === item.href;
-                  return (
-                    <motion.div
-                      key={item.name}
-                      initial={{ opacity: 0, x: 50, y: 20 }}
-                      animate={{ opacity: 1, x: 0, y: 0 }}
-                      transition={{
-                        delay: index * 0.08,
-                        duration: 0.5,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    >
-                      {item.isRoute ? (
-                        <Link
-                          href={item.href}
-                          onClick={() => setIsMenuOpen(false)}
-                        >
-                          <motion.div
-                            className={`group relative py-4 px-6 rounded-2xl border transition-all duration-300 cursor-pointer backdrop-blur-md ${
-                              isActive
-                                ? "bg-gradient-to-r from-purple-500/30 via-pink-500/20 to-purple-500/30 border-purple-400/50"
-                                : "bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 border-white/20 hover:border-white/40"
-                            }`}
-                            whileHover={{
-                              x: 12,
-                              boxShadow:
-                                "0 20px 40px -20px rgba(168,144,255,0.6)",
-                            }}
-                            whileTap={{ scale: 0.98 }}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span
-                                className={`font-heading text-xl font-bold transition-colors ${
-                                  isActive
-                                    ? "text-purple-300"
-                                    : "text-white group-hover:text-purple-300"
-                                }`}
-                              >
-                                {item.name}
-                              </span>
-                              {isActive ? (
-                                <motion.div
-                                  className="w-2 h-2 rounded-full bg-gradient-to-r from-purple-400 to-pink-400"
-                                  animate={{ scale: [1, 1.3, 1] }}
-                                  transition={{
-                                    duration: 1.5,
-                                    repeat: Infinity,
-                                  }}
-                                />
-                              ) : (
-                                <motion.svg
-                                  className="w-5 h-5 text-white/60 group-hover:text-purple-300 transition-colors"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                  initial={{ x: 0 }}
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 5l7 7-7 7"
-                                  />
-                                </motion.svg>
-                              )}
-                            </div>
-                          </motion.div>
-                        </Link>
-                      ) : (item as { isExternal?: boolean }).isExternal ? (
-                        <motion.a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="group relative block py-4 px-6 rounded-2xl bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 border border-white/20 hover:border-white/40 transition-all duration-300 cursor-pointer backdrop-blur-md"
-                          whileHover={{
-                            x: 12,
-                            boxShadow:
-                              "0 20px 40px -20px rgba(168,144,255,0.6)",
-                          }}
-                          whileTap={{ scale: 0.98 }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-heading text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
-                              {item.name}
-                            </span>
-                            <motion.svg
-                              className="w-5 h-5 text-white/60 group-hover:text-purple-300 transition-colors"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              initial={{ x: 0 }}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                              />
-                            </motion.svg>
-                          </div>
-                        </motion.a>
-                      ) : (
-                        <motion.a
-                          href={item.href}
-                          onClick={(e) => handleNavClick(e, item.href)}
-                          className="group relative block py-4 px-6 rounded-2xl bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 border border-white/20 hover:border-white/40 transition-all duration-300 cursor-pointer backdrop-blur-md"
-                          whileHover={{
-                            x: 12,
-                            boxShadow:
-                              "0 20px 40px -20px rgba(168,144,255,0.6)",
-                          }}
-                          whileTap={{ scale: 0.98 }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-heading text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
-                              {item.name}
-                            </span>
-                            <motion.svg
-                              className="w-5 h-5 text-white/60 group-hover:text-purple-300 transition-colors"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              initial={{ x: 0 }}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M9 5l7 7-7 7"
-                              />
-                            </motion.svg>
-                          </div>
-                        </motion.a>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </nav>
-
-              {/* Bottom Decoration */}
-              <div className="absolute bottom-0 left-0 right-0 p-8">
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent rounded-full" />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+      <div
+        id="site-menu"
+        ref={menu}
+        data-lenis-prevent
+        inert={!open}
+        className="invisible fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-ink px-[var(--gutter)] pb-10 pt-28 lg:hidden"
+      >
+        <ul className="flex flex-col gap-1">
+          {[{ name: "Home", href: "/" }, ...LINKS].map((l, i) => (
+            <li key={l.href} className="overflow-hidden">
+              <Link
+                data-m
+                href={l.href}
+                className="flex items-baseline gap-4 py-2 font-display text-[clamp(2.5rem,11vw,4.5rem)] font-semibold leading-none tracking-tight text-paper"
+              >
+                <span className="font-mono text-xs tracking-widest text-violet">0{i + 1}</span>
+                {l.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div data-f className="flex flex-col gap-6">
+          <ButtonLink href={JOIN} className="w-full">Join Optica</ButtonLink>
+          <p className="font-mono text-xs uppercase tracking-widest text-fog">bvpoptica@gmail.com</p>
+        </div>
+      </div>
+    </header>
   );
 }

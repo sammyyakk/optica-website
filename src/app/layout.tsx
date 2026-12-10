@@ -1,28 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Inter, Montserrat } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AnimationProvider } from "@/lib/animations/AnimationProvider";
-import { ThemeProvider } from "@/lib/theme/ThemeProvider";
-import Navbar from "@/components/layout/Navbar";
-import TargetCursor from "@/components/ui/TargetCursor";
+import { Chrome } from "@/components/layout/Chrome";
 
-const poppins = Poppins({
-  weight: ["600", "700"],
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-poppins",
+  variable: "--font-bricolage",
+  axes: ["wdth", "opsz"],
+  display: "swap",
 });
 
-const inter = Inter({
-  weight: ["400"],
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const montserrat = Montserrat({
-  weight: ["500"],
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-});
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 // Use VERCEL_URL for preview deployments, custom domain for production
 const getBaseUrl = () => {
@@ -156,7 +145,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#A48FF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E1A2B" },
+    { media: "(prefers-color-scheme: dark)", color: "#120339" },
   ],
 };
 
@@ -203,13 +192,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${poppins.variable} ${inter.variable} ${montserrat.variable}`}
-      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`dark ${bricolage.variable} ${geist.variable} ${geistMono.variable}`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')",
+          }}
+        />
+        <noscript>
+          <style>{"[data-reveal],[data-split]{visibility:visible!important}"}</style>
+        </noscript>
         <link rel="manifest" href="/manifest.json" />
-                <meta name="theme-color" content="#0E1A2B" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="theme-color" content="#120339" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
@@ -220,21 +218,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-body antialiased bg-optica-black text-text-primary transition-colors duration-300 md:cursor-none overflow-x-hidden">
-        <ThemeProvider>
-          <AnimationProvider>
-            <TargetCursor
-              targetSelector='a, button, [data-cursor-hover], input[type="button"], input[type="submit"]'
-              spinDuration={2}
-              hideDefaultCursor={true}
-              parallaxOn={true}
-              cursorColor="#A48FF5"
-              cursorColorOnTarget="#B388FF"
-            />
-            <Navbar />
-            <main id="main-content">{children}</main>
-          </AnimationProvider>
-        </ThemeProvider>
+      <body className="bg-void text-paper antialiased">
+        <Chrome>{children}</Chrome>
       </body>
     </html>
   );

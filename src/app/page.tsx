@@ -1,42 +1,29 @@
-"use client";
+import HomeClient from "@/components/home/HomeClient";
+import { getAllEvents, getUpcomingEvents } from "@/lib/events/events";
+import { getAllPosts } from "@/lib/blog/posts";
 
-import { FixedParticleBackground } from "@/components/ui/FixedParticleBackground";
-import { SectionSnapScroll } from "@/components/ui/SectionSnapScroll";
-import { HeroSection } from "@/components/home/HeroSection";
-import WhoWeAreSection from "@/components/home/WhoWeAreSection";
-import LifeAsMemberSection from "@/components/home/LifeAsMemberSection";
-import FacultyAdvisorSection from "@/components/home/FacultyAdvisorSection";
-import { FooterSection } from "@/components/home/FooterSection";
-
-export default function HomePage() {
-  const sections = [
-    <HeroSection key="hero" />,
-    <WhoWeAreSection key="about" />,
-    <LifeAsMemberSection key="benefits" />,
-    <FacultyAdvisorSection key="faculty" />,
-    <FooterSection key="footer" />,
-  ];
-
-  const sectionNames = [
-    "Home",
-    "Who We Are",
-    "Life as a Member",
-    "Faculty Advisor",
-    "Join Us",
-  ];
+export default async function HomePage() {
+  const [all, upcoming] = await Promise.all([getAllEvents(), getUpcomingEvents()]);
+  const posts = getAllPosts();
+  const past = all.filter((e) => !upcoming.some((u) => u.slug === e.slug));
+  const rail = [...upcoming, ...past].slice(0, 5).map((e) => ({
+    slug: e.slug,
+    title: e.title,
+    date: e.date,
+    category: e.category,
+    location: e.location,
+    cover: e.coverImage || "",
+    upcoming: upcoming.some((u) => u.slug === e.slug),
+  }));
 
   return (
-    <main
-      id="main-content"
-      className="relative min-h-screen bg-transparent text-white"
-    >
-      {/* Fixed particle background - stays constant */}
-      <FixedParticleBackground />
-
-      {/* Section snap scroll system - handles all scrolling */}
-      <div className="relative z-10">
-        <SectionSnapScroll sections={sections} sectionNames={sectionNames} />
-      </div>
-    </main>
+    <HomeClient
+      stats={[
+        { value: new Date().getFullYear() - 2019, label: "Years running", suffix: "" },
+        { value: all.length, label: "Events hosted", suffix: "+" },
+        { value: posts.length, label: "Articles published", suffix: "" },
+      ]}
+      events={rail}
+    />
   );
 }
