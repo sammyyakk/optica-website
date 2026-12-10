@@ -1,4 +1,5 @@
-import { getAllEvents, getUpcomingEvents, getFeaturedEvents } from "@/lib/events/events";
+import { getAllEvents, getUpcomingEvents } from "@/lib/events/events";
+import { toCard } from "@/components/events/lib";
 import EventsPageClient from "./EventsPageClient";
 
 export const metadata = {
@@ -7,11 +8,10 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const [allEvents, upcomingEvents, featuredEvents] = await Promise.all([
-    getAllEvents(),
-    getUpcomingEvents(),
-    getFeaturedEvents(),
-  ]);
-
-  return <EventsPageClient allEvents={allEvents} upcomingEvents={upcomingEvents} featuredEvents={featuredEvents} />;
+  const [all, upcoming] = await Promise.all([getAllEvents(), getUpcomingEvents()]);
+  const up = new Set(upcoming.map((e) => e.slug));
+  // upcoming first (soonest first), the archive keeps newest-first order from the loader
+  const events = all.map((e) => toCard(e, up.has(e.slug)));
+  const next = events.filter((e) => e.upcoming).sort((a, b) => +new Date(a.date) - +new Date(b.date));
+  return <EventsPageClient events={[...next, ...events.filter((e) => !e.upcoming)]} />;
 }

@@ -28,13 +28,14 @@ export default function Numbers({ stats }: { stats: Stat[] }) {
     { scope: root },
   );
   return (
-    <section ref={root} className="relative z-10 bg-ink py-28 md:py-40">
-      <div className="wrap">
+    <section ref={root} data-snap className="surface-ink relative z-10 flex min-h-[100svh] items-center py-24">
+      <div aria-hidden className="glow-top pointer-events-none absolute inset-0 opacity-70" />
+      <div className="wrap relative w-full">
         <dl className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-white/10 md:grid-cols-3">
           {stats.map((s) => (
-            <div key={s.label} className="flex flex-col justify-between gap-16 bg-ink p-8 md:p-12">
+            <div key={s.label} className="flex flex-col justify-between gap-16 bg-ink/90 p-8 md:p-12">
               <dt className="eyebrow">{s.label}</dt>
-              <dd className="h-hero tnum text-[clamp(4.5rem,2rem+9vw,10rem)]">
+              <dd className="h-hero tnum text-[clamp(4.5rem,2rem+9vw,10rem)] text-spectrum">
                 <span data-count={s.value}>{s.value}</span>
                 {s.suffix}
               </dd>

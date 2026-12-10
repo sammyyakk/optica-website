@@ -15,6 +15,8 @@
   --color-violet: #A48FF5;
   --color-violet-soft: #c9bcfa;
   --color-violet-deep: #6f56d6;
+  --color-pink: #E91E63;
+  --color-pink-soft: #ff6fa3;
   --color-paper: #ffffff;
   --color-mist: #d8d1f2;
   --color-fog: #9a90c4;
@@ -64,7 +66,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 body {
-  background: var(--color-void);
+  background: linear-gradient(to bottom, #100330 0%, #000 100%) fixed, var(--color-void);
   color: var(--color-paper);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -201,3 +203,14 @@ p { text-wrap: pretty; }
 .link-draw:hover { color: var(--color-paper); background-size: 100% 1px; }
 
 @keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+
+/* Brand spectrum: violet into a hint of pink. Use on one key word per heading, never whole paragraphs. */
+.text-spectrum {
+  background: linear-gradient(100deg, #c9bcfa 0%, #A48FF5 38%, #ff6fa3 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Ambient glow layers for section backgrounds */
+.glow-top { background: radial-gradient(70% 60% at 50% 0%, rgb(164 143 245 / 0.32), transparent 70%); }
+.glow-mid { background: radial-gradient(55% 55% at 50% 50%, rgb(111 76 255 / 0.18), transparent 70%); }
+.glow-corner { background: radial-gradient(60% 60% at 100% 100%, rgb(164 143 245 / 0.22), transparent 65%); }
+.surface-ink { background: linear-gradient(180deg, #170547 0%, #0a0222 100%); }

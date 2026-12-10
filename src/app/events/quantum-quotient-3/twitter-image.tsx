@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'edge'
 
 export const alt = 'Quantum Quotient 3.0 - BVP Optica Quiz'
 export const size = {

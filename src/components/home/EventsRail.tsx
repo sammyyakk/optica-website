@@ -52,7 +52,7 @@ export default function EventsRail({ events }: { events: RailEvent[] }) {
   );
 
   return (
-    <section ref={root} className="relative z-10 bg-void py-28 md:py-40">
+    <section ref={root} data-snap className="relative z-10 bg-gradient-to-b from-ink-deep to-void py-28 md:py-40">
       <div className="wrap">
         <div className="mb-16 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
@@ -80,7 +80,7 @@ export default function EventsRail({ events }: { events: RailEvent[] }) {
           ))}
         </ul>
       </div>
-      <div ref={preview} aria-hidden className="pointer-events-none fixed left-0 top-0 z-40 hidden h-56 w-80 overflow-hidden rounded-2xl border border-white/10 md:block">
+      <div ref={preview} aria-hidden className="pointer-events-none invisible fixed left-0 top-0 z-40 hidden h-56 w-80 overflow-hidden rounded-2xl border border-white/10 md:block">
         {events.map((e, i) => (
           <Image data-img key={e.slug} src={e.cover || "/events/ai-solution-expo-og.png"} alt="" fill sizes="320px" className="object-cover opacity-0 transition-opacity duration-300" style={{ opacity: i === 0 ? 0 : 0 }} />
         ))}

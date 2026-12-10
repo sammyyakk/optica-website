@@ -26,7 +26,7 @@ export default function Manifesto() {
               opacity: 1,
               ease: "none",
               stagger: 0.12,
-              scrollTrigger: { trigger: root.current, start: "top 65%", end: "bottom 55%", scrub: 0.6 },
+              scrollTrigger: { trigger: root.current, start: "top top", end: "+=140%", scrub: 0.6, pin: true, anticipatePin: 1 },
             },
           );
         });
@@ -38,8 +38,9 @@ export default function Manifesto() {
   );
 
   return (
-    <section ref={root} id="about" className="relative flex min-h-[130svh] items-center py-32">
-      <div className="wrap grid md:grid-cols-12">
+    <section ref={root} id="about" data-snap className="relative flex min-h-[100svh] items-center py-28">
+      <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
+      <div className="wrap relative grid md:grid-cols-12">
         <div className="md:col-span-7 md:col-start-6">
           <p className="eyebrow mb-8">Who we are</p>
           <p ref={text} data-split className="font-display text-[clamp(1.75rem,1rem+2.8vw,3.6rem)] font-medium leading-[1.12] tracking-[-0.025em]">

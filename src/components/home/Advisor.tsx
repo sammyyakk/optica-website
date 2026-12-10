@@ -7,8 +7,9 @@ const FACTS = ["Ph.D. in Optical Communication", "Dean of R&D", "Associate Profe
 
 export default function Advisor() {
   return (
-    <section className="relative z-10 overflow-hidden bg-ink-deep py-28 md:py-40">
-      <div className="wrap grid items-center gap-16 md:grid-cols-12">
+    <section data-snap className="surface-ink relative z-10 flex min-h-[100svh] items-center overflow-hidden py-24">
+      <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
+      <div className="wrap relative grid items-center gap-16 md:grid-cols-12">
         <div className="md:col-span-5">
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)]">
             <Image src="/yugnanda_mam.jpg" alt="Dr. Yugnanda Puri, faculty advisor of BVP Optica" fill sizes="(min-width:768px) 40vw, 100vw" className="object-cover" />

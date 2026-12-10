@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const COUNTDOWN_SECONDS = 5;
@@ -48,43 +49,43 @@ export default function RedirectClient({ url, label }: RedirectClientProps) {
 
   if (cancelled) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#030014] px-4 text-center">
-        <p className="font-heading text-lg font-bold text-white">Redirect cancelled</p>
-        <p className="max-w-xs text-sm text-gray-400">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-void px-4 text-center">
+        <p className="font-display text-xl font-semibold text-paper">Redirect cancelled</p>
+        <p className="max-w-xs text-sm text-fog">
           You chose not to be redirected to {label}.
         </p>
         <div className="mt-2 flex flex-col items-center gap-2">
           <a
             href={url}
-            className="text-sm font-medium text-purple-400 underline underline-offset-2 hover:text-purple-300"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-violet underline underline-offset-2 hover:text-paper"
           >
             Go there anyway
           </a>
-          <a
+          <Link
             href="/links"
-            className="text-sm font-medium text-gray-400 underline underline-offset-2 hover:text-gray-300"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-fog underline underline-offset-2 hover:text-paper"
           >
             Back to all links
-          </a>
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#030014] px-4 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-void px-4 text-center">
       <div className="relative flex h-16 w-16 items-center justify-center">
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-purple-500/20 border-t-purple-500" />
-        <span className="font-heading text-lg font-bold text-white">{secondsLeft}</span>
+        <div className="absolute inset-0 animate-spin rounded-full border-4 border-violet/20 border-t-violet motion-reduce:animate-none" />
+        <span className="font-display text-xl font-semibold text-paper">{secondsLeft}</span>
       </div>
 
       <div>
-        <p className="font-heading text-lg font-bold text-white">
+        <p className="font-display text-xl font-semibold text-paper">
           Taking you to {label} in {secondsLeft}s
         </p>
-        <p className="mt-1 text-sm text-gray-400">
+        <p className="mt-1 text-sm text-fog">
           Not redirected?{" "}
-          <a href={url} className="text-purple-400 underline underline-offset-2 hover:text-purple-300">
+          <a href={url} className="text-violet underline underline-offset-2 hover:text-paper">
             Click here
           </a>
         </p>
@@ -93,7 +94,7 @@ export default function RedirectClient({ url, label }: RedirectClientProps) {
       <button
         type="button"
         onClick={handleCancel}
-        className="rounded-full border border-red-500/40 bg-red-500/10 px-6 py-3 text-sm font-bold text-red-300 transition-colors duration-200 hover:bg-red-500/20 hover:text-red-200"
+        className="min-h-12 rounded-full border border-white/10 bg-white/[0.06] px-6 text-sm font-medium text-paper transition-colors duration-200 hover:bg-white/[0.12]"
       >
         Don&apos;t redirect me
       </button>

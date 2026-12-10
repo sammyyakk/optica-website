@@ -23,7 +23,7 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="rounded-2xl border border-purple-500/20 bg-white p-3 shadow-lg shadow-purple-500/20">
+      <div className="rounded-[var(--radius-card)] border border-white/10 bg-paper p-3">
         <QRCodeCanvas
           ref={canvasRef}
           value={url}
@@ -37,10 +37,10 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
       <button
         type="button"
         onClick={handleDownload}
-        className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-purple-300 transition-colors duration-300 hover:text-white"
+        className="link-draw inline-flex min-h-11 items-center gap-2 px-2 font-mono text-xs uppercase tracking-[0.14em] text-violet transition-colors duration-300 hover:text-paper"
       >
         <Download className="h-3.5 w-3.5" />
-        Save QR Code
+        Save QR code
       </button>
     </div>
   );

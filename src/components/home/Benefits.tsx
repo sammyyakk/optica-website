@@ -48,7 +48,7 @@ export default function Benefits() {
   );
 
   return (
-    <section ref={root} id="benefits" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24 max-md:overflow-visible">
+    <section ref={root} id="benefits" data-snap className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-24 max-md:overflow-visible">
       <div className="wrap mb-12 md:mb-16">
         <p className="eyebrow mb-5">Life as a member</p>
         <h2 className="h-display max-w-[14ch]">Six reasons to show up.</h2>

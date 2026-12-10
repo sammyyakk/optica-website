@@ -15,7 +15,7 @@ export default function Image() {
           justifyContent: "center",
           alignItems: "center",
           padding: "80px",
-          background: "linear-gradient(to bottom right, #0e1a2b, #1a0b2e)",
+          background: "linear-gradient(to bottom right, #120339, #0a0222)",
           color: "white",
           fontFamily: "sans-serif",
           position: "relative",

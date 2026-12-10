@@ -36,13 +36,14 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0118] px-4 pt-16">
+    <div className="flex min-h-screen items-center justify-center bg-void px-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-purple-500/30 bg-black/60 p-6 backdrop-blur-md"
+        className="w-full max-w-sm rounded-[var(--radius-card)] border border-white/10 bg-ink/70 p-6"
       >
-        <h1 className="font-heading text-xl font-bold text-white">Admin Login</h1>
-        <p className="mt-1 text-sm text-gray-400">Manage links for bvpoptica.com</p>
+        <p className="eyebrow text-violet">Admin</p>
+        <h1 className="mt-2 font-display text-2xl font-semibold text-paper">Sign in</h1>
+        <p className="mt-1 text-sm text-fog">Manage links for bvpoptica.com</p>
 
         <input
           type="password"
@@ -50,15 +51,17 @@ function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
-          className="mt-5 w-full rounded-lg border border-purple-500/30 bg-black/40 px-4 py-2.5 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          aria-label="Password"
+          autoComplete="current-password"
+          className="mt-5 min-h-12 w-full rounded-xl border border-white/10 bg-ink-deep px-4 text-paper placeholder:text-fog focus:border-violet focus:outline-none"
         />
 
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
 
         <button
           type="submit"
           disabled={loading || !password}
-          className="mt-4 w-full rounded-lg bg-purple-500 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-purple-400 disabled:opacity-50"
+          className="mt-4 min-h-12 w-full rounded-full bg-violet px-4 font-semibold text-void transition-colors hover:bg-paper disabled:opacity-50"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>

@@ -67,7 +67,7 @@ export default async function BlogPostPage({
 
   return (
     <BlogPostClient post={post} relatedPosts={relatedPosts} headings={headings}>
-      {post && <BlogPostMDXContent source={post.content} />}
+      {post ? <BlogPostMDXContent source={post.content} /> : null}
     </BlogPostClient>
   );
 }

@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'edge'
 
 export const alt = 'AI Solution Expo - BVP Optica'
 export const size = {

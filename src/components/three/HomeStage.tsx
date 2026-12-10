@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import PrismScene from "./Prism";
+import CoreScene from "./Core";
 import { sceneState, stageActive } from "@/lib/motion/scene-state";
 
 /** One fixed WebGL canvas for the whole home page. Scroll + pointer write into sceneState. */
@@ -43,7 +43,7 @@ export default function HomeStage() {
         camera={{ position: [0, 0, 7], fov: 38 }}
         frameloop={animated && active ? "always" : "demand"}
       >
-        <PrismScene animated={animated} />
+        <CoreScene animated={animated} />
       </Canvas>
     </div>
   );

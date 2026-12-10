@@ -70,7 +70,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "80px",
-          backgroundColor: "#0e1a2b",
+          backgroundColor: "#120339",
           fontFamily: "sans-serif",
           position: "relative",
           overflow: "hidden",

@@ -25,11 +25,13 @@ export default function Hero() {
   );
 
   return (
-    <section ref={root} id="top" className="relative flex min-h-[100svh] flex-col justify-end pb-14 pt-32 md:pb-20">
+    <section ref={root} id="top" data-snap className="relative flex min-h-[100svh] flex-col justify-end pb-14 pt-32 md:pb-20">
+      <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
       <div className="wrap" data-hero-out>
         <p data-hero-in className="eyebrow mb-8">BVP Optica · Bharati Vidyapeeth&apos;s College of Engineering, Delhi</p>
         <SplitHeading as="h1" trigger={false} delay={0.3} className="h-hero max-w-[9ch] md:max-w-[8.5ch]">
-          We work with light.
+          We work with <span className="text-spectrum">light.</span>
         </SplitHeading>
         <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
           <p data-hero-in className="lede">

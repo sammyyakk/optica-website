@@ -1,0 +1,66 @@
+/* Article typography. Self-contained: no dependency on globals .blog-content. */
+.prose {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--color-mist);
+  max-width: 65ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prose > :first-child { margin-top: 0; }
+
+.prose :global(.heading-anchor) {
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+.prose :global(.heading-anchor)::after {
+  content: "#";
+  margin-left: 0.4em;
+  color: var(--color-violet);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.prose :global(.heading-anchor):hover::after,
+.prose :global(.heading-anchor):focus-visible::after { opacity: 0.8; }
+
+/* code blocks: horizontally scrollable, so Lenis must leave them alone */
+.prose pre {
+  margin: 2rem 0;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: var(--color-void);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--color-paper);
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-violet-deep) transparent;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+.prose pre:focus-visible { outline-offset: 2px; }
+
+/* rehype-pretty-code / shiki output, if a post adds it */
+.prose [data-rehype-pretty-code-figure] { margin: 2rem 0; }
+.prose [data-rehype-pretty-code-figure] pre { margin: 0; background: var(--color-void) !important; }
+.prose [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-fog);
+  margin-bottom: 0.5rem;
+}
+
+.embed { font-size: 1rem; line-height: 1.7; max-width: none; }
