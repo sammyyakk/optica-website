@@ -125,3 +125,20 @@ export function LinkIcon({ className = "size-4" }: IconProps) {
     </Svg>
   );
 }
+
+export function CopyIcon({ className = "size-4" }: IconProps) {
+  return (
+    <Svg className={className}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+      <path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+    </Svg>
+  );
+}
+
+export function CheckIcon({ className = "size-4" }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Svg>
+  );
+}
