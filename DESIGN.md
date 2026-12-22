@@ -42,3 +42,4 @@ Plain, specific, sentence case. No invented facts or figures. No em dashes, no e
 - Home hero (`home/lens`): the shader traces each ray through threaded tube walls, retaining rings, coated elements and a nine-blade iris. Reflections come from the baked studio (`optics/studio`), so light the studio, not the lens.
 - Crystals (`optics/gem-engine`) pick their own resolution per device and remember it for the session.
 - Team portraits change through a liquid drop (`team/lens-wipe`), topics on the home page through one focus ring (`home/FocusPull`).
+- Share images (`lib/og`): `renderOgImage({ art, title, ... })` over a still of one of the site's own scenes, with the logo, Archivo metal title and Instrument Sans text. Give a new page an `opengraph-image.tsx`; do not set `images` in its metadata, or the file is ignored.
