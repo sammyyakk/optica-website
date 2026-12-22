@@ -3,11 +3,11 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { LenisProvider } from "@/lib/motion/LenisProvider";
+import Cursor from "@/components/cursor/Cursor";
+import Lamp from "@/components/optics/Lamp";
+import Silk from "@/components/optics/Silk";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import { Spotlight } from "@/components/ui/Spotlight";
-import { Ambient } from "./Ambient";
-import { ScrollFX } from "./ScrollFX";
 
 const SITE_ROUTES = ["/about", "/events", "/team", "/blog", "/optiarchitects"];
 
@@ -20,27 +20,24 @@ function isSite(pathname: string) {
 
 export function Chrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (!isSite(pathname)) {
+  if (!isSite(pathname))
     return (
       <>
-        <Spotlight />
+        <Lamp />
+        {pathname === "/links" && <Cursor />}
         <main id="main-content">{children}</main>
       </>
     );
-  }
   return (
     <LenisProvider>
-      <Ambient />
-      <Spotlight />
-      <ScrollFX />
-      <a
-        href="#main-content"
-        className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-violet px-5 py-2 text-sm font-medium text-void focus:translate-y-0"
-      >
+      <a href="#main-content" className="fixed left-4 top-4 z-[150] -translate-y-24 bg-white px-5 py-3 font-semibold text-ink focus:translate-y-0">
         Skip to content
       </a>
+      <Silk />
+      <Lamp />
+      <Cursor />
       <Navbar />
-      <main id="main-content" className="relative">{children}</main>
+      <main id="main-content" data-chrome className="relative z-10">{children}</main>
       <Footer />
     </LenisProvider>
   );
