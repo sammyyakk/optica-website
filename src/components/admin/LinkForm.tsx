@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { ICON_KEYS } from "@/lib/links/icons";
 import { LinkInput, LinkRecord } from "@/lib/links/types";
+import { Button } from "@/components/ui/Button";
+import s from "./admin.module.css";
 
 interface LinkFormProps {
   initial?: LinkRecord;
@@ -41,57 +43,57 @@ export default function LinkForm({ initial, onSubmit, onCancel }: LinkFormProps)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm text-mist">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Slug
         <input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="e.g. instagram"
           required
-          className="rounded-xl border border-white/10 bg-ink-deep px-3 min-h-11 py-2 text-paper placeholder:text-fog focus:border-violet focus:outline-none"
+          className={s.field}
         />
         <span className="text-xs text-fog">bvpoptica.com/{slug || "…"}</span>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-mist">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Label
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Card title"
           required
-          className="rounded-xl border border-white/10 bg-ink-deep px-3 min-h-11 py-2 text-paper placeholder:text-fog focus:border-violet focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-mist">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         URL
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://…"
           required
-          className="rounded-xl border border-white/10 bg-ink-deep px-3 min-h-11 py-2 text-paper placeholder:text-fog focus:border-violet focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-mist">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Description
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Optional subtext"
-          className="rounded-xl border border-white/10 bg-ink-deep px-3 min-h-11 py-2 text-paper placeholder:text-fog focus:border-violet focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-mist">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Icon
         <select
           value={icon}
           onChange={(e) => setIcon(e.target.value)}
-          className="rounded-xl border border-white/10 bg-ink-deep px-3 min-h-11 py-2 text-paper focus:border-violet focus:outline-none"
+          className={s.field}
         >
           <option value="">None</option>
           {ICON_KEYS.map((key) => (
@@ -113,23 +115,15 @@ export default function LinkForm({ initial, onSubmit, onCancel }: LinkFormProps)
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className={`text-sm ${s.error}`}>{error}</p>}
 
       <div className="mt-2 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-11 rounded-full px-5 text-sm text-mist hover:text-paper"
-        >
+        <Button type="button" tone="line" onClick={onCancel} className="!min-h-11 !px-5 !text-sm">
           Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-11 rounded-full bg-violet px-5 text-sm font-semibold text-void transition-colors hover:bg-paper disabled:opacity-50"
-        >
+        </Button>
+        <Button type="submit" disabled={saving} className="!min-h-11 !px-5 !text-sm">
           {saving ? "Saving..." : "Save"}
-        </button>
+        </Button>
       </div>
     </form>
   );
