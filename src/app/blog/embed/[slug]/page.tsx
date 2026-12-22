@@ -34,8 +34,8 @@ export default async function EmbedSinglePostPage({ params }: { params: Promise<
         </a>
 
         {post.coverImage && (
-          <div data-fx className="plate lit mb-7 p-1.5">
-            <div className="relative aspect-[16/8] w-full overflow-hidden rounded-2xl">
+          <div data-fx className="plate lit mb-7 [--pad:0.375rem] p-(--pad)">
+            <div className="relative aspect-[16/8] fit w-full overflow-hidden">
               <Image src={post.coverImage} alt="" fill sizes="100vw" className="object-cover" />
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_2_26/0.55),transparent_45%)]" />
             </div>

@@ -215,7 +215,7 @@ export default function BlogPostClient({
       {post.coverImage && (
         <div className="wrap pb-12 md:pb-20">
           <Enter how="wipe" now delay={0.9}>
-            <div className="plate lit group p-1.5 md:p-2.5">
+            <div className="plate lit group [--pad:0.375rem] p-(--pad) md:[--pad:0.625rem]">
               <PostCover post={post} priority parallax sizes="100vw" className="aspect-[16/10] md:aspect-[21/9]" />
             </div>
           </Enter>
@@ -280,7 +280,7 @@ export default function BlogPostClient({
           <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
             {relatedPosts.map((p) => (
               <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`} data-related className="plate lit group block h-full p-2 transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1" style={{ "--pr": "6px" } as CSSProperties}>
+                <Link href={`/blog/${p.slug}`} data-related className="plate lit group block h-full [--pad:0.5rem] p-(--pad) transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1" style={{ "--pr": "6px" } as CSSProperties}>
                   <PostCover post={p} sizes="(min-width:768px) 30vw, 92vw" className="aspect-[16/10]" />
                   <div className="px-3 pt-4 pb-4">
                     <p className="tnum mb-2 text-[0.92rem] text-mist">

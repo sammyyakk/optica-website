@@ -78,7 +78,7 @@ const ART: Record<string, ReactNode> = {
 
 function Portrait({ p, sizes, className = "" }: { p: Person; sizes: string; className?: string }) {
   return (
-    <span className={`relative block shrink-0 overflow-hidden rounded-2xl bg-ink-raised shadow-[0_0_0_1px_rgb(201_188_250/0.4),0_0_26px_-8px_rgb(164_143_245/0.8)] ${className}`}>
+    <span className={`relative block shrink-0 fit overflow-hidden bg-ink-raised shadow-[0_0_0_1px_rgb(201_188_250/0.4),0_0_26px_-8px_rgb(164_143_245/0.8)] ${className}`}>
       {p.image ? (
         <Image src={p.image} alt={`${p.name}, ${p.title ?? p.role}`} fill sizes={sizes} className="object-cover" />
       ) : (
@@ -192,7 +192,7 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
                   </div>
                   {g.members.slice(0, 4).map((m, j) => (
                     <span key={m.name} aria-hidden className={s.who} style={{ left: `${9 + j * 20}%` }}>
-                      <Portrait p={m} sizes="96px" className="size-full !rounded-2xl" />
+                      <Portrait p={m} sizes="96px" className="size-full" />
                     </span>
                   ))}
                 </div>
@@ -210,7 +210,7 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
             {layers.map((g) => (
               <li key={g.id} data-cap className="motion-safe:absolute motion-safe:inset-x-[var(--gutter)] motion-safe:bottom-[3.5svh] md:motion-safe:inset-x-auto md:motion-safe:bottom-auto md:motion-safe:left-[var(--gutter)] md:motion-safe:top-1/2 md:motion-safe:w-[min(34rem,44vw)]">
                 <div className="md:motion-safe:-translate-y-1/2">
-                  <div className="plate lit p-5 md:p-8">
+                  <div className="plate lit [--pad:1.25rem] p-(--pad) md:[--pad:2rem]">
                     <h2 className="d3 mb-5 md:mb-7">
                       <span className="metal lit">{g.label}</span>
                     </h2>

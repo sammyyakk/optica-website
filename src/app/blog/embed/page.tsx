@@ -23,9 +23,9 @@ export default function BlogEmbedPage() {
       </div>
 
       {lead && (
-        <a data-fx href={`${SITE}/blog/${lead.slug}`} target="_blank" rel="noopener noreferrer" className="plate lit group relative mb-3 block p-2 no-underline">
+        <a data-fx href={`${SITE}/blog/${lead.slug}`} target="_blank" rel="noopener noreferrer" className="plate lit group relative mb-3 block [--pad:0.5rem] p-(--pad) no-underline">
           {lead.coverImage && (
-            <div className="relative aspect-[16/8] overflow-hidden rounded-2xl">
+            <div className="relative fit aspect-[16/8] overflow-hidden">
               <Image src={lead.coverImage} alt="" fill sizes="(min-width:640px) 60vw, 100vw" className="object-cover transition-[scale] duration-[900ms] ease-(--ease-out-expo) group-hover:scale-[1.05]" />
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_2_26/0.6),transparent_50%)]" />
             </div>

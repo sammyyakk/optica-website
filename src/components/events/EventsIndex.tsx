@@ -29,9 +29,9 @@ const chip = (on: boolean) =>
 function PlateCard({ e }: { e: EventCard }) {
   const p = dateParts(e.date);
   return (
-    <Link href={`/events/${e.slug}`} className="plate lit group flex h-full gap-4 p-3 md:block md:p-3.5">
-      <div className="plate-img relative w-28 shrink-0 rounded-2xl md:w-full">
-        <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:1280px) 28vw, (min-width:768px) 38vw, 120px" className="aspect-[4/3] rounded-2xl md:aspect-[3/2]" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
+    <Link href={`/events/${e.slug}`} className="plate lit group flex h-full gap-4 [--pad:0.75rem] p-(--pad) md:[--pad:0.875rem] md:block">
+      <div className="plate-img relative w-28 shrink-0 md:w-full">
+        <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:1280px) 28vw, (min-width:768px) 38vw, 120px" className="aspect-[4/3] md:aspect-[3/2]" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
         <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.4),rgb(255_143_184/0.2),transparent)] opacity-0 transition-[translate,opacity] duration-0 group-hover:translate-x-[520%] group-hover:opacity-100 group-hover:duration-[1100ms]" />
       </div>
       <div className="min-w-0 py-1 md:px-1.5 md:pb-2 md:pt-4">

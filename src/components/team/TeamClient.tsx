@@ -60,8 +60,8 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
           <ul className="mt-[8vh] grid grid-cols-2 gap-3 pb-9 md:gap-5 lg:grid-cols-4">
             {g.members.map((p) => (
               <li key={p.name}>
-                <article data-card className="plate lit group h-full p-2 md:p-2.5">
-                  <div className="plate-img relative aspect-[4/5] rounded-2xl">
+                <article data-card className="plate lit group h-full [--pad:0.5rem] p-(--pad) md:[--pad:0.625rem]">
+                  <div className="plate-img relative aspect-[4/5]">
                     {p.image && <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(max-width: 1024px) 46vw, 23vw" className="object-cover" />}
                   </div>
                   <div className="px-1.5 pb-2 pt-4 md:px-3 md:pb-3">

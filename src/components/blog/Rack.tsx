@@ -131,14 +131,14 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
                       data-cursor="slit"
                       href={`/blog/${p.slug}`}
                       onFocus={() => live && trigger.current && goTo(i)}
-                      className={`plate lit group ${s.face}`}
+                      className={`plate lit group [--pad:0.625rem] md:[--pad:0.75rem] ${s.face}`}
                       style={{ "--pr": "6px" } as CSSProperties}
                     >
                       <PostCover
                         post={p}
                         priority={i === 0}
                         sizes="(min-width:768px) 38vw, 90vw"
-                        className={`${s.cover} m-2.5 aspect-[16/10] md:m-3 md:aspect-auto`}
+                        className={`${s.cover} m-(--pad) aspect-[16/10] md:aspect-auto`}
                       />
                       <div className="flex min-h-0 flex-col justify-center gap-3 overflow-hidden px-5 pt-2 pb-6 md:gap-5 md:px-10 md:py-10">
                         <PostMeta post={p} />

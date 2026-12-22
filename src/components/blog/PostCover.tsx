@@ -22,7 +22,7 @@ export default function PostCover({
   className?: string;
 }) {
   return (
-    <div className={clsx("relative isolate overflow-hidden rounded-2xl bg-ink", className)}>
+    <div className={clsx("relative isolate fit overflow-hidden bg-ink", className)}>
       <div data-par={parallax ? "" : undefined} className={clsx("absolute inset-x-0", parallax ? "-top-[10%] h-[120%]" : "inset-y-0")}>
         {post.coverImage ? (
           <Image

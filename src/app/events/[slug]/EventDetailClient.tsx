@@ -133,13 +133,13 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
           <Type lines={["Run by"]} className="d2" share={0.5} />
           <Enter as="ul" how="rise" each={0.1} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {event.organizers.map((o, i) => (
-              <li key={i} className="plate lit flex items-center gap-4 p-4 md:p-5">
+              <li key={i} className="plate lit flex items-center gap-4 [--pad:1rem] p-(--pad) md:[--pad:1.25rem]">
                 {o.image ? (
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl shadow-[0_0_30px_-6px_rgb(164_143_245/0.8)]">
+                  <span className="relative size-16 fit shrink-0 overflow-hidden shadow-[0_0_30px_-6px_rgb(164_143_245/0.8)]">
                     <Image src={o.image} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                 ) : (
-                  <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-ink-raised/60 shadow-[inset_0_0_0_1px_rgb(201_188_250/0.25)]">
+                  <span aria-hidden className="flex size-16 shrink-0 items-center fit justify-center bg-ink-raised/60 shadow-[inset_0_0_0_1px_rgb(201_188_250/0.25)]">
                     <span className="metal lit font-display text-3xl font-semibold">{o.name.trim().charAt(0)}</span>
                   </span>
                 )}

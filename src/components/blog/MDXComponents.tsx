@@ -95,8 +95,8 @@ function Badge({ children }: { children: React.ReactNode; color?: string }) {
 
 function YouTube({ id }: { id: string }) {
   return (
-    <div className="plate lit my-10 p-1.5 md:p-2">
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-void">
+    <div className="plate lit my-10 [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
+      <div className="relative aspect-video fit w-full overflow-hidden bg-void">
         <iframe
           src={`https://www.youtube.com/embed/${id}`}
           title="YouTube video player"
@@ -125,8 +125,8 @@ function BlogImage({
 }) {
   return (
     <figure className="my-11">
-      <div className="plate lit p-1.5 md:p-2">
-        <div className="plate-img rounded-2xl">
+      <div className="plate lit [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
+        <div className="plate-img">
           <Image src={src} alt={alt} width={width} height={height} sizes="(min-width:1024px) 65ch, 100vw" className="h-auto w-full" />
         </div>
       </div>
@@ -230,9 +230,9 @@ export const mdxComponents = {
     ),
   pre: (p: React.HTMLAttributes<HTMLPreElement>) => <CodeBlock {...p} />,
   img: (p: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    <span className="plate lit my-11 block p-1.5 md:p-2">
+    <span className="plate lit my-11 block [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img {...p} alt={p.alt || ""} loading="lazy" className="block h-auto max-w-full rounded-2xl" />
+      <img {...p} alt={p.alt || ""} loading="lazy" className="block h-auto fit max-w-full" />
     </span>
   ),
   hr: () => <Divider />,

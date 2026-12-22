@@ -100,8 +100,8 @@ p { text-wrap: pretty; }
 
   /* liquid glass. The refraction itself is drawn by optics/Silk; this is the
      body of the drop, plus a stand-in for bare pages, turned plates and no WebGL. */
-  .plate { position: relative; isolation: isolate; border-radius: 24px; background: linear-gradient(160deg, rgb(70 44 150 / 0.5), rgb(16 5 48 / 0.72) 45%, rgb(34 14 84 / 0.66)); }
-  @media (min-width: 768px) { .plate { border-radius: 30px; } }
+  .plate { --plate-r: 24px; --pad: 0px; position: relative; isolation: isolate; border-radius: var(--plate-r); background: linear-gradient(160deg, rgb(70 44 150 / 0.5), rgb(16 5 48 / 0.72) 45%, rgb(34 14 84 / 0.66)); }
+  @media (min-width: 768px) { .plate { --plate-r: 30px; } }
   [data-glass] .plate { background: linear-gradient(170deg, rgb(10 3 32 / 0.16), rgb(10 3 32 / 0.34)); }
   .plate::before, .plate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
   .plate::before {
@@ -116,8 +116,9 @@ p { text-wrap: pretty; }
   }
   [data-glass] .plate::after { display: none; }
   .plate > * { position: relative; }
-  .plate-img { overflow: hidden; border-radius: 18px !important; }
-  @media (min-width: 768px) { .plate-img { border-radius: 21px !important; } }
+  /* corners that share a centre with the plate around them: its radius less its padding (--pad), never under half. 1rem outside a plate. */
+  .plate-img, .fit { border-radius: max(calc(var(--plate-r, 1rem) - var(--pad, 0px)), calc(var(--plate-r, 1rem) / 2)); }
+  .plate-img { overflow: hidden; }
 
   /* a hairline that carries a travelling highlight; --p is scrubbed 0 to 1 */
   .beam { position: relative; overflow-x: clip; height: 1px; background: var(--color-line); }

@@ -9,9 +9,9 @@ export default function EventRelated({ events }: { events: EventCard[] }) {
     <Enter as="ul" how="rise" each={0.12} className="grid gap-4 md:grid-cols-3">
       {events.map((e) => (
         <li key={e.slug}>
-          <Link href={`/events/${e.slug}`} className="plate lit group flex h-full flex-col p-3 md:p-3.5">
+          <Link href={`/events/${e.slug}`} className="plate lit group flex h-full flex-col [--pad:0.75rem] p-(--pad) md:[--pad:0.875rem]">
             <div className="plate-img relative">
-              <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:768px) 33vw, 100vw" className="aspect-[16/10] rounded-2xl" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
+              <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:768px) 33vw, 100vw" className="aspect-[16/10]" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
               <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.4),rgb(255_143_184/0.2),transparent)] opacity-0 transition-[translate,opacity] duration-0 group-hover:translate-x-[520%] group-hover:opacity-100 group-hover:duration-[1100ms]" />
             </div>
             <div className="flex flex-1 flex-col gap-2 px-1.5 pb-3 pt-5">

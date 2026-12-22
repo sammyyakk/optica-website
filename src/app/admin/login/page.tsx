@@ -53,7 +53,7 @@ function LoginForm() {
           placeholder="Password"
           aria-label="Password"
           autoComplete="current-password"
-          className={`${s.field} mt-7`}
+          className={`${s.field} mt-7 !rounded-[10.5px] sm:!rounded-[9px] md:!rounded-[14.2px]`}
         />
 
         {error && (

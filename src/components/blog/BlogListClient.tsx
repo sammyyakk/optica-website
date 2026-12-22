@@ -27,7 +27,7 @@ function Row({ post }: { post: BlogPost }) {
       <Link
         href={`/blog/${post.slug}`}
         data-row
-        className="plate lit group grid gap-4 p-2.5 transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1 md:grid-cols-[18rem_minmax(0,1fr)_auto] md:items-center md:gap-10 md:p-3 md:pr-10 lg:grid-cols-[22rem_minmax(0,1fr)_auto]"
+        className="plate lit group grid gap-4 [--pad:0.625rem] p-(--pad) md:[--pad:0.75rem] transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1 md:grid-cols-[18rem_minmax(0,1fr)_auto] md:items-center md:gap-10 md:pr-10 lg:grid-cols-[22rem_minmax(0,1fr)_auto]"
       >
         <PostCover post={post} parallax sizes="(min-width:1024px) 22rem, (min-width:768px) 18rem, 92vw" className="aspect-[16/10] md:aspect-[4/3]" />
         <div className="min-w-0 px-2.5 pb-3 md:px-0 md:py-4">

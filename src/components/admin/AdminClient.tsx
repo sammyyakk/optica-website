@@ -133,7 +133,7 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
             <div
               key={link.id}
               data-row
-              className={`${s.row} ${link.hidden ? s.muted : ""} plate lit grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 p-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-2.5`}
+              className={`${s.row} ${link.hidden ? s.muted : ""} plate lit grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 [--pad:0.5rem] p-(--pad) sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:[--pad:0.625rem]`}
             >
               <div className="flex flex-col">
                 <button
@@ -194,7 +194,7 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
         {/* Live preview of /links */}
         <div className="lg:sticky lg:top-8 lg:self-start">
           <p className="mb-3 text-sm text-mist">Live preview of /links</p>
-          <div className="plate p-4">
+          <div className="plate p-4 [&_.plate]:[--plate-r:12px] md:[&_.plate]:[--plate-r:15px]">
             <div className="flex flex-col gap-3">
               {previewLinks.map((link, index) => (
                 <LinkCard key={link.slug} link={link} index={index} count={7} />
@@ -209,7 +209,7 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
       <Dialog.Root open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className={s.overlay} />
-          <Dialog.Content aria-describedby={undefined} className={`${s.dialog} plate lit bg-ink max-h-[90dvh] w-[min(90vw,460px)] p-6`}>
+          <Dialog.Content aria-describedby={undefined} className={`${s.dialog} plate lit bg-ink max-h-[90dvh] w-[min(90vw,460px)] [--pad:1.5rem] p-(--pad)`}>
             <div className="mb-5 flex items-center justify-between">
               <Dialog.Title className="d4 text-paper">{editing === "new" ? "Add link" : "Edit link"}</Dialog.Title>
               <Dialog.Close aria-label="Close" className={s.iconbtn}>

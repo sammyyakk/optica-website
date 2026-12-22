@@ -81,8 +81,8 @@ export default function EventGallery({ images, title }: { images: string[]; titl
           <ul data-strip className="wrap flex flex-col gap-6 md:w-max md:max-w-none md:flex-row md:items-center md:gap-8">
             {images.map((src, i) => (
               <li key={src} data-photo className={i % 2 ? "max-md:ml-auto max-md:w-[84%]" : "max-md:w-[92%]"}>
-                <button type="button" onClick={(e) => show(i, e.currentTarget)} aria-label={`Open photo ${i + 1} of ${images.length}`} className="plate lit group relative block w-full p-2 md:p-2.5">
-                  <span className="plate-img relative block aspect-[4/3] w-full rounded-2xl md:h-[56svh] md:w-[calc(56svh*4/3)]">
+                <button type="button" onClick={(e) => show(i, e.currentTarget)} aria-label={`Open photo ${i + 1} of ${images.length}`} className="plate lit group relative block w-full [--pad:0.5rem] p-(--pad) md:[--pad:0.625rem]">
+                  <span className="plate-img relative block aspect-[4/3] w-full md:h-[56svh] md:w-[calc(56svh*4/3)]">
                     <Image src={src} alt={`${title}, photo ${i + 1}`} fill sizes="(min-width:768px) 75svh, 92vw" className="object-cover transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-105" />
                     <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.35),transparent)] opacity-0 transition-[translate,opacity] duration-0 group-hover:translate-x-[520%] group-hover:opacity-100 group-hover:duration-[1100ms]" />
                   </span>
