@@ -1,78 +1,76 @@
 "use client";
 
+import Logo from "@/components/brand/Logo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { gsap, useGSAP } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import { ButtonLink } from "@/components/ui/Button";
+import { JOIN_URL, LINKS } from "./nav-links";
+import LiquidGlass from "@/components/optics/LiquidGlass";
+import NavLens from "./NavLens";
+import s from "./navbar.module.css";
 
-const LINKS = [
-  { name: "About", href: "/about" },
-  { name: "Events", href: "/events" },
-  { name: "Team", href: "/team" },
-  { name: "Blog", href: "/blog" },
-  { name: "OptiArchitects", href: "/optiarchitects" },
-];
-const JOIN = "https://www.optica.org/get_involved/students/";
+const ROWS = [{ name: "Home", href: "/" }, ...LINKS];
 
 export default function Navbar() {
   const pathname = usePathname();
   const lenis = useLenis();
-  const bar = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const tl = useRef<gsap.core.Timeline | null>(null);
+  const beam = useRef<HTMLSpanElement>(null);
+  const tuck = useRef<(away: boolean) => void>(() => {});
+  const openRef = useRef(false);
   const [open, setOpen] = useState(false);
-  const [solid, setSolid] = useState(false);
-  const menuOpenRef = useRef(false);
 
-  // hide on scroll down, show on scroll up; solid after the fold
+  // tucks away while reading down, returns on the way up
   useEffect(() => {
-    let last = window.scrollY;
+    let last = scrollY;
     let hidden = false;
-    const el = bar.current;
+    let length = 1;
+    const html = document.documentElement;
+    tuck.current = (away) => {
+      if (away === hidden) return;
+      hidden = away;
+      // bars that park under this one move up into its place
+      html.toggleAttribute("data-nav-away", away);
+      gsap.to(bar.current, { yPercent: away ? -150 : 0, duration: 0.7, overwrite: true });
+    };
     const onScroll = () => {
-      const y = window.scrollY;
-      setSolid(y > 24);
-      const shouldHide = y > last && y > 240;
-      if (shouldHide !== hidden && el && !menuOpenRef.current) {
-        hidden = shouldHide;
-        gsap.to(el, { yPercent: hidden ? -110 : 0, duration: 0.6, ease: "power3.out", overwrite: true });
-      }
+      const y = scrollY;
+      const hide = y > last && y > 300 && !openRef.current;
+      if (Math.abs(y - last) > 3) tuck.current(hide);
+      beam.current!.style.transform = `scaleX(${Math.min(1, y / length).toFixed(4)})`;
       last = y;
     };
+    const ro = new ResizeObserver(() => (length = Math.max(1, html.scrollHeight - innerHeight)));
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      ro.disconnect();
+      html.removeAttribute("data-nav-away");
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useGSAP(
     () => {
-      gsap.from(bar.current, { yPercent: -100, autoAlpha: 0, duration: 1.2, delay: 0.2, ease: "expo.out" });
+      openRef.current = open;
       const m = menu.current!;
-      tl.current = gsap
-        .timeline({ paused: true, defaults: { ease: "expo.inOut" } })
-        .set(m, { visibility: "visible" })
-        .fromTo(m, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9 })
-        .fromTo(m.querySelectorAll("[data-m]"), { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06 }, "-=0.45")
-        .fromTo(m.querySelectorAll("[data-f]"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.05, ease: "expo.out" }, "-=0.5");
+      const rows = m.querySelectorAll("[data-row]");
+      const quick = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+      if (open) {
+        lenis?.stop();
+        gsap.set(m, { visibility: "visible" });
+        gsap.fromTo(rows, { xPercent: (i) => (i % 2 ? 101 : -101) }, { xPercent: 0, duration: 0.7 * quick, stagger: 0.05 * quick, ease: "power4.out", overwrite: true });
+      } else if (m.style.visibility === "visible") {
+        lenis?.start();
+        gsap.to(rows, { xPercent: (i) => (i % 2 ? -101 : 101), duration: 0.5 * quick, stagger: 0.03 * quick, ease: "power4.in", overwrite: true, onComplete: () => void gsap.set(m, { visibility: "hidden" }) });
+      }
     },
-    { scope: bar },
+    { dependencies: [open, lenis] },
   );
-
-  useEffect(() => {
-    menuOpenRef.current = open;
-    const t = tl.current;
-    if (!t) return;
-    if (open) {
-      t.timeScale(1).play();
-      lenis?.stop();
-      gsap.to(bar.current, { yPercent: 0, duration: 0.3, overwrite: true });
-    } else {
-      t.timeScale(1.4).reverse();
-      lenis?.start();
-    }
-  }, [open, lenis]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -87,86 +85,39 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header ref={bar} className="fixed inset-x-0 top-0 z-50">
-      <div
-        className={`transition-[background-color,backdrop-filter,border-color] duration-500 border-b ${
-          solid && !open ? "bg-ink/55 backdrop-blur-xl border-violet/15 shadow-[0_20px_60px_-30px_rgb(164_143_245/0.6)]" : "border-transparent"
-        }`}
-      >
-        <nav aria-label="Primary" className="wrap flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <Link href="/" aria-label="BVP Optica home" className="relative z-[60] block shrink-0">
-            <Image
-              src="/navbar_logo_light.png"
-              alt="BVP Optica, formerly OSA"
-              width={4976}
-              height={592}
-              priority
-              className="h-6 w-auto md:h-7"
-            />
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-[100]">
+      <div ref={bar} onFocusCapture={() => tuck.current(false)} className="wrap relative z-10 pt-3">
+        <nav
+          aria-label="Primary"
+                    onPointerMove={(e) => e.currentTarget.style.setProperty("--mx", `${Math.round(e.clientX - e.currentTarget.getBoundingClientRect().left)}px`)}
+          className={`${s.bar} pointer-events-auto`}
+        >
+          <LiquidGlass />
+          <Link href="/" aria-label="BVP Optica home" className="block shrink-0 py-3">
+            <Logo className="h-[1.45rem] w-auto md:h-[1.7rem]" />
           </Link>
-
-          <ul className="hidden items-center gap-9 lg:flex">
-            {LINKS.map((l) => {
-              const active = pathname === l.href || pathname.startsWith(l.href + "/");
-              return (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    aria-current={active ? "page" : undefined}
-                    className="group relative block py-2 text-[0.92rem] text-mist transition-colors hover:text-paper aria-[current=page]:text-paper"
-                  >
-                    {l.name}
-                    <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[linear-gradient(90deg,#A48FF5,#E91E63)] shadow-[0_0_10px_#A48FF5] transition-transform duration-500 ease-(--ease-out-expo) group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="relative z-[60] flex items-center gap-3">
-            <ButtonLink href={JOIN} variant="solid" className="hidden h-10 px-5 sm:inline-flex">
-              Join Optica
-            </ButtonLink>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls="site-menu"
-              onClick={() => setOpen((v) => !v)}
-              className="relative grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.04] lg:hidden"
-            >
-              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-              <span aria-hidden className={`absolute h-px w-5 bg-paper transition-transform duration-500 ease-(--ease-out-expo) ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
-              <span aria-hidden className={`absolute h-px w-5 bg-paper transition-transform duration-500 ease-(--ease-out-expo) ${open ? "-rotate-45" : "translate-y-[3px]"}`} />
+          <NavLens pathname={pathname} />
+          <div className="flex items-center gap-2">
+            <ButtonLink href={JOIN_URL} className="!hidden !min-h-11 !px-6 sm:!inline-flex">Join</ButtonLink>
+            <button type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)} className="btn btn-line !min-h-11 !px-5 lg:!hidden">
+              {open ? "Close" : "Menu"}
             </button>
           </div>
+          <span ref={beam} aria-hidden className={s.beam} />
         </nav>
       </div>
 
-      <div
-        id="site-menu"
-        ref={menu}
-        data-lenis-prevent
-        inert={!open}
-        className="invisible fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-ink px-[var(--gutter)] pb-10 pt-28 lg:hidden"
-      >
-        <ul className="flex flex-col gap-1">
-          {[{ name: "Home", href: "/" }, ...LINKS].map((l, i) => (
-            <li key={l.href} className="overflow-hidden">
-              <Link
-                data-m
-                href={l.href}
-                className="flex items-baseline gap-4 py-2 font-display text-[clamp(2.5rem,11vw,4.5rem)] font-semibold leading-none tracking-tight text-paper"
-              >
-                <span className="font-mono text-xs tracking-widest text-violet">0{i + 1}</span>
-                {l.name}
-              </Link>
+      <div id="site-menu" ref={menu} inert={!open} data-lenis-prevent className="pointer-events-auto invisible fixed inset-0 overflow-hidden lg:hidden">
+        <ul className="flex h-dvh flex-col">
+          {ROWS.map((l) => (
+            <li key={l.href} data-row className="flex-1 border-b border-line bg-ink first:pt-[var(--nav-h)]">
+              <Link href={l.href} onClick={() => l.href === pathname && setOpen(false)} className="d3 flex h-full items-center px-5 !text-[clamp(1.8rem,9vw,3.4rem)]">{l.name}</Link>
             </li>
           ))}
+          <li data-row className="bg-violet text-ink">
+            <a href={JOIN_URL} target="_blank" rel="noopener noreferrer" className="d4 flex h-20 items-center px-5">Join Optica</a>
+          </li>
         </ul>
-        <div data-f className="flex flex-col gap-6">
-          <ButtonLink href={JOIN} className="w-full">Join Optica</ButtonLink>
-          <p className="font-mono text-xs uppercase tracking-widest text-fog">bvpoptica@gmail.com</p>
-        </div>
       </div>
     </header>
   );
