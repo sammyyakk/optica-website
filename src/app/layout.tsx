@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { Chrome } from "@/components/layout/Chrome";
+import { TransitionProvider } from "@/components/transition/TransitionProvider";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
-  axes: ["wdth", "opsz"],
-  display: "swap",
-});
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"], display: "swap" });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 // Use VERCEL_URL for preview deployments, custom domain for production
 const getBaseUrl = () => {
@@ -193,7 +187,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${bricolage.variable} ${geist.variable} ${geistMono.variable}`}
+      className={`dark ${archivo.variable} ${instrument.variable}`}
     >
       <head>
         <script
@@ -203,7 +197,7 @@ export default function RootLayout({
           }}
         />
         <noscript>
-          <style>{"[data-reveal],[data-split]{visibility:visible!important}"}</style>
+          <style>{"[data-in],[data-type]{visibility:visible!important}"}</style>
         </noscript>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#120339" />
@@ -218,8 +212,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-void text-paper antialiased">
-        <Chrome>{children}</Chrome>
+      <body>
+        <TransitionProvider>
+          <Chrome>{children}</Chrome>
+        </TransitionProvider>
       </body>
     </html>
   );
