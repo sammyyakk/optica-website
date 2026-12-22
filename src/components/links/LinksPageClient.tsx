@@ -1,112 +1,101 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { LinkItem } from "@/lib/links/types";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
+import Logo from "@/components/brand/Logo";
+import Gem, { type GemHandle } from "@/components/optics/Gem";
+import Silk from "@/components/optics/Silk";
+import { whenRevealed } from "@/components/transition/state";
+import type { LinkItem } from "@/lib/links/types";
+import { gsap } from "@/lib/motion/gsap";
+import { mountFibres } from "./fibres";
 import LinkCard from "./LinkCard";
 import LinkQrCode from "./LinkQrCode";
 
-const LightTunnel = dynamic(() => import("./LightTunnel"), { ssr: false });
-
-interface LinksPageClientProps {
-  pageUrl: string;
-  links: LinkItem[];
-}
-
-function canUseWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-export default function LinksPageClient({ pageUrl, links }: LinksPageClientProps) {
+/** One beam in, one colour out for every link. */
+export default function LinksPageClient({ pageUrl, links }: { pageUrl: string; links: LinkItem[] }) {
   const root = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const stone = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const gem = useRef<GemHandle | null>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setLive(!mq.matches && canUseWebGL());
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const list = root.current?.querySelector<HTMLElement>("[data-cards]");
-        if (list) gsap.set(list, { visibility: "visible" });
-        gsap.from("[data-intro]", { y: 24, autoAlpha: 0, duration: 1, stagger: 0.08 });
-        gsap.from("[data-cards] > *", {
-          y: 36,
-          autoAlpha: 0,
-          duration: 1,
-          stagger: 0.07,
-          delay: 0.25,
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+    const rows = Array.from(list.current!.querySelectorAll<HTMLElement>("[data-link]"));
+    if (!rows.length) return;
+    const f = mountFibres(canvas.current!, root.current!.querySelector("h1")!, stone.current!, rows);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      f.state.grow = 1;
+      f.draw();
+      return f.dispose;
+    }
+    f.start();
+    let hand = 0; // when someone last pointed at a row
+    let next = 0;
+    const pick = (i: number) => {
+      f.state.focus = i;
+      rows.forEach((r, k) => r.toggleAttribute("data-on", k === i));
+      if (i >= 0) gem.current?.turn(i * 0.9, (i / rows.length - 0.5) * 0.5);
+    };
+    // until someone points, the light tries each fibre in turn
+    const cycle = gsap.delayedCall(2.6, function turn() {
+      if (performance.now() - hand > 4000) pick(next++ % rows.length);
+      cycle.restart(true);
+    });
+    const onOver = (e: Event) => {
+      const i = rows.indexOf((e.target as Element).closest<HTMLElement>("[data-link]")!);
+      if (i < 0) return;
+      hand = performance.now();
+      next = i + 1;
+      pick(i);
+    };
+    const el = list.current!;
+    el.addEventListener("pointerover", onOver);
+    el.addEventListener("focusin", onOver);
+    // rows light up as their fibre arrives, and can be tapped the whole time
+    const tl = gsap
+      .timeline({ paused: true })
+      .to(f.state, { grow: 1, duration: 1.5, ease: "power2.inOut" }, 0.1)
+      .fromTo(rows, { x: 46, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, stagger: 0.06, ease: "expo.out", clearProps: "transform,opacity" }, 0.5);
+    const cancel = whenRevealed(() => void tl.play());
+    return () => {
+      cancel();
+      tl.kill();
+      cycle.kill();
+      f.dispose();
+      el.removeEventListener("pointerover", onOver);
+      el.removeEventListener("focusin", onOver);
+    };
+  }, [links]);
 
   return (
-    <div
-      ref={root}
-      className="relative isolate min-h-dvh overflow-hidden bg-[linear-gradient(180deg,#120339_0%,#0a0222_60%,#08021a_100%)] px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]"
-    >
-      {/* static fallback, also the base under the canvas */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-20"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 55% at 50% 38%, rgb(111 86 214 / 0.38), transparent 70%), repeating-conic-gradient(from 0deg at 50% 38%, rgb(164 143 245 / 0.07) 0deg 1.2deg, transparent 1.2deg 16deg)",
-        }}
-      />
-      {live && (
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <LightTunnel />
-        </div>
-      )}
-      <div aria-hidden className="absolute inset-0 -z-[5] bg-void/35" />
-      <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-[4]" />
-      <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 -z-[4]" />
-      <div aria-hidden className="glow-mid pointer-events-none absolute inset-0 -z-[4] opacity-70" />
-
-      <div className="mx-auto flex w-full max-w-[30rem] flex-col items-center">
-        <Link href="/" aria-label="BVP Optica home" className="mt-2 inline-flex min-h-11 items-center" data-intro>
-          <Image src="/navbar_logo_light.png" alt="BVP Optica" width={150} height={40} className="h-9 w-auto" priority />
-        </Link>
-
-        <div className="mt-8 text-center" data-intro>
-          <p className="eyebrow justify-center text-violet">Links</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-paper">BVP <span className="text-spectrum glow-text">Optica</span></h1>
-          <p className="mx-auto mt-3 max-w-xs text-mist">Everything you need, one tap away.</p>
-        </div>
-
-        <div className="mt-8" data-intro>
-          <LinkQrCode url={pageUrl} />
-        </div>
-
-        <ul data-cards data-reveal className="mt-8 flex w-full flex-col gap-3">
-          {links.map((link, index) => (
-            <li key={link.slug}>
-              <LinkCard link={link} index={index} />
+    <div ref={root} data-cursor="prism" className="relative isolate min-h-svh overflow-x-clip">
+      <Silk />
+      <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 z-[1] size-full" />
+      <div className="wrap relative z-[2] grid min-h-svh grid-cols-[minmax(0,1fr)] pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-x-[7vw] md:py-10">
+        <header className="flex flex-col items-center md:sticky md:top-10 md:h-[calc(100svh-5rem)] md:items-start md:justify-between">
+          <h1>
+            <Link href="/" aria-label="BVP Optica, go to the website" className="inline-flex min-h-11 items-center">
+              <Logo className="h-7 w-auto md:h-9" />
+            </Link>
+          </h1>
+          <div ref={stone} className="relative size-[min(58vw,30svh)] md:mx-auto md:size-[min(30vw,48svh)]">
+            <Gem cuts={["prism"]} handleRef={gem} tilt={0.35} className="absolute inset-0" />
+          </div>
+          <div className="hidden md:block">
+            <LinkQrCode url={pageUrl} />
+          </div>
+        </header>
+        <ul ref={list} className="ml-4 mt-3 flex flex-col gap-2.5 md:ml-0 md:mt-0 md:justify-center md:gap-3">
+          {links.map((link, i) => (
+            <li key={link.slug} className="flex min-w-0 md:max-h-[8.2rem] md:flex-1">
+              <LinkCard link={link} index={i} count={links.length} />
             </li>
           ))}
         </ul>
-
-        <p className="mt-10 text-center font-mono text-xs uppercase tracking-[0.14em] text-fog">
-          Scan the QR code to share this page
-        </p>
+        <div className="mt-12 flex justify-center md:hidden">
+          <LinkQrCode url={pageUrl} />
+        </div>
       </div>
     </div>
   );
