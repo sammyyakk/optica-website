@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { deleteLink, updateLink } from "@/lib/links/db";
 import { LinkInput } from "@/lib/links/types";
@@ -19,6 +20,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (!link) {
       return NextResponse.json({ error: "Link not found" }, { status: 404 });
     }
+    revalidatePath("/links");
     return NextResponse.json({ link });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update link";
@@ -33,5 +35,6 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   const { id } = await params;
   await deleteLink(Number(id));
+  revalidatePath("/links");
   return NextResponse.json({ ok: true });
 }
