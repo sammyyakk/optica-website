@@ -1,0 +1,54 @@
+.shell { position: relative; isolation: isolate; min-height: 100dvh; background: var(--color-void); }
+
+/* fibre-fine verticals fading toward the bottom, a slow beam along the top edge */
+.backdrop { position: fixed; inset: 0 0 auto 0; height: 100lvh; z-index: -1; pointer-events: none; overflow: hidden; }
+.backdrop::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 40% at 18% 0%, rgb(111 86 214 / 0.3), transparent 70%),
+    radial-gradient(45% 36% at 92% 8%, rgb(233 30 99 / 0.1), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(201 188 250 / 0.045) 0 1px, transparent 1px 3.25rem);
+  -webkit-mask: linear-gradient(to bottom, #000, transparent 85%); mask: linear-gradient(to bottom, #000, transparent 85%);
+}
+.backdrop::after {
+  content: ""; position: absolute; top: 0; left: 0; height: 2px; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-violet) 60%, #fff 92%, var(--color-pink) 97%, transparent);
+  box-shadow: 0 0 22px 2px rgb(164 143 245 / 0.5);
+  animation: sweep 9s var(--ease-in-out-quart) infinite; transform: translateX(-100%);
+}
+@keyframes sweep { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(250%); } }
+
+.field {
+  width: 100%; min-height: 2.9rem; padding: 0.55rem 0.85rem; border-radius: 3px; color: var(--color-paper); font-size: 1rem;
+  background: rgb(10 3 32 / 0.85);
+  box-shadow: inset 0 0 0 1px rgb(201 188 250 / 0.2), inset 0 1px 6px rgb(0 0 0 / 0.5);
+  transition: box-shadow 0.3s;
+}
+.field::placeholder { color: var(--color-fog); }
+.field:hover { box-shadow: inset 0 0 0 1px rgb(201 188 250 / 0.38), inset 0 1px 6px rgb(0 0 0 / 0.5); }
+.field:focus { outline: none; box-shadow: inset 0 0 0 1px var(--color-violet), 0 0 0 3px rgb(164 143 245 / 0.22), 0 0 26px -6px rgb(164 143 245 / 0.7); }
+select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-violet-soft) 50%), linear-gradient(135deg, var(--color-violet-soft) 50%, transparent 50%); background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.2rem; }
+
+.iconbtn {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 3px; color: var(--color-fog);
+  transition: color 0.25s, background-color 0.25s, box-shadow 0.25s, scale 0.2s;
+}
+.iconbtn:hover:not(:disabled) { color: #fff; background: rgb(164 143 245 / 0.14); box-shadow: inset 0 0 0 1px rgb(201 188 250 / 0.3); }
+.iconbtn:active:not(:disabled) { scale: 0.92; }
+.iconbtn:disabled { opacity: 0.22; cursor: default; }
+.on { color: var(--color-violet-soft); background: rgb(164 143 245 / 0.12); box-shadow: inset 0 0 0 1px rgb(164 143 245 / 0.4), 0 0 18px -6px rgb(164 143 245 / 0.9); }
+.off { color: var(--color-pink-soft); background: rgb(233 30 99 / 0.1); box-shadow: inset 0 0 0 1px rgb(233 30 99 / 0.35); }
+.danger:hover:not(:disabled) { color: var(--color-pink-soft); background: rgb(233 30 99 / 0.12); box-shadow: inset 0 0 0 1px rgb(233 30 99 / 0.4); }
+
+.row { transition: opacity 0.4s; }
+.muted { opacity: 0.55; }
+.error { color: var(--color-pink-soft); }
+
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgb(4 1 15 / 0.82); backdrop-filter: blur(4px); }
+.overlay[data-state="open"] { animation: fade 0.35s ease-out both; }
+.overlay[data-state="closed"] { animation: fade 0.2s ease-in reverse both; }
+.dialog { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 61; overflow-y: auto; }
+.dialog[data-state="open"] { animation: pop 0.55s var(--ease-out-expo) both; }
+.dialog[data-state="closed"] { animation: pop 0.2s ease-in reverse both; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
