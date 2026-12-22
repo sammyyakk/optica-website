@@ -1,37 +1,44 @@
-# BVP Optica — design system (2026 overhaul)
+# BVP Optica design system
 
-Concept: **light, refracted.** Void black stage, ink-purple depth, one violet accent, white type. The brand palette is fixed; everything else is a tint of it.
+Concept: **dark, cut and polished.** Everything is dark; everything catches light. Bling comes from optics: ray-traced cut stones, metal lettering, plates with polished edges, dichroic silk. Serious, precise, very rich.
 
-## Tokens (src/app/globals.css `@theme`)
-- Colour: `void #000`, `ink #120339`, `ink-deep #0a0222`, `ink-raised #1c0a4d`, `violet #A48FF5`, `violet-soft #c9bcfa`, `violet-deep #6f56d6`, `paper #fff`, `mist #d8d1f2` (body on dark), `fog #9a90c4` (meta). No pink, no gradients across hues, no other accent.
-- Type: `font-display` Bricolage Grotesque (headlines), `font-body` Geist, `font-mono` Geist Mono (labels, dates, eyebrows). Classes: `.h-hero .h-display .h-title .lede .eyebrow .tnum`.
-- Layout: `.wrap` (max 96rem, `--gutter` padding). Radius `--radius-card` 20px, buttons pill. One card style: `border border-white/10 bg-ink/70`, hover lifts 4px and border goes `violet/50`.
-- Links: `.link-draw` (underline draws on hover). Rules: `.rule`.
+The owner has rejected: plain/minimal, bordered-box grids, bright flat poster colours, stickers/tickets, starfields and space imagery, anything that looks AI-templated.
 
-## Motion (GSAP + ScrollTrigger + SplitText, Lenis for scroll, three.js for 3D)
-- Lenis is mounted by `components/layout/Chrome.tsx` for site routes. Never call `scrollTo` on window for smooth scroll — use `useLenis()`.
-- All GSAP lives in `useGSAP` with a `scope` ref, inside `gsap.matchMedia()` gated on `(prefers-reduced-motion: no-preference)`. Import only from `@/lib/motion/gsap`.
-- Primitives: `Reveal` (rise-in block, or `stagger` children), `SplitHeading` (masked line reveal), `Marquee`, `Button`/`ButtonLink`.
-- Pinned/scroll-jacked moments are rare: one per page at most. Home has the horizontal pinned `Benefits` and the scrubbed manifesto.
-- Hover: pointer answers on every link/card/button (lift 1–4px, underline draw, arrow swap). Press = scale .97. No tilt.
-- 3D: at most one live WebGL canvas per page. Home owns `components/three/HomeStage`. Load with `dynamic(..., {ssr:false})`, cap dpr 1.5, static fallback when reduced motion / no WebGL.
-- Content is visible without JS; hiding is done by the `.js` class set in `<head>` only when motion is allowed.
+## Tokens (`src/app/globals.css`)
+- Colour: `ink-deep` page, `ink`, `ink-raised`, `violet`, `violet-soft`, `violet-deep`, `pink`, `pink-soft`, `paper`, `mist` (secondary text), `line`. Large areas are always dark. Violet, white and pink appear only as light on something. No new hues.
+- Type: Archivo (`font-display`, `.d1 .d2 .d3 .d4`), Instrument Sans (body), `.lede`, `.tnum`. Sentence case. No mono, no uppercase labels, no eyebrows above headings, no 01/02 numbering.
+- `.wrap` for page width. Corners are round: cards 1.5rem and up, bars and buttons full.
 
-## Rules
-- Pattern to copy: `src/components/home/*` and `src/app/page.tsx` (server component loads data, client component animates).
-- Pages are `<section>`s inside `<main>`; chrome (Navbar, Footer) comes from layout. Do not render footers or navs in pages.
-- Headings name things; buttons are verb + object; sentence case; no emoji icons; no invented stats.
-- Sections have a clear h2 first; transparent sections only where the home canvas shows (home only). Elsewhere use solid `bg-void` / `bg-ink` / `bg-ink-deep`.
-- Mobile first: single column at 390px, tap targets ≥ 44px, no horizontal overflow. Pinned/horizontal scroll only from `md` up.
+## Material kit
+- `<Type lines={[...]} as="h1" className="d1" now share={0.7} />` (`components/kit/Type`): metal lettering, letters open up, reflection slides on scroll, mouse lights it. Use for every section heading. `now` = page-open (hero only). Lines are hand-broken; keep them short so they are large on phones.
+- `.metal.lit` on a plain element: the same metal for short static text (d3 and up).
+- `.plate.lit`: the only card. Dark face, polished rim, moving glare. Do not add bg/border/shadow. Image inside: child `.plate-img`.
+- `.lit` registers any element with the lamp (`components/optics/Lamp`), which supplies `--lx --ly`. Mouse on desktop, scroll on touch. Never write your own spotlight.
+- `<Gem cuts={["brilliant","crystal"]} handle={ref} className="size-..." />` (`components/optics/Gem`), handle `{cut(f), turn(y,x)}`. Cuts: brilliant emerald crystal octahedron prism rose. At most one on screen at a time, square box.
+- `<Interference mode handle />`: full-bleed light patterns 0 to 5 (Newton rings, double slit, Airy, grating, caustics, moire).
+- `Silk` is already behind every site page. Sections stay **transparent**; use dark translucent gradients only where text needs them.
+- `<Enter how="rise|wipe" each={0.08} now>` for text blocks. `ButtonLink`/`Button` tones `light | violet | line`.
 
-## Bling layer (required — the user rejected the plain look twice)
-The site must feel rich: purple glow, glass, light. Flat black blocks and plain bordered boxes are bugs.
-- **Backdrop:** `components/layout/Ambient.tsx` paints drifting violet/pink glows + stars behind every site page. Sections should be **transparent** (or semi-transparent gradients) so it shows. Never use opaque `bg-void`/`bg-black` section fills; avoid hard colour seams between sections. Layer `.glow-top/.glow-mid/.glow-corner` inside sections for local light.
-- **Cards:** every card/tile/panel uses `.card` (glass gradient, live conic gradient rim on hover, cursor spotlight fed by `components/ui/Spotlight.tsx`). Add `.card-lift` on linked/interactive cards. Do not put `bg-*`/`border-*` utilities on a `.card` (they override it). Use `overflow-hidden` + an inner rounded wrapper for images inside cards.
-- **Image frames:** photos sit in a `.card p-2` frame with an inner `rounded-[14px] overflow-hidden`, optional blurred radial glow behind (`absolute -inset-6 blur-2xl` violet→pink radial). Hover: image scale 1.04.
-- **Icons:** `.icon-tile` (gradient squircle with glow) with lucide icons at `strokeWidth={1.6}`.
-- **Numerals:** big numbers use `.text-spectrum` + `.glow-text`; decorative `.num-ghost` outline numerals behind card content.
-- **Chips/pills/badges:** `border-violet/30 bg-violet/[0.08] shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]`; active state gradient fill.
-- **Headings:** one `.text-spectrum` key word per major heading.
-- **Lists/rows:** hover sweeps a gradient band in from the left (see `components/home/EventsRail.tsx`).
-- **Motion:** every section's content rises in (Reveal / stagger) once; nothing stays invisible. Pins are created synchronously inside `useGSAP` (never after an async await), with `refreshPriority` so triggers below measure correctly.
+## Motion
+- GSAP only, imported from `@/lib/motion/gsap`, inside `useGSAP` with a scope, inside `gsap.matchMedia()` keyed on `MOTION`, `DESKTOP_MOTION`, `HOVER_MOTION`. Wait for the page transition with `whenRevealed(fn)` for page-open intros.
+- Each page gets one signature scroll-driven set piece plus scrubbed detail in every section. Do not repeat a set piece another page has. Fades alone are not enough.
+- Scrub from transforms, opacity and clip-path only. Prefer `position: sticky` in a tall parent over ScrollTrigger `pin`. No ScrollTrigger `snap`.
+- **Phones get their own choreography**, not a disabled one: sensible sizes, vertical layouts, touch-friendly, never horizontal overflow. Tall sticky sections use `svh`.
+- Reduced motion: everything visible and static (`motion-reduce:` / matchMedia). Content is visible without JS.
+- One easing family: `expo.out`, `power3.inOut`. No bounce, no elastic.
+
+## Copy
+Plain, specific, sentence case. No invented facts or figures. No em dashes, no exclamation marks, no emoji.
+
+## Light, glass and speed
+
+- Background (`optics/silk-engine`): the film pattern is measured in page coordinates, so it never slips against the text. Lenis runs first in the GSAP ticker; anything drawn per frame must run after it.
+- `.plate` is liquid glass drawn by that shader. Do not add blurred inset shadows, `backdrop-filter` or blend modes to it: they cost more than the glass does.
+- three.js never loads up front. Mount WebGL through `load3d()` (`optics/load`) with a `near` element, pause it off screen, and let it drop its own resolution when frames run past 19 ms.
+- Pointer (`cursor/`): a spot of white light that splits when it moves. Give a section or item a figure with `data-cursor="prism|slit|wave|figure|caustic|drag|layer|focus|ring|iris|lens"`. Buttons, links, photographs and headlines have one already.
+- Footer (`layout/footer-light`): the pointer is the lamp and the logo's letters cast coloured shadows.
+- `/links`: one beam in, one fibre per link. Colours come from `ray(i, n)`.
+- Bars that float over content (navbar, filter tray) use `<LiquidGlass />` as their first child, inside a positioned, rounded parent. Chromium on desktop bends the live page through a displacement map; phones and other browsers get softened glass. A blend mode or filter anywhere above it in the tree cuts it off from the page, so keep those out of the bars. At most two on screen.
+- Home hero (`home/lens`): the shader traces each ray through threaded tube walls, retaining rings, coated elements and a nine-blade iris. Reflections come from the baked studio (`optics/studio`), so light the studio, not the lens.
+- Crystals (`optics/gem-engine`) pick their own resolution per device and remember it for the session.
+- Team portraits change through a liquid drop (`team/lens-wipe`), topics on the home page through one focus ring (`home/FocusPull`).
