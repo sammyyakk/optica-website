@@ -137,10 +137,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#A48FF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#120339" },
-  ],
+  themeColor: "#0a0320",
 };
 
 // JSON-LD Structured Data for SEO
@@ -200,7 +197,6 @@ export default function RootLayout({
           <style>{"[data-in],[data-type]{visibility:visible!important}"}</style>
         </noscript>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#120339" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
