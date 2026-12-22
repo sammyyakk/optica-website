@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface LinkQrCodeProps {
   url: string;
@@ -22,31 +23,17 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="relative">
-        <span aria-hidden className="pointer-events-none absolute -inset-8 bg-[radial-gradient(closest-side,rgb(111_76_255/0.55),rgb(233_30_99/0.18)_60%,transparent)] blur-2xl" />
-        <div className="card relative p-2">
-        <div className="rounded-[14px] bg-paper p-3">
-        <QRCodeCanvas
-          ref={canvasRef}
-          value={url}
-          size={168}
-          bgColor="#ffffff"
-          fgColor="#120339"
-          level="M"
-          marginSize={1}
-        />
-        </div>
-        </div>
+    <div className="flex items-center gap-5">
+      <div className="shrink-0 rounded-[18px] bg-paper p-2">
+        <QRCodeCanvas ref={canvasRef} aria-label="QR code for this page" value={url} size={336} style={{ width: "6.5rem", height: "6.5rem" }} bgColor="#ffffff" fgColor="#120339" level="M" marginSize={1} />
       </div>
-      <button
-        type="button"
-        onClick={handleDownload}
-        className="link-draw inline-flex min-h-11 items-center gap-2 px-2 font-mono text-xs uppercase tracking-[0.14em] text-violet transition-colors duration-300 hover:text-paper"
-      >
-        <Download className="h-3.5 w-3.5" />
-        Save QR code
-      </button>
+      <div>
+        <p className="mb-3 text-mist">Share this page</p>
+        <Button type="button" tone="line" onClick={handleDownload} className="!min-h-11 !px-5 !text-sm">
+          <Download className="size-3.5" aria-hidden />
+          Save QR code
+        </Button>
+      </div>
     </div>
   );
 }
