@@ -1,9 +1,12 @@
-import { Trophy, Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
-import { Reveal } from "@/components/ui/Reveal";
-import Countdown from "@/components/events/static/Countdown";
+import { Enter } from "@/components/kit/Enter";
+import Countdown, { RegisterLink } from "@/components/events/static/Countdown";
 import TrackExplorer, { type Track } from "@/components/events/static/TrackExplorer";
-import { BackLink, Chapter, Facts, Faq, Hero, Timeline } from "@/components/events/static/Kit";
+import StageFiber from "@/components/events/static/StageFiber";
+import Podium from "@/components/events/static/Podium";
+import { LightBackdrop } from "@/components/events/static/HeroArt";
+import { BackLink, Chapter, Facts, Faq, Hero, Pin, Tags } from "@/components/events/static/Kit";
 
 const REGISTER = "https://unstop.com/hackathons/ai-solution-expo-bvcoe-1662938";
 const DEADLINE = "2026-04-04T08:21:00+05:30";
@@ -169,20 +172,20 @@ export default function AISolutionExpoPage() {
   return (
     <div>
       <Hero
-        eyebrow="R&D CELL, BVCOE X BVP OPTICA"
-        kicker="Presents"
-        title={<>AI Solution <span className="text-spectrum">Expo</span></>}
+        lines={["AI Solution", "Expo"]}
+        presenter="R&D Cell, BVCOE x BVP Optica presents"
         tagline={["Innovate", "Build", "Impact"]}
+        backdrop={<LightBackdrop mode={3} />}
       >
         <Countdown target={DEADLINE} label="Registration closes in" closedLabel="Registration deadline passed" />
         <div className="flex flex-wrap items-center gap-4">
-          <ButtonLink href={REGISTER}>Register now</ButtonLink>
-          <ButtonLink href="#tracks" variant="ghost">Explore tracks</ButtonLink>
+          <RegisterLink href={REGISTER} target={DEADLINE} />
+          <ButtonLink href="#tracks" tone="line">Explore tracks</ButtonLink>
         </div>
         <ul className="flex flex-wrap gap-x-6">
           {socials.map((s) => (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-draw inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-draw inline-flex min-h-11 items-center">
                 {s.label}
               </a>
             </li>
@@ -190,17 +193,13 @@ export default function AISolutionExpoPage() {
         </ul>
       </Hero>
 
-      <Chapter eyebrow="About the event" title={<>AI Solution Expo <span className="text-spectrum">2026</span></>} tone="void">
-        <Reveal className="mb-14">
+      <Chapter lines={["AI Solution", "Expo 2026"]}>
+        <Enter how="rise" className="mb-14">
           <p className="lede max-w-[62ch]">
             The AI Hackathon is a multidisciplinary technical competition focused on applying Artificial Intelligence to solve real-world challenges across critical domains such as Environment, Healthcare, and Fintech. The event encourages participants to design innovative, ethical, and scalable AI-driven solutions that demonstrate both technical depth and societal impact.
           </p>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {["AI/ML", "Hackathon", "\u20b910K+ Prizes"].map((t) => (
-              <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">{t}</li>
-            ))}
-          </ul>
-        </Reveal>
+          <Tags items={["AI/ML", "Hackathon", "\u20b910K+ Prizes"]} />
+        </Enter>
         <Facts
           items={[
             { k: "Date", v: "Mar 21 - Apr 14, 2026", sub: "25 days of innovation" },
@@ -210,62 +209,51 @@ export default function AISolutionExpoPage() {
         />
       </Chapter>
 
-      <Chapter eyebrow="Timeline" title={<>Four <span className="text-spectrum">stages.</span></>} tone="ink">
-        <Timeline steps={steps} />
-      </Chapter>
+      <Chapter lines={["Four", "stages"]} className="!pb-0">{null}</Chapter>
+      <StageFiber steps={steps} />
 
-      <Chapter id="tracks" eyebrow="Tracks" title={<>Choose your <span className="text-spectrum">domain.</span></>}>
+      <Chapter id="tracks" lines={["Choose your", "domain"]}>
         <p className="lede mb-10">Choose your domain and tackle real-world challenges</p>
-        <TrackExplorer tracks={tracks} registerHref={REGISTER} />
+        <TrackExplorer tracks={tracks} registerHref={REGISTER} deadline={DEADLINE} />
       </Chapter>
 
-      <Chapter eyebrow="Prizes" title={<>Prizes</>} tone="ink">
-        <Reveal as="ol" stagger={0.12} className="grid gap-4 md:grid-cols-3">
-          {prizes.map((p, i) => (
-            <li key={p.place} className="card card-lift relative overflow-hidden p-8 md:p-10">
-              <span aria-hidden className="num-ghost pointer-events-none absolute -right-3 -top-3 text-[9rem]">{i + 1}</span>
-              <span className="icon-tile relative mb-6"><Trophy aria-hidden size={22} strokeWidth={1.6} /></span>
-              <p className="eyebrow relative mb-4">{p.place} place</p>
-              <p className="h-display relative text-spectrum glow-text tnum">{p.amount}</p>
-              <p className="relative mt-4 text-fog">+ Certificate</p>
-            </li>
-          ))}
-        </Reveal>
+      <Chapter lines={["Prizes"]}>
+        <Podium prizes={prizes} />
       </Chapter>
 
-      <Chapter eyebrow="FAQ" title={<>FAQ&apos;s</>}>
+      <Chapter lines={["FAQ's"]}>
         <Faq items={faqs} />
       </Chapter>
 
-      <Chapter eyebrow="Contact" title={<>Connect <span className="text-spectrum">to what counts</span></>} tone="ink">
-        <div className="grid gap-5 md:grid-cols-2">
-          <Reveal className="card p-6 md:p-8">
-            <h3 className="eyebrow mb-6">Contact</h3>
-            <ul className="space-y-6">
+      <Chapter lines={["Connect", "to what counts"]}>
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+          <Enter className="plate lit p-6 md:p-9">
+            <h3 className="d3">Contact</h3>
+            <ul className="mt-8 space-y-7">
               {contacts.map((c) => (
                 <li key={c.name} className="flex items-start gap-4">
-                  <span className="icon-tile shrink-0"><Mail aria-hidden size={22} strokeWidth={1.6} /></span>
+                  <Mail aria-hidden size={22} strokeWidth={1.5} className="mt-1 shrink-0 text-violet-soft" />
                   <div className="min-w-0">
-                    <p className="font-display text-xl font-semibold">{c.name}</p>
-                    <a href={`mailto:${c.email}`} className="link-draw inline-flex min-h-11 items-center break-all text-sm">{c.email}</a>
+                    <p className="d4">{c.name}</p>
+                    <a href={`mailto:${c.email}`} className="link-draw inline-flex min-h-11 items-center break-all">{c.email}</a>
                     <br />
-                    <a href={`tel:${c.tel}`} className="link-draw inline-flex min-h-11 items-center gap-2 text-sm"><Phone aria-hidden size={14} strokeWidth={1.6} />{c.phone}</a>
+                    <a href={`tel:${c.tel}`} className="link-draw inline-flex min-h-11 items-center gap-2"><Phone aria-hidden size={14} strokeWidth={1.6} />{c.phone}</a>
                   </div>
                 </li>
               ))}
             </ul>
-          </Reveal>
-          <Reveal className="card p-6 md:p-8">
-            <h3 className="eyebrow mb-6">Venue</h3>
-            <div className="flex items-start gap-4">
-              <span className="icon-tile shrink-0"><MapPin aria-hidden size={22} strokeWidth={1.6} /></span>
+          </Enter>
+          <Enter className="plate lit p-6 md:p-9">
+            <h3 className="d3">Venue</h3>
+            <div className="mt-8 flex items-start gap-4">
+              <Pin className="mt-2.5" />
               <div>
-                <p className="font-display text-xl font-semibold">Bharati Vidyapeeth&apos;s College of Engineering</p>
-                <p className="mt-1 text-fog">West Delhi, Delhi, India</p>
+                <p className="d4">Bharati Vidyapeeth&apos;s College of Engineering</p>
+                <p className="mt-1 text-mist">West Delhi, Delhi, India</p>
               </div>
             </div>
-            <ButtonLink href={REGISTER} className="mt-8">Register now</ButtonLink>
-          </Reveal>
+            <RegisterLink href={REGISTER} target={DEADLINE} className="mt-10" />
+          </Enter>
         </div>
       </Chapter>
       <BackLink />
