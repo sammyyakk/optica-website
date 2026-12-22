@@ -1,62 +1,79 @@
 "use client";
 
-import { useRef } from "react";
 import Image from "next/image";
-import { gsap, SplitText, useGSAP } from "@/lib/motion/gsap";
-import { Reveal, SplitHeading } from "@/components/ui/Reveal";
-import { Marquee } from "@/components/ui/Marquee";
+import { useRef } from "react";
+import { gsap, DESKTOP_MOTION, MOTION, useGSAP } from "@/lib/motion/gsap";
 import { ButtonLink } from "@/components/ui/Button";
-import { Cpu, Users, Trophy, Newspaper, Network, FlaskConical, type LucideIcon } from "lucide-react";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
+import Interference from "@/components/optics/Interference";
+import Dispersion from "./Dispersion";
 
-const ICONS: LucideIcon[] = [Cpu, FlaskConical, Network, Trophy, Newspaper, Users];
-const CHIP = "border border-violet/30 bg-violet/[0.08] shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]";
-
-const TOPICS = ["AI", "ML", "MLOps", "Cybersecurity", "Robotics", "Blockchain", "Cloud", "AR/VR", "IoT", "Optics"];
-
-const MISSION =
-  "To advance every frontier of technology by giving students real opportunities to learn, research and collaborate. We build a community where innovation thrives and members explore cutting-edge technologies together.";
-
-const VISION =
-  "To establish BVP Optica as the coolest tech chapter on campus, empowering the next generation of technologists and engineers, and to see our members contribute to advances across every frontier of tech, globally.";
-
-const ACTIVITIES = [
-  { title: "Workshops & seminars", text: "Interactive sessions with industry experts covering AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, optics, and everything in between." },
-  { title: "Research opportunities", text: "Access to cutting-edge research projects and global collaborations." },
-  { title: "Networking events", text: "Connect with professionals, alumni, and peers through our global network." },
-  { title: "Competitions", text: "Participate in ideathons, quizzes, and technical competitions." },
-  { title: "Publications", text: "Exclusive access to journals, magazines, and research papers." },
-  { title: "Community", text: "Join a close-knit community driving innovation together." },
+const SIDES = [
+  { id: "mission", title: "Mission", text: "To advance every frontier of technology by giving students real opportunities to learn, research and collaborate. We build a community where innovation thrives and members explore cutting-edge technologies together." },
+  { id: "vision", title: "Vision", text: "To establish BVP Optica as the coolest tech chapter on campus, empowering the next generation of technologists and engineers, and to see our members contribute to advances across every frontier of tech, globally." },
 ];
 
-const FACTS = ["Ph.D. in Optical Communication", "Dean of R&D", "Associate Professor", "Founded BVP Optica in 2019"];
+const ACTIVITIES = [
+  { title: "Workshops and seminars", text: "Interactive sessions with industry experts covering AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT and optics." },
+  { title: "Research opportunities", text: "Access to research projects and global collaborations." },
+  { title: "Networking events", text: "Professionals, alumni and peers, through our global network." },
+  { title: "Competitions", text: "Ideathons, quizzes and technical competitions." },
+  { title: "Publications", text: "Exclusive access to journals, magazines and research papers." },
+  { title: "Community", text: "A close-knit community driving innovation together." },
+];
 
 export default function AboutClient({ years }: { years: number }) {
   const root = useRef<HTMLDivElement>(null);
-  const mission = useRef<HTMLParagraphElement>(null);
-  const missionSection = useRef<HTMLElement>(null);
+  const history = [
+    { when: "2019", text: "Dr. Yugnanda Puri founded the club at Bharati Vidyapeeth's College of Engineering, Delhi." },
+    { when: "A new name", text: "BVP OSA became BVP Optica when the Optical Society of America became Optica." },
+    { when: "Today", text: `${years} years on, the chapter spans every frontier of tech, not only optics.` },
+  ];
 
-  // The one scrubbed moment on this page: the mission lights up word by word.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        let split: SplitText | undefined;
-        document.fonts.ready.then(() => {
-          if (!mission.current) return;
-          split = SplitText.create(mission.current, { type: "words", autoSplit: true, aria: "none" });
-          gsap.set(mission.current, { visibility: "visible" });
-          gsap.fromTo(
-            split.words,
-            { opacity: 0.14 },
-            {
-              opacity: 1,
-              ease: "none",
-              stagger: 0.12,
-              scrollTrigger: { trigger: missionSection.current, start: "top 60%", end: "bottom 60%", scrub: 0.6 },
-            },
-          );
-        });
-        return () => split?.revert();
+      mm.add(MOTION, () => {
+        // one slab, two faces
+        gsap
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: "[data-slab]", start: "top top", end: "bottom bottom", scrub: 0.6 } })
+          .fromTo("[data-turn]", { rotateX: 0 }, { rotateX: 180, duration: 1, ease: "power2.inOut" }, 0.55)
+          .fromTo("[data-turn]", { scale: 1 }, { keyframes: { scale: [1, 0.78, 1] }, duration: 1 }, 0.55)
+          .to({}, { duration: 0.55 });
+        gsap.fromTo("[data-slab-in]", { rotateX: -50, y: 220, scale: 0.7 }, { rotateX: 0, y: 0, scale: 1, ease: "power2.out", scrollTrigger: { trigger: "[data-slab]", start: "top 95%", end: "top top", scrub: 0.6 } });
+
+        gsap.fromTo("[data-spine]", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-history]", start: "top 70%", end: "bottom 55%", scrub: 0.5 } });
+        gsap.utils.toArray<HTMLElement>("[data-era]").forEach((e) =>
+          gsap.fromTo(e.children, { clipPath: "inset(0% 100% 0% 0%)", x: -60 }, { clipPath: "inset(0% 0% -20% 0%)", x: 0, ease: "power2.out", stagger: 0.15, scrollTrigger: { trigger: e, start: "top 82%", end: "top 42%", scrub: 0.6 } }),
+        );
+
+        // the portrait opens like an emerald cut
+        gsap.fromTo(
+          "[data-cut]",
+          { clipPath: "inset(40% 38% 40% 38% round 240px)" },
+          { clipPath: "inset(0% 0% 0% 0% round 30px)", ease: "power2.inOut", scrollTrigger: { trigger: "[data-cut]", start: "top 88%", end: "top 18%", scrub: 0.6 } },
+        );
+        gsap.fromTo("[data-cut] img", { scale: 1.6 }, { scale: 1.05, ease: "none", scrollTrigger: { trigger: "[data-cut]", start: "top bottom", end: "bottom top", scrub: 0.6 } });
+      });
+
+      mm.add(DESKTOP_MOTION, () => {
+        const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
+        const far = () => track.scrollWidth - innerWidth;
+        const plates = gsap.utils.toArray<HTMLElement>("[data-act]");
+        const lean = () =>
+          plates.forEach((p) => {
+            const b = p.getBoundingClientRect();
+            const d = gsap.utils.clamp(-1.2, 1.2, (b.left + b.width / 2 - innerWidth / 2) / innerWidth);
+            (p.firstElementChild as HTMLElement).style.transform = `perspective(1300px) translateZ(${-Math.abs(d) * 260}px) rotateY(${d * -58}deg)`;
+          });
+        gsap.to(track, { x: () => -far(), ease: "none", onUpdate: lean, scrollTrigger: { trigger: "[data-acts]", start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true } });
+        lean();
+      });
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-act]").forEach((p, i) =>
+          gsap.fromTo(p.firstElementChild, { rotateY: i % 2 ? -62 : 62, x: i % 2 ? 90 : -90, autoAlpha: 0, transformPerspective: 900 }, { rotateY: 0, x: 0, autoAlpha: 1, ease: "power2.out", scrollTrigger: { trigger: p, start: "top 98%", end: "top 58%", scrub: 0.5 } }),
+        );
       });
       return () => mm.revert();
     },
@@ -64,197 +81,81 @@ export default function AboutClient({ years }: { years: number }) {
   );
 
   return (
-    <div ref={root}>
-      {/* Hero */}
-      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-36 md:pb-24">
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
-        <div className="wrap relative">
-          <p className="eyebrow mb-8">About</p>
-          <SplitHeading as="h1" trigger={false} delay={0.2} className="h-hero max-w-[10ch]">
-            About BVP <span className="text-spectrum">Optica</span>
-          </SplitHeading>
-          <Reveal className="mt-10 md:mt-14">
-            <p className="lede max-w-[54ch]">
-              Igniting passion for all things tech, from AI and cybersecurity to robotics and optics, through education, innovation, and global collaboration.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+    <div ref={root} className="overflow-x-clip">
+      <Dispersion />
 
-      {/* Topics */}
-      <section aria-label="Topics we cover" className="overflow-hidden border-y border-violet/20 bg-violet/[0.04] py-8 shadow-[0_0_80px_-30px_rgb(164_143_245/0.5)_inset] md:py-12">
-        <Marquee speed={36}>
-          {TOPICS.map((t) => (
-            <span key={t} className="flex items-center gap-12 font-display text-[clamp(2.25rem,1rem+4vw,5.5rem)] font-bold leading-none tracking-[-0.03em] text-paper [text-shadow:0_0_40px_rgb(164_143_245/0.35)]">
-              {t}
-              <span aria-hidden className="size-2 rounded-full bg-violet" />
-            </span>
-          ))}
-        </Marquee>
-      </section>
-
-      {/* 01 Mission */}
-      <section ref={missionSection} aria-labelledby="mission" className="relative overflow-hidden py-24 md:min-h-[120svh] md:py-40">
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-        <div className="wrap relative grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <p className="eyebrow md:sticky md:top-28">01</p>
-            <h2 id="mission" className="h-title mt-3 md:sticky md:top-36">Our <span className="text-spectrum">mission</span></h2>
-          </div>
-          <div className="card overflow-hidden p-7 md:col-span-9 md:p-14">
-            <span aria-hidden className="num-ghost pointer-events-none absolute -right-2 -top-4 text-[8rem] md:text-[12rem]">01</span>
-            <p ref={mission} data-split className="relative font-display text-[clamp(1.75rem,1rem+2.8vw,3.6rem)] font-medium leading-[1.12] tracking-[-0.025em]">
-              {MISSION}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 Vision */}
-      <section aria-labelledby="vision" className="relative overflow-hidden py-24 md:py-40">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-[70%] -translate-y-1/2 bg-[linear-gradient(90deg,transparent,rgb(111_76_255/0.16)_30%,rgb(233_30_99/0.1)_70%,transparent)] blur-2xl" />
-        <div className="wrap relative grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <p className="eyebrow">02</p>
-            <h2 id="vision" className="h-title mt-3">Our <span className="text-spectrum">vision</span></h2>
-          </div>
-          <Reveal className="md:col-span-9">
-            <div className="card overflow-hidden p-7 md:p-14">
-              <span aria-hidden className="num-ghost pointer-events-none absolute -right-2 -top-4 text-[8rem] md:text-[12rem]">02</span>
-              <p className="relative font-display text-[clamp(1.75rem,1rem+2.8vw,3.6rem)] font-medium leading-[1.12] tracking-[-0.025em] text-paper">{VISION}</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* What we do */}
-      <section aria-labelledby="what" className="relative overflow-hidden py-24 md:py-40">
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0 opacity-70" />
-        <div className="wrap relative">
-          <p className="eyebrow mb-6">03</p>
-          <SplitHeading as="h2" className="h-display mb-14 md:mb-24" >
-            <span id="what">What we <span className="text-spectrum">do</span></span>
-          </SplitHeading>
-          <Reveal as="ul" stagger={0.08} y={30} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {ACTIVITIES.map((a, i) => {
-              const Icon = ICONS[i];
-              return (
-                <li key={a.title} className="card card-lift group relative flex flex-col gap-6 overflow-hidden p-7 md:p-8">
-                  <span aria-hidden className="num-ghost pointer-events-none absolute -right-2 -top-3 text-[7rem] transition-[-webkit-text-stroke-color] duration-500 group-hover:[-webkit-text-stroke-color:rgb(233_30_99/0.55)]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="icon-tile relative transition-transform duration-500 ease-(--ease-out-expo) group-hover:-rotate-6 group-hover:scale-110">
-                    <Icon aria-hidden className="size-6" strokeWidth={1.6} />
-                  </span>
-                  <div className="relative">
-                    <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-[1.75rem]">{a.title}</h3>
-                    <p className="mt-3 text-[0.95rem] leading-relaxed text-mist">{a.text}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* History */}
-      <section aria-labelledby="history" className="relative overflow-hidden py-24 md:py-40">
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
-        <div className="wrap relative grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="eyebrow mb-6">04</p>
-            <h2 id="history" className="h-title mb-8">Since 2019</h2>
-            <p aria-hidden className="font-display text-[clamp(7rem,3rem+18vw,18rem)] font-bold leading-[0.8] tracking-[-0.05em] text-spectrum glow-text">2019</p>
-          </div>
-          <Reveal as="ol" stagger={0.12} className="flex flex-col gap-5 md:col-span-6 md:col-start-7 md:pt-4">
-            <li className="card relative overflow-hidden p-6 md:p-8">
-              <p className="eyebrow mb-3 tnum">2019</p>
-              <p className="font-display text-2xl font-medium leading-snug tracking-tight md:text-3xl">Dr. Yugnanda Puri founded the club at Bharati Vidyapeeth&apos;s College of Engineering, Delhi.</p>
-            </li>
-            <li className="card relative overflow-hidden p-6 md:p-8">
-              <p className="eyebrow mb-3">Same chapter, new name</p>
-              <p className="font-display text-2xl font-medium leading-snug tracking-tight md:text-3xl">BVP OSA became BVP Optica when the Optical Society of America became Optica.</p>
-            </li>
-            <li className="card relative overflow-hidden p-6 md:p-8">
-              <p className="eyebrow mb-3 tnum">Today</p>
-              <p className="font-display text-2xl font-medium leading-snug tracking-tight md:text-3xl">{years} years on, the chapter spans every frontier of tech, not only optics.</p>
-            </li>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Affiliation */}
-      <section aria-labelledby="affiliation" className="relative overflow-hidden py-24 md:py-40">
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-        <div className="wrap relative grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="eyebrow mb-6">05</p>
-            <h2 id="affiliation" className="h-title"><span className="text-spectrum">Optica</span>, formerly OSA</h2>
-          </div>
-          <Reveal className="md:col-span-6 md:col-start-7">
-            <div className="card overflow-hidden p-7 md:p-10">
-            <p className="lede mb-8">
-              BVP Optica is Optica&apos;s chapter on campus. Optica was formerly OSA, the Optical Society of America. Membership connects every one of us to a global network of researchers, journals and events.
-            </p>
-            <ButtonLink href="https://www.optica.org/" variant="line">Visit Optica</ButtonLink>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Faculty advisor */}
-      <section aria-labelledby="advisor" className="relative overflow-hidden py-24 md:py-40">
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
-        <div className="wrap relative grid items-center gap-12 md:grid-cols-12 md:gap-16">
-          <Reveal className="md:col-span-4">
-            <div className="group relative">
-              <div aria-hidden className="absolute -inset-6 -z-10 bg-[radial-gradient(closest-side,rgb(164_143_245/0.5),rgb(233_30_99/0.18)_60%,transparent)] blur-2xl" />
-              <div className="card p-2">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[14px]">
-                  <Image src="/yugnanda_mam.jpg" alt="Dr. Yugnanda Puri, faculty advisor of BVP Optica" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.04]" />
+      <section data-cursor="caustic" data-slab aria-label="Mission and vision" className="relative motion-safe:h-[300svh]">
+        <div className="wrap grid place-items-center [perspective:1700px] motion-safe:sticky motion-safe:top-0 motion-safe:h-svh motion-reduce:gap-6">
+          <div data-slab-in className="w-full [transform-style:preserve-3d]">
+            <div data-turn className="relative w-full [transform-style:preserve-3d] motion-reduce:space-y-6">
+              {SIDES.map((s, i) => (
+                <div key={s.id} className={`plate lit p-7 [backface-visibility:hidden] motion-safe:min-h-[62svh] md:motion-safe:min-h-[72svh] md:p-[4.5vw] ${i ? "motion-safe:!absolute motion-safe:inset-0 motion-safe:[transform:rotateX(180deg)]" : ""}`}>
+                  <h2 className="d1 metal lit w-fit">{s.title}</h2>
+                  <p className="mt-8 max-w-[34ch] font-display text-[clamp(1.6rem,2.7vw,3rem)] font-medium leading-[1.16] tracking-[-0.025em] md:mt-[5vw] md:ml-auto">{s.text}</p>
                 </div>
-              </div>
-            </div>
-          </Reveal>
-          <Reveal className="md:col-span-7 md:col-start-6">
-            <p className="eyebrow mb-6">Faculty advisor</p>
-            <h2 id="advisor" className="h-display mb-6">Dr. Yugnanda <span className="text-spectrum">Puri</span></h2>
-            <p className="mb-8 font-mono text-xs uppercase leading-relaxed tracking-[0.12em] text-fog">
-              President, Institute Innovation Cell
-              <br />
-              IIC (AICTE, Ministry of Education)
-            </p>
-            <p className="lede mb-8 max-w-[52ch]">
-              Having founded this club in 2019, Dr. Puri has been key in establishing and nurturing it ever since. With a Ph.D. in Optical Communication and extensive experience in academia, Dr. Puri has been a driving force behind BVP Optica&apos;s growth and success.
-            </p>
-            <blockquote className="mb-8 border-l border-violet pl-6 font-display text-2xl font-medium leading-snug tracking-tight md:text-3xl">
-              &ldquo;Empowering students to explore the fascinating world of optics and photonics through innovation and collaboration.&rdquo;
-            </blockquote>
-            <ul className="flex flex-wrap gap-2">
-              {FACTS.map((f) => (
-                <li key={f} className={`rounded-full ${CHIP} px-4 py-2 font-mono text-xs uppercase tracking-wider text-paper`}>{f}</li>
               ))}
-            </ul>
-          </Reveal>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Join */}
-      <section aria-labelledby="join" className="relative flex min-h-[100svh] items-center overflow-hidden py-28">
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div className="wrap relative">
-          <p className="eyebrow mb-8">Join the chapter</p>
-          <SplitHeading as="h2" className="h-display mb-12 max-w-[14ch]">
-            <span id="join">Light is the language. Come learn to <span className="text-spectrum">speak it.</span></span>
-          </SplitHeading>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="https://www.optica.org/get_involved/students/">Become a member</ButtonLink>
-            <ButtonLink href="/events" variant="ghost">See events</ButtonLink>
-            <ButtonLink href="/team" variant="ghost">Meet the team</ButtonLink>
+      <section data-acts aria-labelledby="what" className="relative py-[14vh] lg:py-0 lg:motion-safe:h-[480svh]">
+        <div className="lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:flex lg:motion-safe:h-svh lg:motion-safe:items-center lg:overflow-hidden">
+          <div data-track className="flex w-full flex-col gap-4 px-[var(--gutter)] lg:w-max lg:flex-row lg:items-center lg:gap-[3vw] lg:motion-reduce:w-full lg:motion-reduce:flex-wrap">
+            <div className="mb-10 shrink-0 lg:mb-0 lg:w-[62vw]"><Type id="what" lines={["What", "we do"]} className="d1" /></div>
+            {ACTIVITIES.map((a) => (
+              <article key={a.title} data-act className="shrink-0 lg:w-[34vw]">
+                <div className="plate lit flex min-h-[15rem] flex-col justify-between gap-10 p-7 lg:h-[64svh] lg:p-[2.6vw]">
+                  <h3 className="d2 !text-[clamp(2.1rem,3.9vw,4.6rem)]">{a.title.split(" ").map((w) => <span key={w} className="metal lit block w-fit">{w}</span>)}</h3>
+                  <p className="lede">{a.text}</p>
+                </div>
+              </article>
+            ))}
+            <div aria-hidden className="hidden w-[8vw] shrink-0 lg:block" />
           </div>
+        </div>
+      </section>
+
+      <section data-cursor="wave" data-history aria-label="History" className="wrap relative py-[18vh]">
+        <div aria-hidden className="absolute bottom-[18vh] left-[var(--gutter)] top-[18vh] w-px bg-line">
+          <div data-spine className="absolute -left-px inset-y-0 w-[3px] origin-top bg-[linear-gradient(to_bottom,#6f56d6,#A48FF5_40%,#fff_80%,#E91E63)] shadow-[0_0_22px_rgb(164_143_245/0.9)]" />
+        </div>
+        <ol className="space-y-[16vh] pl-8 md:pl-[8vw]">
+          {history.map((h) => (
+            <li key={h.when} data-era>
+              <h2 className="d1 metal lit tnum w-fit !text-[clamp(4rem,15vw,17rem)]">{h.when}</h2>
+              <p className="d3 mt-4 max-w-[26ch]">{h.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section data-cursor="figure" aria-labelledby="affiliation" className="relative overflow-hidden py-[22vh]">
+        <Interference mode={5} className="absolute inset-0 opacity-70 [mask:linear-gradient(transparent,#000_30%,#000_70%,transparent)]" />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70vmax_circle_at_20%_50%,rgb(10_3_32/0.9),transparent)]" />
+        <div className="wrap relative">
+          <Type id="affiliation" lines={["Optica,", "formerly OSA"]} className="d1" />
+          <Enter>
+            <p className="lede mt-8 !text-white">BVP Optica is Optica&apos;s chapter on campus. Optica was formerly OSA, the Optical Society of America. Membership connects every one of us to a global network of researchers, journals and events.</p>
+            <div className="mt-9"><ButtonLink href="https://www.optica.org/" tone="line">Visit Optica</ButtonLink></div>
+          </Enter>
+        </div>
+      </section>
+
+      <section aria-labelledby="advisor" className="wrap grid gap-12 py-[16vh] md:grid-cols-12 md:items-center">
+        <div data-cut className="relative aspect-[4/5] overflow-hidden rounded-[30px] md:col-span-5">
+          <Image src="/team/yugnanda-puri.jpg" alt="Dr. Yugnanda Puri, faculty advisor of BVP Optica" fill sizes="(min-width: 768px) 40vw, 92vw" className="object-cover" />
+        </div>
+        <div className="md:col-span-7 md:pl-[3vw]">
+          <Type id="advisor" lines={["Dr. Yugnanda", "Puri"]} className="d2" share={0.52} />
+          <Enter each={0.1}>
+            <p className="lede mt-6 !text-white">Founder and faculty advisor. President, Institute Innovation Cell, IIC (AICTE, Ministry of Education).</p>
+            <p className="mt-5 max-w-[56ch] text-mist">Having founded this club in 2019, Dr. Puri has been key in establishing and nurturing it ever since. A Ph.D. in Optical Communication, Dean of R&amp;D and associate professor, Dr. Puri has been a driving force behind the chapter&apos;s growth.</p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <ButtonLink href="/team">Meet the team</ButtonLink>
+              <ButtonLink href="/events" tone="line">See events</ButtonLink>
+            </div>
+          </Enter>
         </div>
       </section>
     </div>
