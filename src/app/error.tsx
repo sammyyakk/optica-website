@@ -16,7 +16,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       actions={
         <>
           <Button onClick={reset}>Try again</Button>
-          <ButtonLink href="/" variant="ghost">
+          <ButtonLink href="/" tone="line">
             Back to home
           </ButtonLink>
         </>
