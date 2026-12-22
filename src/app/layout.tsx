@@ -72,20 +72,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  icons: {
-    icon: [
-      {
-        url: "/favicon_light.ico",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/favicon_dark.ico",
-        media: "(prefers-color-scheme: dark)",
-      },
-    ],
-    shortcut: "/favicon_dark.ico",
-    apple: "/favicon_dark.ico",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
