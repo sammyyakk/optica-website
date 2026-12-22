@@ -47,7 +47,7 @@ export default function BlogEmbedPage() {
                 <span className="block font-display text-base leading-snug font-semibold transition-colors duration-300 group-hover:text-violet-soft sm:text-lg">{post.title}</span>
               </span>
               <span className="tnum shrink-0 text-[0.9rem] text-fog">
-                {new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                {new Date(post.publishedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}
               </span>
             </a>
           </li>

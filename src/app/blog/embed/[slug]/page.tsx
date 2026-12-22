@@ -50,7 +50,7 @@ export default async function EmbedSinglePostPage({ params }: { params: Promise<
           <span>{post.readingTime} min read</span>
           <span aria-hidden className="size-[3px] rotate-45 bg-fog" />
           <time dateTime={post.publishedAt}>
-            {new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+            {new Date(post.publishedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" })}
           </time>
         </p>
 

@@ -66,6 +66,7 @@ export function PostMeta({ post, long = false, className }: { post: BlogPost; lo
 
 export function formatDate(iso: string, long = false) {
   return new Date(iso).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata", // the server runs in UTC, which put late-night posts on the wrong day
     day: "numeric",
     month: long ? "long" : "short",
     year: "numeric",
