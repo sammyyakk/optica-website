@@ -2,168 +2,166 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, Activity, Check, UserRound } from "lucide-react";
-import { Reveal, SplitHeading } from "@/components/ui/Reveal";
+import { useRef, useSyncExternalStore } from "react";
+import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
+import EventHero from "@/components/events/EventHero";
 import EventStatusBadge from "@/components/events/EventStatusBadge";
 import EventRegistrationButton from "@/components/events/EventRegistrationButton";
 import EventGallery from "@/components/events/EventGallery";
 import EventRelated from "@/components/events/EventRelated";
 import { CATEGORY_LABEL, STATUS_LABEL, fmtLong, type EventCard } from "@/components/events/lib";
-import type { Event } from "@/lib/events/types";
+import { todayISO } from "@/components/events/text";
+import type { CutName } from "@/components/optics/cuts";
+import type { Event, EventCategory, EventStatus } from "@/lib/events/types";
+
+const CUT: Record<EventCategory, CutName> = {
+  ideathon: "brilliant",
+  seminar: "emerald",
+  quiz: "crystal",
+  debate: "octahedron",
+  visit: "prism",
+  competition: "rose",
+  exhibition: "brilliant",
+};
+
+const noop = () => () => {};
 
 export default function EventDetailClient({ event, relatedEvents }: { event: Event; relatedEvents: EventCard[] }) {
-  const done = event.status === "completed";
+  const root = useRef<HTMLDivElement>(null);
+  // the stored status goes stale, so an event is over once its last day has passed
+  const last = (event.endDate || event.date).slice(0, 10);
+  const over = event.status === "completed" || last < todayISO();
+  const done = useSyncExternalStore(noop, () => over, () => over);
+  const status: EventStatus = done ? "completed" : event.status;
   const dateText = event.endDate && event.endDate !== event.date ? `${fmtLong(event.date)} to ${fmtLong(event.endDate)}` : fmtLong(event.date);
   const facts = [
-    { k: "Date", v: dateText, Icon: CalendarDays },
-    { k: "Time", v: event.time, Icon: Clock },
-    { k: "Location", v: event.location, Icon: MapPin },
-    { k: "Status", v: STATUS_LABEL[event.status], Icon: Activity },
+    { k: "Date", v: dateText },
+    { k: "Time", v: event.time },
+    { k: "Location", v: event.location },
+    { k: "Status", v: STATUS_LABEL[status] },
   ];
   const gallery = (event.gallery || []).filter(Boolean);
+  const highlights = event.highlights || [];
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION, () => {
+        // a rail of light runs down the highlights; each stands up as it reaches them
+        const rail = root.current!.querySelector<HTMLElement>("[data-rail]");
+        if (rail) gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: rail.parentElement, start: "top 70%", end: "bottom 60%", scrub: 0.5 } });
+        gsap.utils.toArray<HTMLElement>("[data-hl]").forEach((li) => {
+          gsap.fromTo(li.querySelector("[data-pin]"), { scale: 0.3, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: li, start: "top 72%", toggleActions: "play none none reverse" } });
+          gsap.fromTo(li.querySelector("[data-text]"), { x: 36, opacity: 0.12 }, { x: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: li, start: "top 88%", end: "top 60%", scrub: 0.5 } });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   return (
-    <div>
-      <header className="relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden pb-12 pt-40 md:pb-20">
-        {event.coverImage ? (
-          <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
-        ) : (
-          <div aria-hidden className="absolute inset-0 -z-20 flex items-center overflow-hidden">
-            <span className="whitespace-nowrap font-display text-[clamp(8rem,34vw,34rem)] font-bold uppercase leading-none tracking-tighter text-violet/15">{CATEGORY_LABEL[event.category]}</span>
-          </div>
-        )}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-void/90 via-void/50 to-void/10" />
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-10" />
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 -z-10" />
-        <div className="wrap">
-          <Link href="/events" className="link-draw mb-10 inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest">
-            ← All events
-          </Link>
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">{CATEGORY_LABEL[event.category]}</span>
-            <EventStatusBadge status={event.status} />
-          </div>
-          <SplitHeading as="h1" trigger={false} className="h-hero max-w-[18ch] [font-size:clamp(2.75rem,1.2rem+7vw,8rem)]">
-            {event.title}
-          </SplitHeading>
-          {event.subtitle ? <p className="lede mt-8">{event.subtitle}</p> : null}
-        </div>
-      </header>
+    <div ref={root}>
+      <EventHero title={event.title} cover={event.coverImage || undefined} cut={CUT[event.category]} label={CATEGORY_LABEL[event.category]} status={<EventStatusBadge status={status} />} dateLine={[dateText, event.location].filter(Boolean).join(", ")} />
 
-      <section aria-label="Event facts" className="relative py-10 md:py-14">
-        <Reveal as="dl" stagger={0.08} className="wrap grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map(({ k, v, Icon }) => (
-            <div key={k} className="card card-lift flex items-start gap-4 p-5">
-              <span className="icon-tile shrink-0"><Icon aria-hidden size={22} strokeWidth={1.6} /></span>
-              <div className="min-w-0">
-                <dt className="font-mono text-xs uppercase tracking-widest text-violet">{k}</dt>
-                <dd className="mt-2 font-display text-lg font-semibold leading-tight tracking-tight">{v}</dd>
-              </div>
+      <section aria-label="Event facts" className="wrap relative pt-[10vh]">
+        <Enter as="dl" how="rise" each={0.09} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((f) => (
+            <div key={f.k} className="plate lit p-5 md:p-6">
+              <dt className="flex items-center gap-2.5 text-mist">
+                <span aria-hidden className="size-1.5 rotate-45 bg-pink-soft shadow-[0_0_10px_2px_rgb(255_143_184/0.8)]" />
+                {f.k}
+              </dt>
+              <dd className="d4 mt-3">{f.v}</dd>
             </div>
           ))}
-        </Reveal>
+        </Enter>
       </section>
 
-      <section className="relative overflow-hidden py-20 md:py-32">
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-        <div className="wrap relative grid gap-16 lg:grid-cols-[1fr_22rem] lg:gap-24">
-          <div>
-            <Reveal>
-              <p className="eyebrow mb-5">About</p>
-              <h2 className="h-title mb-8">What it <span className="text-spectrum">is.</span></h2>
-              <p className="max-w-[62ch] whitespace-pre-line text-lg leading-relaxed text-mist">{event.description}</p>
-            </Reveal>
-            {event.highlights?.length > 0 && (
-              <div className="mt-20">
-                <Reveal>
-                  <p className="eyebrow mb-5">Highlights</p>
-                  <h2 className="h-title mb-8">What <span className="text-spectrum">stood out.</span></h2>
-                </Reveal>
-                <Reveal as="ol" stagger={0.08} className="grid gap-3">
-                  {event.highlights.map((h, i) => (
-                    <li key={i} className="group card card-lift relative flex items-center gap-4 overflow-hidden p-4 md:p-5">
-                      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 origin-left scale-x-0 bg-[linear-gradient(90deg,rgb(164_143_245/0.18),rgb(233_30_99/0.08)_60%,transparent)] transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-x-100" />
-                      <span className="icon-tile !size-11 !rounded-xl shrink-0"><Check aria-hidden size={18} strokeWidth={1.8} /></span>
-                      <span className="text-lg leading-snug text-paper">{h}</span>
-                      <span aria-hidden className="num-ghost ml-auto hidden text-5xl sm:block">{String(i + 1).padStart(2, "0")}</span>
-                    </li>
-                  ))}
-                </Reveal>
-              </div>
-            )}
-          </div>
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="card relative p-6">
-              <div aria-hidden className="glow-top pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-70" />
-              <p className="eyebrow mb-4">{done ? "Registration" : "Take part"}</p>
+      <section className="wrap relative grid gap-16 py-[16vh] lg:grid-cols-[1fr_24rem] lg:gap-24">
+        <div>
+          <Type lines={["What it is"]} className="d2" share={0.55} />
+          <Enter how="rise">
+            <p className="lede mt-10 max-w-[60ch] whitespace-pre-line">{event.description}</p>
+          </Enter>
+          {highlights.length > 0 && (
+            <div className="mt-[14vh]">
+              <Type lines={["What stood out"]} className="d2" share={0.6} />
+              <ol className="relative mt-12 grid gap-9 pl-9 md:gap-11 md:pl-14">
+                <span aria-hidden className="absolute bottom-3 left-[0.45rem] top-3 w-px bg-line md:left-[0.7rem]">
+                  <span data-rail className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-violet),#fff,var(--color-pink))] shadow-[0_0_14px_rgb(164_143_245/0.9)]" />
+                </span>
+                {highlights.map((h, i) => (
+                  <li key={i} data-hl className="relative">
+                    <span data-pin aria-hidden className="absolute -left-9 top-[0.55em] size-2.5 rotate-45 bg-white shadow-[0_0_16px_4px_rgb(164_143_245/0.9)] md:-left-14 md:size-3" />
+                    <p data-text className="d3 max-w-[30ch]">{h}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <div className="plate lit p-6 md:p-7">
+            <h2 className="d4">{done ? "Registration" : "Take part"}</h2>
+            <div className="mt-5">
               {done ? (
                 <p className="text-mist">This event has concluded. Registration is closed.</p>
               ) : (
-                <EventRegistrationButton
-                  registrationLink={event.registrationLink}
-                  registrationOpen={event.registrationOpen}
-                  maxParticipants={event.maxParticipants}
-                  currentParticipants={event.currentParticipants}
-                />
-              )}
-              {event.tags?.length > 0 && (
-                <ul className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-6">
-                  {event.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+                <EventRegistrationButton registrationLink={event.registrationLink} registrationOpen={event.registrationOpen} maxParticipants={event.maxParticipants} currentParticipants={event.currentParticipants} />
               )}
             </div>
-          </aside>
-        </div>
+            {event.tags?.length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-2 border-t border-line pt-6">
+                {event.tags.map((t) => (
+                  <li key={t} className="rounded-full bg-violet/12 px-2.5 py-1 text-sm text-violet-soft shadow-[inset_0_0_0_1px_rgb(201_188_250/0.28)]">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </aside>
       </section>
 
       {gallery.length > 0 && <EventGallery images={gallery} title={event.title} />}
 
       {event.organizers && event.organizers.length > 0 && (
-        <section className="relative py-20 md:py-32">
-          <div className="wrap">
-            <Reveal className="mb-10">
-              <p className="eyebrow mb-5">Organizers</p>
-              <h2 className="h-title">Run <span className="text-spectrum">by.</span></h2>
-            </Reveal>
-            <Reveal as="ul" stagger={0.08} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {event.organizers.map((o, i) => (
-                <li key={i} className="card card-lift flex items-center gap-4 p-5">
-                  {o.image ? (
-                    <span className="relative size-14 shrink-0 overflow-hidden rounded-full shadow-[0_0_24px_-4px_rgb(164_143_245/0.8)] ring-1 ring-violet/40">
-                      <Image src={o.image} alt="" fill sizes="56px" className="object-cover" />
-                    </span>
-                  ) : (
-                    <span className="icon-tile shrink-0"><UserRound aria-hidden size={22} strokeWidth={1.6} /></span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block font-display text-lg font-semibold">{o.name}</span>
-                    <span className="block font-mono text-xs uppercase tracking-widest text-fog">{o.role}</span>
+        <section className="wrap relative py-[16vh]">
+          <Type lines={["Run by"]} className="d2" share={0.5} />
+          <Enter as="ul" how="rise" each={0.1} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {event.organizers.map((o, i) => (
+              <li key={i} className="plate lit flex items-center gap-4 p-4 md:p-5">
+                {o.image ? (
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl shadow-[0_0_30px_-6px_rgb(164_143_245/0.8)]">
+                    <Image src={o.image} alt="" fill sizes="64px" className="object-cover" />
                   </span>
-                </li>
-              ))}
-            </Reveal>
-          </div>
+                ) : (
+                  <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-ink-raised/60 shadow-[inset_0_0_0_1px_rgb(201_188_250/0.25)]">
+                    <span className="metal lit font-display text-3xl font-semibold">{o.name.trim().charAt(0)}</span>
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="d4 block">{o.name}</span>
+                  <span className="block text-mist">{o.role}</span>
+                </span>
+              </li>
+            ))}
+          </Enter>
         </section>
       )}
 
       {relatedEvents.length > 0 && (
-        <section className="relative overflow-hidden py-20 md:py-32">
-          <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-          <div className="wrap relative">
-            <Reveal className="mb-10 flex items-end justify-between gap-6">
-              <div>
-                <p className="eyebrow mb-5">Keep going</p>
-                <h2 className="h-title">Related <span className="text-spectrum">events.</span></h2>
-              </div>
-              <Link href="/events" className="link-draw hidden h-11 items-center md:inline-flex">
-                All events
-              </Link>
-            </Reveal>
+        <section className="wrap relative py-[16vh]">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <Type lines={["Related events"]} className="d2" share={0.7} />
+            <Link href="/events" className="link-draw inline-flex min-h-11 items-center">
+              All events
+            </Link>
+          </div>
+          <div className="mt-12">
             <EventRelated events={relatedEvents} />
           </div>
         </section>
