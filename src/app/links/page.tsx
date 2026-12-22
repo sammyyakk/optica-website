@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/utils";
-import { getLinks } from "@/lib/links/links";
+import { getLinks } from "@/lib/links/visible";
 import LinksPageClient from "@/components/links/LinksPageClient";
 
 // Served from the cache, since this is the page people open most. The admin

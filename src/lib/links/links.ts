@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getAllLinks, getLinkBySlug as getLinkRecordBySlug, getVisibleLinks } from "./db";
+import { getAllLinks, getLinkBySlug as getLinkRecordBySlug } from "./db";
 import { LinkItem, LinkRecord } from "./types";
 
 /**
@@ -18,12 +18,6 @@ export function toLinkItem(record: LinkRecord): LinkItem {
     featured: record.featured,
     hidden: record.hidden,
   };
-}
-
-/** Non-hidden links, in /links page order (featured first). */
-export async function getLinks(): Promise<LinkItem[]> {
-  const records = await getVisibleLinks();
-  return records.map(toLinkItem);
 }
 
 /** Every link including hidden ones, for the admin list. */

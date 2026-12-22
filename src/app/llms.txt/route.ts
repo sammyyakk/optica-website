@@ -1,6 +1,6 @@
 import { getAllEvents, getUpcomingEvents, getFeaturedEvents } from "@/lib/events/events";
 import { getAllPosts } from "@/lib/blog/posts";
-import { getLinks } from "@/lib/links/links";
+import { getLinks } from "@/lib/links/visible";
 import { LinkItem } from "@/lib/links/types";
 import { getBaseUrl } from "@/lib/utils";
 
