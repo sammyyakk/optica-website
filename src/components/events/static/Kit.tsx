@@ -1,127 +1,131 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { CalendarDays, Clock, MapPin, ArrowLeft, Plus } from "lucide-react";
-import { Reveal, SplitHeading } from "@/components/ui/Reveal";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
 
-export function Hero({ eyebrow, kicker, title, tagline, children }: { eyebrow: string; kicker?: string; title: ReactNode; tagline?: string[]; children?: ReactNode }) {
+/** Page opening: hand-broken title in metal, a line of keywords, then the page's own actions. */
+export function Hero({ lines, presenter, tagline, backdrop, children }: { lines: string[]; presenter: string; tagline?: string[]; backdrop?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="relative flex min-h-[100svh] items-end overflow-hidden pb-16 pt-36 md:pb-24">
-      <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-      <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
+    <header className="relative flex min-h-svh items-end overflow-hidden pb-[9svh] pt-[calc(var(--nav-h)+6svh)]">
+      {backdrop}
       <div className="wrap relative">
-        <p className="eyebrow mb-3">{eyebrow}</p>
-        {kicker ? <p className="mb-6 font-mono text-xs uppercase tracking-[0.3em] text-fog">{kicker}</p> : null}
-        <SplitHeading as="h1" trigger={false} className="h-hero [font-size:clamp(3rem,1rem+9vw,10rem)]">
-          {title}
-        </SplitHeading>
-        {tagline ? (
-          <p className="mt-8 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs uppercase tracking-[0.3em] text-mist">
-            {tagline.map((t, i) => (
-              <span key={t}>
-                {i > 0 && <span aria-hidden className="mr-5 text-violet">/</span>}
-                {t}
-              </span>
-            ))}
-          </p>
-        ) : null}
-        <div className="mt-12 flex flex-col gap-10">{children}</div>
+        <Type as="h1" lines={lines} className="d1" share={0.9} now />
+        <Enter now how="rise" delay={0.45}>
+          <p className="lede mt-7 !text-white">{presenter}</p>
+          {tagline ? (
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-mist">
+              {tagline.map((t, i) => (
+                <span key={t} className="flex items-center gap-4">
+                  {i > 0 && <span aria-hidden className="size-1.5 rotate-45 bg-pink-soft shadow-[0_0_10px_2px_rgb(255_143_184/0.7)]" />}
+                  {t}
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </Enter>
+        <Enter now how="rise" delay={0.7} className="mt-10 flex flex-col gap-8">
+          {children}
+        </Enter>
       </div>
     </header>
   );
 }
 
-export function Chapter({ id, eyebrow, title, children, tone = "void", className }: { id?: string; eyebrow: string; title: ReactNode; children: ReactNode; tone?: "void" | "ink"; className?: string }) {
+export function Chapter({ id, lines, children, className }: { id?: string; lines: string[]; children: ReactNode; className?: string }) {
   return (
-    <section id={id} className={clsx("relative overflow-hidden py-20 md:py-32", className)}>
-      <div aria-hidden className={clsx("pointer-events-none absolute inset-0", tone === "ink" ? "glow-mid" : "glow-corner")} />
-      {tone === "ink" ? <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" /> : <div aria-hidden className="glow-mid pointer-events-none absolute inset-0 opacity-60" />}
-      <div className="wrap relative">
-        <Reveal className="mb-12 md:mb-16">
-          <p className="eyebrow mb-5">{eyebrow}</p>
-          <h2 className="h-display">{title}</h2>
-        </Reveal>
-        {children}
+    <section id={id} className={clsx("relative py-[14vh] md:py-[18vh]", className)}>
+      <div className="wrap">
+        <Type lines={lines} className="d2" share={0.62} />
+        <div className="mt-[7vh]">{children}</div>
       </div>
     </section>
   );
 }
 
-const FACT_ICONS = [CalendarDays, MapPin, Clock];
+export function Pin({ className }: { className?: string }) {
+  return <span aria-hidden className={clsx("block size-2 shrink-0 rotate-45 bg-pink-soft shadow-[0_0_12px_2px_rgb(255_143_184/0.8)]", className)} />;
+}
+
+export function Tags({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-7 flex flex-wrap gap-2">
+      {items.map((t) => (
+        <li key={t} className="rounded-full bg-violet/12 px-3 py-1.5 text-sm text-violet-soft shadow-[inset_0_0_0_1px_rgb(201_188_250/0.3)]">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function Facts({ items }: { items: { k: string; v: string; sub?: string }[] }) {
   return (
-    <Reveal as="dl" stagger={0.1} className="grid gap-4 md:grid-cols-3">
-      {items.map((f, i) => {
-        const Icon = FACT_ICONS[i % FACT_ICONS.length];
-        return (
-          <div key={f.k} className="card card-lift p-6 md:p-8">
-            <span className="icon-tile mb-5"><Icon aria-hidden size={22} strokeWidth={1.6} /></span>
-            <dt className="eyebrow mb-3">{f.k}</dt>
-            <dd className="font-display text-2xl font-semibold leading-tight tracking-tight">{f.v}</dd>
-            {f.sub ? <dd className="mt-2 text-sm text-fog">{f.sub}</dd> : null}
-          </div>
-        );
-      })}
-    </Reveal>
+    <Enter as="dl" how="rise" each={0.1} className="grid gap-3 md:grid-cols-3 md:gap-4">
+      {items.map((f) => (
+        <div key={f.k} className="plate lit p-6 md:p-8">
+          <dt className="flex items-center gap-3 text-mist">
+            <Pin />
+            {f.k}
+          </dt>
+          <dd className="metal lit d3 mt-5 w-fit">{f.v}</dd>
+          {f.sub ? <dd className="mt-2 text-mist">{f.sub}</dd> : null}
+        </div>
+      ))}
+    </Enter>
   );
 }
 
 export type Step = { date: string; time?: string; label: string; description: string; venue?: string; tags?: string[] };
 
+/** A plain run of dated stages. */
 export function Timeline({ steps }: { steps: Step[] }) {
   return (
-    <Reveal as="ol" stagger={0.12} className="grid gap-4">
-      {steps.map((s, i) => (
-        <li key={s.label} className="card card-lift relative grid gap-4 overflow-hidden p-6 md:grid-cols-[16rem_1fr] md:gap-12 md:p-8">
-          <span aria-hidden className="num-ghost pointer-events-none absolute -right-2 -top-2 text-[7rem] md:text-[9rem]">{String(i + 1).padStart(2, "0")}</span>
-          <div className="relative">
-            <p className="font-mono text-sm uppercase tracking-widest text-violet tnum">{s.date}</p>
-            {s.time ? <p className="mt-2 font-mono text-xs text-fog">{s.time}</p> : null}
+    <Enter as="ol" how="rise" each={0.12} className="grid gap-3 md:gap-4">
+      {steps.map((s) => (
+        <li key={s.label} className="plate lit grid gap-4 p-6 md:grid-cols-[17rem_1fr] md:gap-12 md:p-8">
+          <div>
+            <p className="metal lit d4 tnum w-fit">{s.date}</p>
+            {s.time ? <p className="tnum mt-2 text-mist">{s.time}</p> : null}
           </div>
-          <div className="relative">
-            <h3 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{s.label}</h3>
+          <div>
+            <h3 className="d3">{s.label}</h3>
             <p className="mt-3 max-w-[60ch] text-mist">{s.description}</p>
-            {s.venue ? <p className="mt-3 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-fog"><MapPin aria-hidden size={14} strokeWidth={1.6} />{s.venue}</p> : null}
-            {s.tags ? (
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {s.tags.map((t) => (
-                  <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3 py-1 font-mono text-[0.7rem] uppercase tracking-widest text-violet-soft shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {s.venue ? <p className="mt-3 text-fog">{s.venue}</p> : null}
+            {s.tags ? <Tags items={s.tags} /> : null}
           </div>
         </li>
       ))}
-    </Reveal>
+    </Enter>
   );
 }
 
 /** Native details/summary: keyboard accessible and readable without JS. */
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <Reveal stagger={0.08} className="grid max-w-4xl gap-3">
+    <Enter how="rise" each={0.08} className="grid max-w-4xl gap-3">
       {items.map((f) => (
-        <details key={f.q} className="group card overflow-hidden">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-display text-lg font-semibold tracking-tight marker:hidden md:px-6 md:text-xl [&::-webkit-details-marker]:hidden">
-            {f.q}
-            <span aria-hidden className="icon-tile !size-9 !rounded-xl shrink-0 transition-transform duration-300 group-open:rotate-45"><Plus size={16} strokeWidth={1.8} /></span>
+        <details key={f.q} className="plate lit group">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 marker:hidden md:px-7 [&::-webkit-details-marker]:hidden">
+            <span className="d4">{f.q}</span>
+            <span aria-hidden className="relative size-5 shrink-0 transition-transform duration-500 ease-(--ease-out-expo) group-open:rotate-45">
+              <span className="absolute inset-x-0 top-1/2 h-px bg-violet-soft" />
+              <span className="absolute inset-y-0 left-1/2 w-px bg-violet-soft" />
+            </span>
           </summary>
-          <p className="max-w-[62ch] px-5 pb-6 text-mist md:px-6">{f.a}</p>
+          <p className="max-w-[62ch] px-5 pb-7 text-mist md:px-7">{f.a}</p>
         </details>
       ))}
-    </Reveal>
+    </Enter>
   );
 }
 
 export function BackLink() {
   return (
-    <div className="relative py-12">
+    <div className="relative pb-[12vh] pt-4">
       <div className="wrap">
-        <Link href="/events" className="link-draw inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest">
-          <ArrowLeft aria-hidden size={16} strokeWidth={1.6} className="mr-2" />Back to events
+        <Link href="/events" className="link-draw inline-flex min-h-11 items-center gap-2">
+          <span aria-hidden>←</span> Back to events
         </Link>
       </div>
     </div>
