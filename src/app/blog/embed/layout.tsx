@@ -12,7 +12,7 @@ export default function EmbedLayout({ children }: { children: React.ReactNode })
             [data-embed="true"] ~ * { display: none !important; }
             nav, .custom-cursor, header.site-header { display: none !important; }
             #main-content { padding: 0 !important; margin: 0 !important; }
-            html, body { background: #120339 !important; }
+            html, body { background: #0a0320 !important; }
           `,
         }}
       />
