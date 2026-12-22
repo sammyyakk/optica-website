@@ -1,0 +1,45 @@
+/* The site, exploded. Slabs are dark glass; --e is how far they have separated,
+   --on is how lit each one is (both scrubbed from script). */
+.stage { position: absolute; container-type: size; display: grid; place-items: center; pointer-events: none; }
+.rig {
+  --s: min(54cqh, 62cqw); --gap: calc(var(--s) * 0.3); --e: 1;
+  position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(calc(-42deg + var(--spin, 0) * 1deg));
+}
+:global(.js) .rig { --e: 0.08; }
+@media (min-width: 768px) {
+  .stage { place-items: center end; padding-right: 7cqw; }
+  .rig { --s: min(42cqh, 27cqw); }
+}
+@media (prefers-reduced-motion: reduce) { .stage { place-items: center; padding: 0; } }
+
+.slab {
+  --on: 0.7; position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: translateZ(calc((var(--i) - var(--mid)) * var(--gap) * var(--e) + var(--on) * var(--gap) * 0.26));
+}
+:global(.js) .slab { --on: 0; }
+.face, .edge, .halo { position: absolute; inset: 0; border-radius: 3.5%; }
+.face {
+  overflow: hidden; color: var(--color-violet-soft);
+  background: linear-gradient(145deg, rgb(43 24 100 / 0.62), rgb(13 4 40 / 0.86) 58%, rgb(24 10 64 / 0.78));
+  box-shadow: inset 0 0 0 1px rgb(201 188 250 / 0.2);
+}
+.edge { transform: translateZ(-0.5rem); background: linear-gradient(145deg, rgb(111 86 214 / 0.55), rgb(18 3 57 / 0.9)); opacity: calc(0.35 + 0.65 * var(--on)); }
+.halo { transform: translateZ(-0.6rem); background: radial-gradient(closest-side, rgb(164 143 245 / 0.55), rgb(233 30 99 / 0.2) 60%, transparent); scale: 1.45; opacity: calc(var(--on) * 0.55); }
+.rim {
+  position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; opacity: var(--on);
+  background: linear-gradient(130deg, #fff, #c9bcfa 18%, #ff8fb8 36%, #7d62ea 60%, rgb(201 188 250 / 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.art { position: absolute; inset: 9%; width: 82%; height: 82%; opacity: calc(0.32 + 0.68 * var(--on)); fill: none; stroke: currentColor; stroke-width: 1; }
+.art * { vector-effect: non-scaling-stroke; }
+.scan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scan::after {
+  content: ""; position: absolute; inset: -20% auto -20% 0; width: 28%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22) 55%, rgb(255 143 184 / 0.18) 70%, transparent);
+  transform: translateX(calc(var(--on) * 520% - 120%)) skewX(-16deg);
+}
+.who { position: absolute; bottom: 8%; width: 17%; aspect-ratio: 1; transform: translateZ(calc(var(--on) * 0.9rem)); opacity: calc(0.4 + 0.6 * var(--on)); }
+
+.tick { transform-origin: 100% 50%; transform: scaleX(calc(0.35 + var(--on) * 0.65)); opacity: calc(0.3 + var(--on) * 0.7); }
