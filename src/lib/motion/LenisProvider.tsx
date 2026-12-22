@@ -23,24 +23,15 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) return;
-
-    const instance = new Lenis({
-      autoRaf: false,
-      lerp: 0.085,
-      wheelMultiplier: 0.95,
-      smoothWheel: true,
-      anchors: { offset: -72 },
-      allowNestedScroll: true,
-    });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const instance = new Lenis({ autoRaf: false, lerp: 0.09, smoothWheel: true, anchors: { offset: -90 }, allowNestedScroll: true });
     instance.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => instance.raf(time * 1000);
-    gsap.ticker.add(tick);
+    // first in the frame: everything drawn after it sees where the page really is
+    gsap.ticker.add(tick, false, true);
     gsap.ticker.lagSmoothing(0);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(instance);
-
     return () => {
       gsap.ticker.remove(tick);
       instance.destroy();
@@ -53,8 +44,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       first.current = false;
       return;
     }
-    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-    else window.scrollTo(0, 0);
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (lenis) lenis.scrollTo(target ?? 0, { immediate: true, force: true });
+    else window.scrollTo(0, target?.offsetTop ?? 0);
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => window.clearTimeout(id);
   }, [pathname, lenis]);
