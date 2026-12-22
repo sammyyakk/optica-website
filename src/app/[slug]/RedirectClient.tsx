@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
+import s from "./redirect.module.css";
 
 const COUNTDOWN_SECONDS = 5;
 
@@ -49,55 +51,66 @@ export default function RedirectClient({ url, label }: RedirectClientProps) {
 
   if (cancelled) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-void px-4 text-center">
-        <p className="font-display text-xl font-semibold text-paper">Redirect cancelled</p>
-        <p className="max-w-xs text-sm text-fog">
-          You chose not to be redirected to {label}.
-        </p>
-        <div className="mt-2 flex flex-col items-center gap-2">
-          <a
-            href={url}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-violet underline underline-offset-2 hover:text-paper"
-          >
-            Go there anyway
-          </a>
-          <Link
-            href="/links"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-fog underline underline-offset-2 hover:text-paper"
-          >
-            Back to all links
-          </Link>
+      <div className={s.stage}>
+        <div aria-hidden className={s.haze} />
+        <div className={`${s.rise} flex flex-col items-center gap-5`}>
+          <div className="relative">
+            <div aria-hidden className={s.rail}>
+              <div className={`${s.line} ${s.dead}`} />
+            </div>
+            <p className="d3 metal lit">Redirect cancelled</p>
+          </div>
+          <p className="max-w-xs text-mist">You chose not to be redirected to {label}.</p>
+          <div className="mt-2 flex flex-col items-center gap-1">
+            <a href={url} className="link-draw inline-flex min-h-11 items-center font-medium text-violet-soft hover:text-paper">
+              Go there anyway
+            </a>
+            <Link href="/links" className="link-draw inline-flex min-h-11 items-center font-medium text-mist hover:text-paper">
+              Back to all links
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-void px-4 text-center">
-      <div className="relative flex h-16 w-16 items-center justify-center">
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-violet/20 border-t-violet motion-reduce:animate-none" />
-        <span className="font-display text-xl font-semibold text-paper">{secondsLeft}</span>
-      </div>
+    <div className={s.stage} style={{ "--dur": `${COUNTDOWN_SECONDS}s` } as CSSProperties}>
+      <div aria-hidden className={s.haze} />
+      <div aria-hidden className={s.flash} />
 
-      <div>
-        <p className="font-display text-xl font-semibold text-paper">
-          Taking you to {label} in {secondsLeft}s
-        </p>
-        <p className="mt-1 text-sm text-fog">
-          Not redirected?{" "}
-          <a href={url} className="text-violet underline underline-offset-2 hover:text-paper">
-            Click here
-          </a>
-        </p>
-      </div>
+      <div className="flex flex-col items-center gap-9">
+        <div className="relative">
+          <div aria-hidden className={s.rail}>
+            <div className={s.line} />
+            <div className={s.trail} />
+            <div className={s.run}>
+              <div className={s.head} />
+            </div>
+          </div>
+          <span key={secondsLeft} aria-hidden className={`${s.tick} d1 metal lit tnum !text-[clamp(7rem,30vw,16rem)]`}>
+            {secondsLeft}
+          </span>
+        </div>
 
-      <button
-        type="button"
-        onClick={handleCancel}
-        className="min-h-12 rounded-full border border-white/10 bg-white/[0.06] px-6 text-sm font-medium text-paper transition-colors duration-200 hover:bg-white/[0.12]"
-      >
-        Don&apos;t redirect me
-      </button>
+        <div className={s.rise} style={{ animationDelay: "0.4s" }}>
+          <p className="d4 text-paper">
+            Taking you to {label} in {secondsLeft}s
+          </p>
+          <p className="mt-2 text-mist">
+            Not redirected?{" "}
+            <a href={url} className="link-draw text-violet-soft hover:text-paper">
+              Click here
+            </a>
+          </p>
+        </div>
+
+        <div className={s.rise} style={{ animationDelay: "0.6s" }}>
+          <Button type="button" tone="line" onClick={handleCancel}>
+            Don&apos;t redirect me
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
