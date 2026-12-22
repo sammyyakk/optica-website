@@ -42,7 +42,7 @@
     "@types/three": "^0.187.0",
     "baseline-browser-mapping": "^2.10.42",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.16",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
