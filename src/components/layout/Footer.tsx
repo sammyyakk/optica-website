@@ -1,109 +1,92 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { ButtonLink } from "@/components/ui/Button";
+import { load3d } from "@/components/optics/load";
+import { STACKED } from "@/components/brand/mark";
+import { Type } from "@/components/kit/Type";
+import { ICONS } from "@/components/team/Socials";
+import { JOIN_URL, LINKS } from "./nav-links";
+import f from "./footer.module.css";
 
-const SOCIAL = [
-  { name: "Instagram", href: "https://instagram.com/bvpoptica" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/bvp-optica/" },
-  { name: "X / Twitter", href: "https://twitter.com/bvpoptica" },
-];
-const SITE = [
-  { name: "About", href: "/about" },
-  { name: "Events", href: "/events" },
-  { name: "Team", href: "/team" },
-  { name: "Blog", href: "/blog" },
-  { name: "OptiArchitects", href: "/optiarchitects" },
-];
+const FOLLOW = [
+  { icon: "instagram", href: "https://instagram.com/bvpoptica" },
+  { icon: "linkedin", href: "https://www.linkedin.com/company/bvp-optica/" },
+  { icon: "twitter", href: "https://twitter.com/bvpoptica" },
+] as const;
 const ELSEWHERE = [
   { name: "Optica", href: "https://www.optica.org/" },
   { name: "BVCOE Delhi", href: "https://bvcoend.ac.in/" },
   { name: "All links", href: "/links" },
 ];
 
+/** OPTICA as drawn in the logo, and the box those seven letters fill. */
+const LETTERS = STACKED.parts.filter((p) => ["O", "P2", "T1", "T2", "I", "C", "A"].includes(p.id)).map((p) => p.d);
+const BOX = { x: 0, y: 171.6, w: 653, h: 115.6 };
+
+/** The word stands in a dark room as coloured glass; the pointer is the lamp. */
 export default function Footer() {
-  const root = useRef<HTMLElement>(null);
-  const word = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          word.current,
-          { yPercent: 40 },
-          {
-            yPercent: 0,
-            ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: true },
-          },
-        );
-        ScrollTrigger.refresh();
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
+  const room = useRef<HTMLDivElement>(null);
+  const word = useRef<SVGSVGElement>(null);
+  useEffect(
+    () =>
+      load3d(() => import("./footer-light"), (m) => {
+        const stop = m.mountFooterLight(room.current!, word.current as unknown as HTMLElement, LETTERS, BOX);
+        word.current!.style.opacity = "0";
+        return stop;
+      }, room.current!),
+    [],
   );
-
   return (
-    <footer ref={root} className="relative overflow-hidden bg-[linear-gradient(180deg,#120339_0%,#0a0222_60%,#05010f_100%)] text-paper">
-      <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-1/3 left-1/2 h-[60vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(164_143_245/0.35),rgb(233_30_99/0.12),transparent)] blur-3xl" />
-      <div className="wrap relative pt-28 md:pt-40">
-        <div className="grid gap-16 md:grid-cols-12">
-          <div className="md:col-span-6">
-            <p className="eyebrow mb-6">Join the chapter</p>
-            <p className="h-title max-w-[16ch]">Light is the language. Come learn to <span className="text-spectrum">speak it.</span></p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href="https://www.optica.org/get_involved/students/">Become a member</ButtonLink>
-              <ButtonLink href="mailto:bvpoptica@gmail.com" variant="ghost" arrow={false}>
-                bvpoptica@gmail.com
-              </ButtonLink>
-            </div>
-          </div>
-
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 md:col-span-6 md:grid-cols-3">
-            {[
-              { h: "Site", items: SITE },
-              { h: "Follow", items: SOCIAL },
-              { h: "Elsewhere", items: ELSEWHERE },
-            ].map((col) => (
-              <div key={col.h}>
-                <p className="eyebrow mb-5 text-fog">{col.h}</p>
-                <ul className="space-y-3">
-                  {col.items.map((i) => (
-                    <li key={i.name}>
-                      {i.href.startsWith("/") ? (
-                        <Link href={i.href} className="link-draw">{i.name}</Link>
-                      ) : (
-                        <a href={i.href} target="_blank" rel="noopener noreferrer" className="link-draw">
-                          {i.name}
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="rule mt-24" />
-        <div className="flex flex-col gap-3 py-6 font-mono text-xs uppercase tracking-widest text-fog md:flex-row md:justify-between">
-          <p>© {new Date().getFullYear()} BVP Optica · Bharati Vidyapeeth&apos;s College of Engineering, Delhi</p>
-          <p>
-            Built by{" "}
-            <a className="link-draw" href="https://www.github.com/sammyyakk" target="_blank" rel="noopener noreferrer">
-              sammyyakk
-            </a>
-          </p>
+    <footer className="relative z-10 overflow-hidden">
+      <div className="wrap relative z-10 pt-[22vh]">
+        <Type lines={["Light is", "the language.", "Come learn", "to speak it."]} share={0.72} className="d1" />
+        <div className="mt-12 flex flex-wrap gap-3">
+          <ButtonLink href={JOIN_URL}>Become a member</ButtonLink>
+          <ButtonLink href="mailto:bvpoptica@gmail.com" tone="line">bvpoptica@gmail.com</ButtonLink>
         </div>
       </div>
-
-      <div ref={word} aria-hidden className="relative pointer-events-none select-none px-[var(--gutter)] pb-2 text-center">
-        <p className="h-hero text-spectrum glow-text translate-y-[6%] text-[clamp(4rem,21vw,26rem)] opacity-90">OPTICA</p>
+      <div data-cursor="caustic" className="relative mt-[4vh] flex min-h-[88svh] flex-col justify-end md:min-h-svh">
+        {/* starts above its own box so the light reaches the heading */}
+        <div ref={room} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 top-[-30vh] bg-[linear-gradient(to_bottom,transparent,rgb(6_1_20)_24%)]" />
+        <div className="wrap relative flex flex-1 items-center py-[8vh]">
+          <svg ref={word} aria-hidden viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} className="block w-full" fill="#2a1a63">
+            {LETTERS.map((d) => <path key={d.slice(0, 24)} d={d} />)}
+          </svg>
+        </div>
+        <nav aria-label="Footer" className="wrap relative">
+          <ul className={f.pages}>
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} data-glow data-cursor="slit" data-t={l.name} className={f.page}>{l.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="wrap relative mt-10 flex flex-col gap-8 md:mt-12 md:flex-row md:items-center md:justify-between">
+          <ul className="flex gap-3">
+            {FOLLOW.map(({ icon, href }) => (
+              <li key={icon}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`BVP Optica on ${ICONS[icon].label}`} data-glow data-cursor="iris" className={f.disc}>
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden><path d={ICONS[icon].path} /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="max-w-[34ch] text-paper/90 md:text-center">Bharati Vidyapeeth&apos;s College of Engineering, Paschim Vihar, New Delhi</p>
+          <ul className="flex flex-wrap gap-x-7">
+            {ELSEWHERE.map((l) => (
+              <li key={l.name}>
+                {l.href.startsWith("/") ? <Link href={l.href} className={f.small}>{l.name}</Link> : <a href={l.href} target="_blank" rel="noopener noreferrer" className={f.small}>{l.name}</a>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="wrap relative mt-6 flex justify-between gap-4 py-6 text-sm text-mist">
+          <p>© {new Date().getFullYear()} BVP Optica</p>
+          <p>Built by <a className="link-draw text-white" href="https://www.github.com/sammyyakk" target="_blank" rel="noopener noreferrer">sammyyakk</a></p>
+        </div>
       </div>
     </footer>
   );
