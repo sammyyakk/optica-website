@@ -1,10 +1,10 @@
-import { OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og/template";
+import { OG_SIZE } from "@/lib/og/template";
 import { renderOgImage } from "@/lib/og/render";
 import { getAllPosts, getPostBySlug } from "@/lib/blog/posts";
 
 export const alt = "An article on the BVP Optica blog";
 export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+export const contentType = "image/jpeg";
 
 export function generateStaticParams() {
   return getAllPosts().map(({ slug }) => ({ slug }));

@@ -1,9 +1,9 @@
-import { OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og/template";
+import { OG_SIZE } from "@/lib/og/template";
 import { renderOgImage } from "@/lib/og/render";
 
 export const alt = "Events by BVP Optica";
 export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return renderOgImage({
