@@ -4,8 +4,8 @@
   "description": "Official website of BVP Optica student chapter at Bharati Vidyapeeth's College of Engineering, Delhi.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0E1A2B",
-  "theme_color": "#A48FF5",
+  "background_color": "#0a0320",
+  "theme_color": "#0a0320",
   "orientation": "portrait-primary",
   "icons": [
     {
