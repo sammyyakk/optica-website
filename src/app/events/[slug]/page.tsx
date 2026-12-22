@@ -35,7 +35,11 @@ export async function generateMetadata({
     openGraph: {
       title: event.title,
       description: event.subtitle,
-      images: event.coverImage ? [event.coverImage] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: event.title,
+      description: event.subtitle,
     },
   };
 }
