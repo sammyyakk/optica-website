@@ -1,6 +1,8 @@
-import { getAllEvents, getUpcomingEvents } from "@/lib/events/events";
+import { getAllEvents } from "@/lib/events/events";
 import { toCard } from "@/components/events/lib";
 import EventsPageClient from "./EventsPageClient";
+
+export const revalidate = 86400;
 
 export const metadata = {
   title: "Events",
@@ -8,10 +10,10 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const [all, upcoming] = await Promise.all([getAllEvents(), getUpcomingEvents()]);
-  const up = new Set(upcoming.map((e) => e.slug));
-  // upcoming first (soonest first), the archive keeps newest-first order from the loader
-  const events = all.map((e) => toCard(e, up.has(e.slug)));
+  const all = await getAllEvents();
+  // the stored status goes stale, so what is upcoming is decided by date against today
+  const today = new Date().toISOString().slice(0, 10);
+  const events = all.map((e) => toCard(e, e.date.slice(0, 10) >= today));
   const next = events.filter((e) => e.upcoming).sort((a, b) => +new Date(a.date) - +new Date(b.date));
   return <EventsPageClient events={[...next, ...events.filter((e) => !e.upcoming)]} />;
 }
