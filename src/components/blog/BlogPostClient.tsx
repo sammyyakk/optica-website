@@ -1,40 +1,68 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import type { BlogPost } from "@/lib/blog/types";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
-import { Reveal, SplitHeading } from "@/components/ui/Reveal";
-import PostCover, { formatDate } from "./PostCover";
-import { ArrowLeft, ArrowUpRight, FileTextIcon, LinkIcon } from "./Icons";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import PostCover, { PostMeta, formatDate } from "./PostCover";
+import { ArrowLeft, ArrowUpRight, LinkIcon } from "./Icons";
+import s from "./article.module.css";
 
 type Heading = { id: string; text: string; level: number };
 
 const SITE = "https://www.bvpoptica.com";
 
-function Toc({ headings, onJump }: { headings: Heading[]; onJump: (id: string) => (e: React.MouseEvent) => void }) {
+/** Greedy line breaks so the title fits `max` characters a line. */
+function breakTitle(title: string, max: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const w of title.split(/\s+/).filter(Boolean)) {
+    if (line && (line + " " + w).length > max) {
+      lines.push(line);
+      line = w;
+    } else line = line ? `${line} ${w}` : w;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function Toc({ headings, active, onJump }: { headings: Heading[]; active: string | null; onJump: (id: string) => (e: React.MouseEvent) => void }) {
+  const rail = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    const a = active ? el.querySelector<HTMLElement>(`[data-toc-link="${CSS.escape(active)}"]`) : null;
+    el.dataset.on = String(!!a);
+    if (!a) return;
+    el.style.setProperty("--y", `${a.offsetTop}px`);
+    el.style.setProperty("--h", `${a.offsetHeight}px`);
+  }, [active, headings]);
   return (
-    <ol className="space-y-1 border-l border-violet/20">
-      {headings.map((h) => (
-        <li key={h.id}>
-          <a
-            href={`#${h.id}`}
-            data-toc-link={h.id}
-            onClick={onJump(h.id)}
-            className={clsx(
-              "-ml-px flex min-h-11 items-center border-l py-1.5 text-sm leading-snug text-fog transition-colors hover:text-paper aria-[current=true]:border-violet aria-[current=true]:text-violet lg:min-h-0",
-              h.level === 3 ? "pl-8" : "pl-4",
-              "border-transparent",
-            )}
-          >
-            {h.text}
-          </a>
-        </li>
-      ))}
-    </ol>
+    <div ref={rail} className={s.rail}>
+      <span aria-hidden className={s.lit} />
+      <span aria-hidden className={s.mark} />
+      <ol>
+        {headings.map((h) => (
+          <li key={h.id}>
+            <a
+              href={`#${h.id}`}
+              data-toc-link={h.id}
+              aria-current={active === h.id ? "true" : "false"}
+              onClick={onJump(h.id)}
+              className={clsx(s.link, "flex min-h-11 items-center py-1.5 pr-2 text-[0.95rem] leading-snug text-fog hover:text-paper lg:min-h-0", h.level === 3 ? "pl-8" : "pl-5")}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -50,10 +78,11 @@ export default function BlogPostClient({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
+  const beam = useRef<HTMLDivElement>(null);
   const article = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const [copied, setCopied] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
 
   useGSAP(
     () => {
@@ -64,17 +93,10 @@ export default function BlogPostClient({
         trigger: article.current,
         start: "top 80%",
         end: "bottom 60%",
-        onUpdate: (self) => {
-          if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
-        },
+        onUpdate: (self) => beam.current?.style.setProperty("--p", self.progress.toFixed(4)),
       });
 
-      // active section in the table of contents
-      const setActive = (id: string | null) => {
-        root.current?.querySelectorAll<HTMLElement>("[data-toc-link]").forEach((a) => {
-          a.setAttribute("aria-current", a.dataset.tocLink === id ? "true" : "false");
-        });
-      };
+      // the section you are in
       const triggers = headings
         .map((h) => document.getElementById(h.id))
         .filter((el): el is HTMLElement => !!el)
@@ -94,8 +116,19 @@ export default function BlogPostClient({
         );
 
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-meta] > *", { y: 20, autoAlpha: 0, stagger: 0.07, duration: 1, delay: 0.5 });
+      mm.add(MOTION, () => {
+        // each section rule draws itself as its heading arrives
+        article.current!.querySelectorAll<HTMLElement>("h2").forEach((h) =>
+          gsap.fromTo(h, { "--rule": 0 }, { "--rule": 1, duration: 1.5, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%", once: true } }),
+        );
+        // the cover drifts inside its frame as it passes
+        root.current!.querySelectorAll<HTMLElement>("[data-par]").forEach((par) =>
+          gsap.fromTo(par, { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: par.parentElement, start: "top bottom", end: "bottom top", scrub: true } }),
+        );
+        // related cards climb in one after another
+        gsap.utils.toArray<HTMLElement>("[data-related]", root.current!).forEach((c) =>
+          gsap.fromTo(c, { y: 80, autoAlpha: 0, rotateX: -14, transformPerspective: 900, transformOrigin: "50% 0%" }, { y: 0, autoAlpha: 1, rotateX: 0, ease: "power2.out", clearProps: "transform", scrollTrigger: { trigger: c, start: "top 100%", end: "top 70%", scrub: 0.6 } }),
+        );
       });
 
       return () => {
@@ -111,6 +144,7 @@ export default function BlogPostClient({
     const el = document.getElementById(id);
     if (!el) return;
     e.preventDefault();
+    (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open");
     if (lenis) lenis.scrollTo(el, { offset: -96 });
     else el.scrollIntoView({ behavior: "smooth", block: "start" });
     history.replaceState(null, "", `#${id}`);
@@ -118,28 +152,18 @@ export default function BlogPostClient({
 
   if (!post) {
     return (
-      <section className="flex min-h-[80vh] items-center pt-[var(--nav-h)]">
-        <div className="wrap">
-          <span className="icon-tile mb-6"><FileTextIcon className="size-6" /></span>
-          <h1 className="h-display mb-6">Article not found</h1>
+      <section data-cursor="wave" className="wrap flex min-h-[80svh] flex-col justify-center pt-[var(--nav-h)]">
+        <Type lines={["Article", "not found"]} as="h1" className="d2" now share={0.7} />
+        <Enter how="rise" now delay={0.4} className="mt-8 max-w-[40ch]">
           <p className="lede mb-8">That article moved or never existed.</p>
-          <Link href="/blog" className="link-draw inline-flex min-h-11 items-center gap-2 text-violet">
+          <ButtonLink href="/blog" tone="line">
             <ArrowLeft /> Back to the journal
-          </Link>
-        </div>
+          </ButtonLink>
+        </Enter>
       </section>
     );
   }
 
-  const words = post.title.split(" ");
-  const headTitle =
-    words.length > 1 ? (
-      <>
-        {words.slice(0, -1).join(" ")} <span className="text-spectrum">{words[words.length - 1]}</span>
-      </>
-    ) : (
-      <span className="text-spectrum">{post.title}</span>
-    );
   const url = `${SITE}/blog/${post.slug}`;
   const copy = async () => {
     try {
@@ -150,103 +174,100 @@ export default function BlogPostClient({
       window.prompt("Copy this link", url);
     }
   };
-  const shareBtn =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-violet/30 bg-violet/[0.08] px-5 font-mono text-xs uppercase tracking-wider text-mist shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)] transition-[border-color,color,transform] duration-300 hover:border-violet/70 hover:text-paper active:scale-[0.97]";
+  const activeText = headings.find((h) => h.id === active)?.text;
 
   return (
     <div ref={root} className="relative">
-      <div aria-hidden className="fixed inset-x-0 top-0 z-[70] h-[3px] bg-transparent">
-        <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-violet to-[#ff6fa3] shadow-[0_0_14px_2px_rgb(164_143_245/0.8),0_0_30px_rgb(233_30_99/0.5)]" />
+      <div ref={beam} aria-hidden className={s.beam}>
+        <span className={s.fill} />
+        <span className={s.head} />
       </div>
 
-      <header className="relative overflow-hidden pt-[calc(var(--nav-h)+2.5rem)] pb-12 md:pt-[calc(var(--nav-h)+4.5rem)] md:pb-20">
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 opacity-60" />
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0 opacity-60" />
-        <div className="wrap relative">
-          <Link href="/blog" className="link-draw mb-10 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-violet">
-            <ArrowLeft /> All articles
-          </Link>
-          <p className="eyebrow mb-6">{post.category}</p>
-          <SplitHeading
-            as="h1"
-            trigger={false}
-            className="mb-10 max-w-[22ch] font-display text-[clamp(2.1rem,1rem+5.4vw,6rem)] leading-[0.95] font-bold tracking-[-0.035em] text-balance break-words"
-          >
-            {headTitle}
-          </SplitHeading>
-          <p className="lede mb-10 max-w-[56ch]">{post.excerpt}</p>
-
-          <div data-meta className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-violet/25 pt-6">
-            <div className="flex items-center gap-3">
-              {post.author.image && (
-                <Image src={post.author.image} alt="" width={40} height={40} className="size-10 rounded-full border border-violet/40 object-cover shadow-[0_0_20px_-4px_rgb(164_143_245/0.9)]" />
-              )}
-              <div>
-                <p className="text-sm font-medium text-paper">{post.author.name}</p>
-                {post.author.role && <p className="font-mono text-[0.7rem] uppercase tracking-wider text-fog">{post.author.role}</p>}
-              </div>
-            </div>
-            <p className="tnum font-mono text-xs uppercase tracking-wider text-mist">
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, true)}</time>
-            </p>
-            <p className="tnum font-mono text-xs uppercase tracking-wider text-mist">{post.readingTime} min read</p>
-            {post.editor && <p className="font-mono text-xs uppercase tracking-wider text-fog">Edited by {post.editor.name}</p>}
-          </div>
+      <header className="wrap relative pt-[calc(var(--nav-h)+2rem)] pb-12 md:pt-[calc(var(--nav-h)+3.5rem)] md:pb-16">
+        <Link href="/blog" className="link-draw mb-10 inline-flex min-h-11 items-center gap-2 text-violet-soft md:mb-14">
+          <ArrowLeft /> All articles
+        </Link>
+        <div className="md:hidden">
+          <Type lines={breakTitle(post.title, 15)} as="h1" className="d2" now />
         </div>
+        <div className="hidden md:block">
+          <Type lines={breakTitle(post.title, 28)} as="h1" className="d2" now share={0.86} />
+        </div>
+        <Enter how="rise" now delay={0.55} className="mt-8 max-w-[52ch] md:mt-10">
+          <p className="lede max-w-none">{post.excerpt}</p>
+        </Enter>
+
+        <Enter how="rise" each={0.07} now delay={0.75} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-line pt-6">
+          <div className="flex items-center gap-3">
+            {post.author.image && (
+              <Image src={post.author.image} alt="" width={44} height={44} className="size-11 rounded-2xl object-cover shadow-[0_0_0_1px_rgb(201_188_250/0.4),0_0_24px_-4px_rgb(164_143_245/0.85)]" />
+            )}
+            <div>
+              <p className="font-medium text-paper">{post.author.name}</p>
+              {post.author.role && <p className="text-[0.92rem] text-fog">{post.author.role}</p>}
+            </div>
+          </div>
+          <PostMeta post={post} long />
+          {post.editor && <p className="text-[0.95rem] text-fog">Edited by {post.editor.name}</p>}
+        </Enter>
       </header>
 
       {post.coverImage && (
-        <div className="relative pb-12 md:pb-20">
-          <div className="wrap">
-            <PostCover post={post} priority sizes="100vw" className="aspect-[16/9] md:aspect-[21/9]" />
-          </div>
+        <div className="wrap pb-12 md:pb-20">
+          <Enter how="wipe" now delay={0.9}>
+            <div className="plate lit group p-1.5 md:p-2.5">
+              <PostCover post={post} priority parallax sizes="100vw" className="aspect-[16/10] md:aspect-[21/9]" />
+            </div>
+          </Enter>
         </div>
       )}
 
-      <section className="relative py-14 md:py-24">
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-x-0 top-0 h-[60rem] max-h-full opacity-50" />
-        <div className="wrap relative grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-20">
+      {/* the reading column sits on a darker veil so nothing behind it competes */}
+      <section className="relative bg-[linear-gradient(to_bottom,transparent,rgb(8_2_26/0.8)_10rem,rgb(8_2_26/0.8)_calc(100%-8rem),transparent)] py-10 md:py-20">
+        <div className="wrap flex flex-col gap-8 lg:grid lg:grid-cols-[16rem_minmax(0,66ch)] lg:justify-center lg:gap-20">
           {headings.length > 0 && (
             <>
-              <details className="card px-5 lg:hidden">
-                <summary className="flex min-h-12 cursor-pointer items-center font-mono text-xs uppercase tracking-wider text-violet">On this page</summary>
-                <nav aria-label="Table of contents" className="pb-3">
-                  <Toc headings={headings} onJump={jump} />
+              <details className="plate lit group parked z-20 bg-ink-deep/97 lg:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 font-display font-semibold text-paper [&::-webkit-details-marker]:hidden">
+                  On this page
+                  <span className="min-w-0 truncate text-[0.92rem] font-normal text-violet-soft">{activeText}</span>
+                </summary>
+                <nav aria-label="Table of contents" data-lenis-prevent className="max-h-[55svh] overflow-y-auto px-5 pt-1 pb-4">
+                  <Toc headings={headings} active={active} onJump={jump} />
                 </nav>
               </details>
               <aside className="hidden lg:block">
-                <nav aria-label="Table of contents" className="card sticky top-[calc(var(--nav-h)+2rem)] p-5">
-                  <p className="eyebrow mb-4">On this page</p>
-                  <Toc headings={headings} onJump={jump} />
+                <nav aria-label="Table of contents" className="plate lit parked p-6 [--under:1rem]">
+                  <p className="mb-4 font-display font-semibold text-paper">On this page</p>
+                  <Toc headings={headings} active={active} onJump={jump} />
                 </nav>
               </aside>
             </>
           )}
-          <div ref={article} className={clsx("min-w-0", headings.length === 0 && "lg:col-span-2 lg:mx-auto")}>
+          <div ref={article} className={clsx("min-w-0", headings.length === 0 && "lg:col-span-2 lg:mx-auto lg:w-[66ch] lg:max-w-full")}>
             <article>{children}</article>
 
-            <footer className="mt-16 max-w-[65ch] border-t border-violet/25 pt-8">
+            <footer className="mt-20 border-t border-line pt-8">
               {post.tags.length > 0 && (
                 <ul className="mb-8 flex flex-wrap gap-2" aria-label="Tags">
                   {post.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-violet/30 bg-violet/[0.08] px-3.5 py-1.5 font-mono text-xs text-mist shadow-[0_0_20px_-8px_rgb(164_143_245/0.8)]">
+                    <li key={t} className="rounded-full border border-line bg-ink/60 px-3.5 py-1.5 text-[0.92rem] text-mist">
                       {t}
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="mb-3 font-mono text-xs uppercase tracking-wider text-fog">Share</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={copy} className={shareBtn}>
+              <p className="mb-3 font-display font-semibold text-paper">Share this article</p>
+              <div className="flex flex-wrap gap-3">
+                <Button tone="line" onClick={copy}>
                   <LinkIcon /> <span role="status">{copied ? "Link copied" : "Copy link"}</span>
-                </button>
-                <a className={shareBtn} target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`}>
+                </Button>
+                <ButtonLink tone="line" href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`}>
                   Post on X <ArrowUpRight />
-                </a>
-                <a className={shareBtn} target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>
+                </ButtonLink>
+                <ButtonLink tone="line" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>
                   LinkedIn <ArrowUpRight />
-                </a>
+                </ButtonLink>
               </div>
             </footer>
           </div>
@@ -254,30 +275,23 @@ export default function BlogPostClient({
       </section>
 
       {relatedPosts.length > 0 && (
-        <section aria-labelledby="related-h" className="relative py-16 md:py-28">
-          <div aria-hidden className="glow-corner pointer-events-none absolute inset-0 opacity-70" />
-          <div className="wrap relative">
-            <Reveal>
-              <h2 id="related-h" className="h-title mb-10">Keep <span className="text-spectrum">reading</span></h2>
-            </Reveal>
-            <ul className="flex flex-col gap-4">
-              {relatedPosts.map((p) => (
-                <li key={p.slug}>
-                  <Link href={`/blog/${p.slug}`} className="group card card-lift grid min-h-11 items-center gap-3 p-6 md:grid-cols-12 md:gap-8 md:p-8">
-                    <p className="tnum font-mono text-xs uppercase tracking-wider text-fog md:col-span-3">
-                      <span className="text-violet">{p.category}</span>
-                      <br />
-                      {formatDate(p.publishedAt)}
+        <section aria-labelledby="related-h" className="wrap relative py-[14svh]">
+          <Type id="related-h" lines={["Keep reading"]} className="d2" share={0.8} />
+          <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
+            {relatedPosts.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}`} data-related className="plate lit group block h-full p-2 transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1" style={{ "--pr": "6px" } as CSSProperties}>
+                  <PostCover post={p} sizes="(min-width:768px) 30vw, 92vw" className="aspect-[16/10]" />
+                  <div className="px-3 pt-4 pb-4">
+                    <p className="tnum mb-2 text-[0.92rem] text-mist">
+                      <span className="text-violet-soft">{p.category}</span> <span aria-hidden>&middot;</span> {formatDate(p.publishedAt)}
                     </p>
-                    <h3 className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] break-words transition-colors group-hover:text-violet md:col-span-8 md:text-4xl">
-                      {p.title}
-                    </h3>
-                    <ArrowUpRight className="hidden size-6 justify-self-end text-violet transition-transform duration-300 ease-(--ease-out-expo) group-hover:translate-x-1 group-hover:-translate-y-1 md:col-span-1 md:block" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+                    <h3 className="font-display text-[1.3rem] leading-[1.12] font-semibold tracking-[-0.02em] text-balance [font-stretch:108%] transition-colors duration-300 group-hover:text-violet-soft">{p.title}</h3>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </div>
