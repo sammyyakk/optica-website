@@ -1,84 +1,39 @@
 "use client";
 
-import { useRef, useState } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
-import { Reveal, SplitHeading } from "@/components/ui/Reveal";
+import { useRef } from "react";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
 import { ButtonLink } from "@/components/ui/Button";
+import Gem, { type GemHandle } from "@/components/optics/Gem";
+import { JOIN_URL } from "@/components/layout/nav-links";
+import type { PersonGroup } from "@/lib/team";
+import CoreStage from "./CoreStage";
 import Socials from "./Socials";
-import type { Person, PersonGroup } from "@/lib/team";
-
-const keyOf = (g: string, p: Person) => `${g}:${p.name}:${p.role}`;
-
-function nameSize(groupId: string, p: Person) {
-  if (groupId === "core") {
-    return p.role === "President"
-      ? "md:text-[clamp(2.75rem,1rem+5.4vw,6.5rem)]"
-      : "md:text-[clamp(2.25rem,1rem+3.8vw,4.75rem)]";
-  }
-  return "md:text-[clamp(1.75rem,1rem+2.2vw,3.25rem)]";
-}
-
-function Initial({ name }: { name: string }) {
-  return (
-    <span className="grid size-full place-items-center bg-[linear-gradient(140deg,rgb(111_76_255/0.35),rgb(233_30_99/0.15))] font-display text-5xl font-bold text-violet" aria-hidden>
-      {name.charAt(0)}
-    </span>
-  );
-}
 
 export default function TeamClient({ intro, groups }: { intro: string; groups: PersonGroup[] }) {
   const root = useRef<HTMLDivElement>(null);
-  const pv = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<string | null>(null);
-  const total = groups.reduce((n, g) => n + g.members.length, 0);
+  const gem = useRef<GemHandle | null>(null);
+  const [core, ...rest] = groups;
 
-  // Desktop only: a portrait follows the pointer (or sits by the focused row) while a row is active.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(hover:hover) and (min-width: 768px)", () => {
-        const el = pv.current;
-        if (!el) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const d = reduce ? 0 : 0.5;
-        const xTo = gsap.quickTo(el, "x", { duration: d, ease: "power3.out" });
-        const yTo = gsap.quickTo(el, "y", { duration: d, ease: "power3.out" });
-        const place = (x: number, y: number) => {
-          xTo(Math.min(x + 36, window.innerWidth - el.offsetWidth - 24));
-          yTo(Math.max(88, Math.min(y - el.offsetHeight / 2, window.innerHeight - el.offsetHeight - 16)));
-        };
-        const show = (row: HTMLElement, x: number, y: number) => {
-          setActive(row.dataset.key ?? null);
-          const first = gsap.getProperty(el, "autoAlpha") === 0;
-          if (first) gsap.set(el, { x: x + 36, y: y - el.offsetHeight / 2 });
-          place(x, y);
-          gsap.to(el, { autoAlpha: 1, scale: 1, duration: reduce ? 0 : 0.4, overwrite: "auto" });
-        };
-        const hide = () => gsap.to(el, { autoAlpha: 0, scale: 0.96, duration: reduce ? 0 : 0.3, overwrite: "auto" });
-
-        const rows = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []);
-        const offs = rows.flatMap((row) => {
-          const enter = (e: PointerEvent) => show(row, e.clientX, e.clientY);
-          const move = (e: PointerEvent) => place(e.clientX, e.clientY);
-          const focus = () => {
-            const r = row.getBoundingClientRect();
-            show(row, r.left + r.width * 0.55, r.top + r.height / 2);
-          };
-          row.addEventListener("pointerenter", enter);
-          row.addEventListener("pointermove", move);
-          row.addEventListener("pointerleave", hide);
-          row.addEventListener("focusin", focus);
-          row.addEventListener("focusout", hide);
-          return [
-            () => row.removeEventListener("pointerenter", enter),
-            () => row.removeEventListener("pointermove", move),
-            () => row.removeEventListener("pointerleave", hide),
-            () => row.removeEventListener("focusin", focus),
-            () => row.removeEventListener("focusout", hide),
-          ];
+      mm.add(MOTION, () => {
+        ScrollTrigger.create({ trigger: "[data-open]", start: "top top", end: "bottom top", onUpdate: (t) => (gem.current?.turn(t.progress * 3.4, t.progress * 0.9), gem.current?.cut(t.progress)) });
+        gsap.to("[data-stone]", { scale: 2.1, yPercent: 24, autoAlpha: 0, ease: "power2.in", scrollTrigger: { trigger: "[data-open]", start: "top top", end: "bottom top", scrub: true } });
+        const cols = innerWidth >= 1024 ? 4 : 2;
+        gsap.utils.toArray<HTMLElement>("[data-card]").forEach((c, i) => {
+          const col = i % cols;
+          const side = col < cols / 2 ? -1 : 1;
+          gsap.fromTo(
+            c,
+            { rotateY: side * 74, z: -260, y: 120 + (col % 2) * 70, autoAlpha: 0, transformPerspective: 1200, transformOrigin: side < 0 ? "0% 50%" : "100% 50%" },
+            { rotateY: 0, z: 0, y: (col % 2) * 36, autoAlpha: 1, ease: "power2.out", scrollTrigger: { trigger: c.parentElement, start: "top 100%", end: "top 48%", scrub: 0.7 } },
+          );
+          gsap.fromTo(c.querySelector("img"), { scale: 1.35, yPercent: -7 }, { scale: 1.08, yPercent: 5, ease: "none", scrollTrigger: { trigger: c.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
         });
-        return () => offs.forEach((f) => f());
       });
       return () => mm.revert();
     },
@@ -87,97 +42,43 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
 
   return (
     <div ref={root}>
-      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-36 md:pb-24">
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-corner pointer-events-none absolute inset-0" />
+      <section data-cursor="ring" data-open className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-14 pt-28 md:pb-20">
+        <div data-stone className="absolute left-1/2 top-[6svh] size-[min(104vw,56svh)] -translate-x-1/2 md:left-auto md:right-[-6vw] md:top-1/2 md:size-[min(64vw,108svh)] md:-translate-y-1/2 md:translate-x-0">
+          <Gem cuts={["crystal", "rose"]} handleRef={gem} className="absolute inset-0" />
+        </div>
         <div className="wrap relative">
-          <p className="eyebrow mb-8">Team · {total} people</p>
-          <SplitHeading as="h1" trigger={false} delay={0.2} className="h-hero max-w-[11ch]">
-            The people behind the <span className="text-spectrum">light.</span>
-          </SplitHeading>
-          <Reveal className="mt-10 md:mt-14">
-            <p className="lede">{intro}</p>
-          </Reveal>
+          <Type as="h1" now lines={["The people", "behind", "the light"]} className="d1 !text-[min(15vw,24svh)] md:!text-[min(11.5vw,24svh)]" />
+          <Enter now delay={0.5}><p className="lede mt-7">{intro}</p></Enter>
         </div>
       </section>
 
-      {groups.map((g, gi) => (
-        <section key={g.id} aria-labelledby={`team-${g.id}`} className="relative overflow-hidden py-16 md:py-28">
-          <div aria-hidden className={`${gi % 2 === 0 ? "glow-corner" : "glow-mid"} pointer-events-none absolute inset-0`} />
-          <div className="wrap relative grid gap-10 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-3">
-              <div className="md:sticky md:top-28">
-                <p className="eyebrow mb-3 tnum">{String(g.members.length).padStart(2, "0")} members</p>
-                <h2 id={`team-${g.id}`} className="h-title text-spectrum">
-                  {g.label}
-                </h2>
-              </div>
-            </div>
-            <Reveal as="ul" stagger={0.05} y={28} className="grid grid-cols-2 gap-3 md:col-span-9 md:block">
-              {g.members.map((p) => {
-                const key = keyOf(g.id, p);
-                return (
-                  <li
-                    key={key}
-                    data-row
-                    data-key={key}
-                    className="group/row card relative flex flex-col gap-3 overflow-hidden p-2 pb-4 md:flex-row md:items-center md:gap-8 md:rounded-none md:border-t md:border-white/10 md:!bg-none md:!shadow-none md:!backdrop-blur-none md:px-4 md:py-5 md:transition-colors md:duration-300 md:hover:border-violet/60 md:focus-within:border-violet/60"
-                  >
-                    <span aria-hidden className="pointer-events-none absolute inset-0 -z-0 hidden origin-left scale-x-0 bg-[linear-gradient(90deg,rgb(164_143_245/0.18),rgb(233_30_99/0.08)_60%,transparent)] transition-transform duration-700 ease-(--ease-out-expo) group-hover/row:scale-x-100 group-focus-within/row:scale-x-100 md:block" />
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] md:hidden">
-                      {p.image ? (
-                        <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(min-width:768px) 0px, 45vw" className="object-cover" />
-                      ) : (
-                        <Initial name={p.name} />
-                      )}
-                    </div>
-                    <div className="relative flex min-w-0 flex-1 flex-col gap-1 px-2 md:flex-row md:items-baseline md:justify-between md:gap-8">
-                      <h3 className={`font-display text-xl font-semibold leading-[1.05] tracking-[-0.02em] transition-transform duration-500 ease-(--ease-out-expo) md:font-bold md:group-hover/row:translate-x-3 md:group-focus-within/row:translate-x-3 ${nameSize(g.id, p)}`}>
-                        {p.name}
-                      </h3>
-                      <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-fog md:max-w-[16rem] md:shrink-0 md:text-right md:text-xs">{p.role}</p>
-                    </div>
-                    <Socials person={p} className="relative px-2 md:w-[11.5rem] md:shrink-0 md:justify-end md:px-0" />
-                  </li>
-                );
-              })}
-            </Reveal>
-          </div>
+      <CoreStage people={core.members} />
+
+      {rest.map((g) => (
+        <section key={g.id} aria-labelledby={`team-${g.id}`} className="wrap relative overflow-x-clip py-[16vh]">
+          <Type id={`team-${g.id}`} lines={g.label.split(" ")} className="d1" />
+          <ul className="mt-[8vh] grid grid-cols-2 gap-3 pb-9 md:gap-5 lg:grid-cols-4">
+            {g.members.map((p) => (
+              <li key={p.name}>
+                <article data-card className="plate lit group h-full p-2 md:p-2.5">
+                  <div className="plate-img relative aspect-[4/5] rounded-2xl">
+                    {p.image && <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(max-width: 1024px) 46vw, 23vw" className="object-cover" />}
+                  </div>
+                  <div className="px-1.5 pb-2 pt-4 md:px-3 md:pb-3">
+                    <h3 className="d4">{p.name}</h3>
+                    <p className="mt-1 min-h-[2.8em] text-[0.95rem] leading-snug text-mist">{p.role}</p>
+                    <Socials person={p} className="mt-3 max-sm:!gap-1.5" />
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
 
-      {/* Floating portrait, desktop pointer only. Images are decorative duplicates of the row names. */}
-      <div ref={pv} aria-hidden className="pointer-events-none invisible fixed left-0 top-0 z-30 hidden h-[17.5rem] w-56 opacity-0 md:block">
-        <div className="absolute -inset-5 bg-[radial-gradient(closest-side,rgb(164_143_245/0.55),rgb(233_30_99/0.2)_60%,transparent)] blur-2xl" />
-        <div className="card absolute inset-0 p-2">
-        <div className="relative size-full overflow-hidden rounded-[14px]">
-        {groups.flatMap((g) =>
-          g.members.map((p) => {
-            const key = keyOf(g.id, p);
-            return (
-              <div key={key} className={`absolute inset-0 transition-opacity duration-200 ${active === key ? "opacity-100" : "opacity-0"}`}>
-                {p.image ? <Image src={p.image} alt="" fill sizes="224px" className="object-cover" /> : <Initial name={p.name} />}
-              </div>
-            );
-          }),
-        )}
-        </div>
-        </div>
-      </div>
-
-      <section className="relative flex min-h-[70svh] items-center overflow-hidden py-24 md:py-36">
-        <div aria-hidden className="glow-mid pointer-events-none absolute inset-0" />
-        <div aria-hidden className="glow-top pointer-events-none absolute inset-0" />
-        <div className="wrap relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow mb-6">Join us</p>
-            <p className="h-title max-w-[18ch]">Light is better with <span className="text-spectrum">more people.</span></p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="https://www.optica.org/get_involved/students/">Become a member</ButtonLink>
-            <ButtonLink href="/optiarchitects" variant="ghost">Meet the OptiArchitects</ButtonLink>
-          </div>
-        </div>
+      <section className="wrap flex flex-wrap gap-3 pb-[6vh]">
+        <ButtonLink href={JOIN_URL}>Become a member</ButtonLink>
+        <ButtonLink href="/optiarchitects" tone="line">Meet the OptiArchitects</ButtonLink>
       </section>
     </div>
   );
