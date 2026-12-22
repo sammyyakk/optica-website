@@ -18,7 +18,7 @@ export default function EventRegistrationButton({ registrationLink, registration
   return (
     <div className={className}>
       {state ? (
-        <button disabled className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-white/10 bg-white/[0.04] px-6 text-[0.95rem] font-medium text-fog">
+        <button disabled className="inline-flex min-h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-ink-raised/50 px-6 font-display text-base font-semibold text-fog shadow-[inset_0_0_0_1px_rgb(201_188_250/0.16)]">
           {state}
         </button>
       ) : (
@@ -27,15 +27,15 @@ export default function EventRegistrationButton({ registrationLink, registration
         </ButtonLink>
       )}
       {maxParticipants && currentParticipants ? (
-        <div className="mt-4">
-          <div className="mb-2 flex justify-between font-mono text-xs uppercase tracking-widest text-fog tnum">
+        <div className="mt-5">
+          <div className="mb-2 flex justify-between text-sm text-mist tnum">
             <span>Participants</span>
             <span>
               {currentParticipants} / {maxParticipants}
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="presentation">
-            <div className="h-full rounded-full bg-[linear-gradient(90deg,#6F4CFF,#A48FF5,#ff6fa3)] shadow-[0_0_12px_rgb(164_143_245/0.8)]" style={{ width: `${pct}%` }} />
+          <div className="h-1 overflow-hidden rounded-full bg-line" role="presentation">
+            <div className="h-full bg-[linear-gradient(90deg,var(--color-violet-deep),var(--color-violet),#fff,var(--color-pink))] shadow-[0_0_14px_rgb(164_143_245/0.85)]" style={{ width: `${pct}%` }} />
           </div>
         </div>
       ) : null}
