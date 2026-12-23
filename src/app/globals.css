@@ -59,6 +59,9 @@ body {
 :focus-visible { outline: 2px solid var(--color-violet); outline-offset: 4px; }
 p { text-wrap: pretty; }
 
+/* how much taller the screen gets when a phone's toolbar slides away; 0 elsewhere. Pinned stages fill the tall screen (lvh). */
+:root { --bar: calc(100lvh - 100svh); }
+
 @layer components {
   .wrap { width: 100%; max-width: 104rem; margin-inline: auto; padding-inline: var(--gutter); }
 

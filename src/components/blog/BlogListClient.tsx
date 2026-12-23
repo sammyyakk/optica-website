@@ -6,7 +6,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import type { BlogPost } from "@/lib/blog/types";
 import { BLOG_CATEGORIES } from "@/lib/blog/types";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 import { Button } from "@/components/ui/Button";
@@ -117,7 +117,7 @@ export default function BlogListClient({
         if (mounted.current) gsap.fromTo(list, { opacity: 0.15, y: 14 }, { opacity: 1, y: 0, duration: 0.7, clearProps: "opacity,transform" });
         mounted.current = true;
         gsap.utils.toArray<HTMLElement>("[data-row]", list).forEach((row) => {
-          gsap.fromTo(row, { clipPath: "inset(0 0 100% 0)", y: 56 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", clearProps: "clipPath,transform", scrollTrigger: { trigger: row, start: "top 98%", end: "top 74%", scrub: 0.5 } });
+          gsap.fromTo(row, { clipPath: "inset(0 0 100% 0)", y: 56 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", clearProps: "clipPath,transform", scrollTrigger: { trigger: row, start: "top 98%", end: "top 74%", scrub: lag(0.5) } });
           const par = row.querySelector("[data-par]");
           if (par) gsap.fromTo(par, { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: true } });
         });
@@ -145,7 +145,7 @@ export default function BlogListClient({
 
       <Rack posts={rackPosts} />
 
-      <section aria-label="All articles" className="relative pt-[14svh] pb-[16svh]">
+      <section aria-label="All articles" className="relative pt-[7svh] md:pt-[14svh] pb-[8svh] md:pb-[16svh]">
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <Type key={filtering ? "r" : "a"} lines={filtering ? ["Results"] : ["All articles"]} className="d2" share={0.8} />

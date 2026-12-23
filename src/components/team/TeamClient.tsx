@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 import { ButtonLink } from "@/components/ui/Button";
@@ -30,7 +30,7 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
           gsap.fromTo(
             c,
             { rotateY: side * 74, z: -260, y: 120 + (col % 2) * 70, autoAlpha: 0, transformPerspective: 1200, transformOrigin: side < 0 ? "0% 50%" : "100% 50%" },
-            { rotateY: 0, z: 0, y: (col % 2) * 36, autoAlpha: 1, ease: "power2.out", scrollTrigger: { trigger: c.parentElement, start: "top 100%", end: "top 48%", scrub: 0.7 } },
+            { rotateY: 0, z: 0, y: (col % 2) * 36, autoAlpha: 1, ease: "power2.out", scrollTrigger: { trigger: c.parentElement, start: "top 100%", end: "top 48%", scrub: lag(0.7) } },
           );
           gsap.fromTo(c.querySelector("img"), { scale: 1.35, yPercent: -7 }, { scale: 1.08, yPercent: 5, ease: "none", scrollTrigger: { trigger: c.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
         });
@@ -55,7 +55,7 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
       <CoreStage people={core.members} />
 
       {rest.map((g) => (
-        <section key={g.id} aria-labelledby={`team-${g.id}`} className="wrap relative overflow-x-clip py-[16vh]">
+        <section key={g.id} aria-labelledby={`team-${g.id}`} className="wrap relative overflow-x-clip py-[8vh] md:py-[16vh]">
           <Type id={`team-${g.id}`} lines={g.label.split(" ")} className="d1" />
           <ul className="mt-[8vh] grid grid-cols-2 gap-3 pb-9 md:gap-5 lg:grid-cols-4">
             {g.members.map((p) => (

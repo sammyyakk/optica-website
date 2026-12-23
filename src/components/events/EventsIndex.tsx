@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "clsx";
-import { gsap, Flip, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, Flip, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { ButtonLink } from "@/components/ui/Button";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
@@ -30,7 +30,7 @@ function PlateCard({ e }: { e: EventCard }) {
   const p = dateParts(e.date);
   return (
     <Link href={`/events/${e.slug}`} className="plate lit group flex h-full gap-4 [--pad:0.75rem] p-(--pad) md:[--pad:0.875rem] md:block">
-      <div className="plate-img relative w-28 shrink-0 md:w-full">
+      <div className={clsx("plate-img relative w-28 shrink-0 md:w-full", !e.cover && "max-md:hidden")}>
         <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:1280px) 28vw, (min-width:768px) 38vw, 120px" className="aspect-[4/3] md:aspect-[3/2]" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
         <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.4),rgb(255_143_184/0.2),transparent)] opacity-0 transition-[translate,opacity] duration-0 group-hover:translate-x-[520%] group-hover:opacity-100 group-hover:duration-[1100ms]" />
       </div>
@@ -139,7 +139,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
           gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", clearProps: "opacity,visibility,transform", scrollTrigger: { trigger: el, start: "top 94%", once: true } }),
         );
         gsap.utils.toArray<HTMLElement>("[data-year]").forEach((el) =>
-          gsap.fromTo(el, { yPercent: 12 }, { yPercent: -6, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } }),
+          gsap.fromTo(el, { yPercent: 12 }, { yPercent: -6, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: lag(0.6) } }),
         );
       });
       return () => mm.revert();
@@ -190,12 +190,13 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
   return (
     <div ref={root}>
       <section data-cursor="drag" aria-label="Events turning on a glass drum">
-        <div ref={track} className={clsx("relative", spun.length ? "motion-safe:h-[460svh]" : "")}>
-          <div className={clsx("overflow-hidden", spun.length ? "sticky top-0 h-svh motion-reduce:relative" : "")}>
+        <div ref={track} className={clsx("relative", spun.length ? "motion-safe:h-[300svh] md:motion-safe:h-[460svh]" : "")}>
+          <div className={clsx("overflow-hidden", spun.length ? "sticky top-0 h-lvh motion-reduce:relative" : "")}>
             {spun.length > 0 && <EventDrum covers={covers} state={drum} onFocus={setFocus} className="absolute inset-0" />}
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(10_3_32/0.82),transparent_30%,transparent_58%,rgb(10_3_32/0.92)),radial-gradient(70%_60%_at_65%_50%,rgb(111_86_214/0.2),transparent)] max-md:bg-[linear-gradient(to_bottom,rgb(10_3_32/0.9),transparent_26%,transparent_52%,rgb(10_3_32/0.94)_88%)]" />
-            <div className={clsx("wrap relative z-10 flex flex-col", spun.length ? "h-full pb-[3.5svh] pt-[calc(var(--nav-h)+3svh)]" : "pb-16 pt-[calc(var(--nav-h)+12svh)]")}>
-              <div ref={head}>
+            <div className={clsx("wrap relative z-10 flex flex-col", spun.length ? "h-full pb-[calc(3.5svh+var(--bar))] pt-[calc(var(--nav-h)+3svh)]" : "pb-16 pt-[calc(var(--nav-h)+12svh)]")}>
+              <div ref={head} className="relative isolate">
+                <div aria-hidden className="absolute -inset-x-[var(--gutter)] -bottom-20 -top-40 -z-10 bg-[linear-gradient(to_bottom,rgb(10_3_32/0.92)_72%,transparent)] md:hidden" />
                 <Type as="h1" lines={["Every event,", "on the record"]} className="d2" share={0.55} now />
                 <Enter now how="rise" delay={0.5}>
                   <p className="lede mt-5 max-md:text-[1.05rem]">
@@ -205,7 +206,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
               </div>
               {now && (
                 <div className="mt-auto flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                  <div className="plate lit w-full p-5 md:w-[26rem] md:p-6">
+                  <div className="plate lit w-full p-5 max-md:bg-ink/85 max-md:bg-none md:w-[26rem] md:p-6">
                     <div ref={caption}>
                       <p className="tnum text-sm text-mist">
                         {fmtDate(now.date)}
@@ -239,7 +240,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
       </section>
 
       {upcoming.length > 0 && (
-        <section id="upcoming" aria-labelledby="coming-up" className="wrap relative pt-[14vh]">
+        <section id="upcoming" aria-labelledby="coming-up" className="wrap relative pt-[7vh] md:pt-[14vh]">
           <Type id="coming-up" lines={["Coming up"]} className="d1" share={0.7} />
           <ul className="mt-[7vh] grid gap-4">
             {upcoming.map((e) => (
@@ -249,7 +250,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
         </section>
       )}
 
-      <section id="archive" aria-labelledby="archive-h" className="relative pb-[16vh] pt-[18vh]">
+      <section id="archive" aria-labelledby="archive-h" className="relative pb-[8vh] md:pb-[16vh] pt-[9vh] md:pt-[18vh]">
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Type id="archive-h" lines={["The archive"]} className="d1" share={0.8} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import s from "./focus-pull.module.css";
 
@@ -58,7 +58,7 @@ export default function FocusPull() {
         const v = { f: -LEAD };
         show(v.f);
         trigger.current = ScrollTrigger.create({
-          trigger: root.current, start: "top 45%", end: "bottom bottom", scrub: 0.4,
+          trigger: root.current, start: "top 45%", end: "bottom bottom", scrub: lag(0.4),
           animation: gsap.to(v, { f: last + 0.2, ease: "none", onUpdate: () => show(v.f) }),
         });
         return () => (trigger.current = null);
@@ -74,11 +74,11 @@ export default function FocusPull() {
   };
 
   return (
-    <section ref={root} data-cursor="focus" aria-label="What we cover" className="relative motion-safe:h-[430svh] motion-reduce:py-24">
+    <section ref={root} data-cursor="focus" aria-label="What we cover" className="relative motion-safe:h-[290svh] md:motion-safe:h-[430svh] motion-reduce:py-24">
       <ul className="motion-safe:sr-only motion-reduce:px-[var(--gutter)] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:gap-x-10 motion-reduce:gap-y-3">
         {NAMES.map((n) => <li key={n} className="d3">{n}</li>)}
       </ul>
-      <div aria-hidden className="sticky top-0 h-svh overflow-hidden motion-reduce:hidden">
+      <div aria-hidden className="sticky top-0 h-lvh overflow-hidden motion-reduce:hidden">
         {TOPICS.map((lines, i) => (
           <div key={NAMES[i]} data-word className={s.word} style={{ "--wide": JOINS.has(i) ? span(NAMES[i]) : Math.max(...lines.map(span)), "--slim": Math.max(...lines.map(span)) } as CSSProperties}>
             {[s.violet, s.pink, `metal ${s.sharp}`].map((layer) => (

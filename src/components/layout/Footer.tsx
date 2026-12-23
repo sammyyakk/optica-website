@@ -40,7 +40,7 @@ export default function Footer() {
   );
   return (
     <footer className="relative z-10 overflow-hidden">
-      <div className="wrap relative z-10 pt-[22vh]">
+      <div className="wrap relative z-10 pt-[11vh] md:pt-[22vh]">
         <Type lines={["Light is", "the language.", "Come learn", "to speak it."]} share={0.72} className="d1" />
         <div className="mt-12 flex flex-wrap gap-3">
           <ButtonLink href={JOIN_URL}>Become a member</ButtonLink>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 
 export type Prize = { place: string; amount: string };
 
@@ -20,7 +20,7 @@ export default function Podium({ prizes, note = "+ Certificate" }: { prizes: Pri
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const plates = gsap.utils.toArray<HTMLElement>("[data-prize]");
-        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 78%", end: "bottom 62%", scrub: 0.7 } });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 78%", end: "bottom 62%", scrub: lag(0.7) } });
         tl.fromTo("[data-shelf]", { scaleX: 0 }, { scaleX: 1, ease: "power2.inOut", duration: 1 }, 0);
         // the light reaches second, first, third in that order
         [1, 0, 2].forEach((i, k) => {

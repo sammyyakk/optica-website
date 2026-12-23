@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties, type ElementType } from "react";
 import { clsx } from "clsx";
-import { gsap, HOVER_MOTION, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, HOVER_MOTION, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { whenRevealed } from "@/components/transition/state";
 
 /**
@@ -62,7 +62,7 @@ export function Type({
           ),
         );
         // the reflection slides along the metal as the line crosses the screen
-        gsap.fromTo(el, { "--sheen": -0.55 }, { "--sheen": 0.55, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+        gsap.fromTo(el, { "--sheen": -0.55 }, { "--sheen": 0.55, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: lag(0.6) } });
         if (now) cancel = whenRevealed(() => tl.play());
         else gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%", once: true, onEnter: () => tl.play() } });
         return () => cancel();

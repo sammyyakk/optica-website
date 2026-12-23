@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, DESKTOP_MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, DESKTOP_MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Pin, Tags, type Step } from "./Kit";
 
 /**
@@ -20,7 +20,7 @@ export default function StageFiber({ steps }: { steps: Step[] }) {
       mm.add(DESKTOP_MOTION, () => {
         const cards = q<HTMLElement>("[data-card]");
         const nodes = q<HTMLElement>("[data-node]");
-        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: 0.6 } });
+        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: lag(0.6) } });
         tl.fromTo("[data-fill]", { scaleX: 0 }, { scaleX: 1, duration: 1, transformOrigin: "left center" }, 0)
           .fromTo("[data-head]", { left: "0%" }, { left: "100%", duration: 1 }, 0);
         cards.forEach((c, i) => {
@@ -33,10 +33,10 @@ export default function StageFiber({ steps }: { steps: Step[] }) {
         tl.to({}, { duration: 0.25 });
       });
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo("[data-rail]", { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: "[data-steps]", start: "top 70%", end: "bottom 60%", scrub: 0.5 } });
+        gsap.fromTo("[data-rail]", { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: "[data-steps]", start: "top 70%", end: "bottom 60%", scrub: lag(0.5) } });
         q<HTMLElement>("[data-card]").forEach((c, i) => {
           const node = q<HTMLElement>("[data-node]")[i];
-          gsap.fromTo(c, { clipPath: "inset(0 0 100% 0)", y: 36 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", scrollTrigger: { trigger: c, start: "top 92%", end: "top 58%", scrub: 0.6 } });
+          gsap.fromTo(c, { clipPath: "inset(0 0 100% 0)", y: 36 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", scrollTrigger: { trigger: c, start: "top 92%", end: "top 58%", scrub: lag(0.6) } });
           gsap.fromTo(node, { scale: 0.35, backgroundColor: "#6f56d6" }, { scale: 1, backgroundColor: "#ffffff", duration: 0.7, scrollTrigger: { trigger: c, start: "top 70%", toggleActions: "play none none reverse" } });
         });
       });

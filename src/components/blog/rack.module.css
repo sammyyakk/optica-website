@@ -24,12 +24,14 @@
   --zs: 200px; --ys: 84px; --xs: 26px; --lean: 11deg; --fan: 3.5deg; --away: 70deg; --lift: 14svh; --persp: 1050px;
 }
 @media (max-width: 767px) {
-  :global(.js) .root[data-live="true"] { --zs: 120px; --ys: 52px; --xs: 0px; --lean: 8deg; --fan: 0deg; --away: 62deg; --lift: 9svh; --persp: 800px; }
+  :global(.js) .root[data-live="true"] { --zs: 120px; --ys: 52px; --xs: 0px; --lean: 8deg; --fan: 0deg; --away: -34deg; --lift: 9svh; --persp: 800px; --step: 58svh; }
+  /* slides pass over each other here: solid enough that two titles never show at once */
+  :global(.js) .root[data-live="true"] .face { background: #12062f; }
 }
 
 :global(.js) .root[data-live="true"] .track { height: calc(100svh + (var(--n) - 1) * var(--step, 78svh)); }
 :global(.js) .root[data-live="true"] .stage {
-  position: sticky; top: 0; height: 100svh; overflow: clip;
+  position: sticky; top: 0; height: 100lvh; overflow: clip;
   perspective: var(--persp); perspective-origin: 50% 8%;
 }
 :global(.js) .root[data-live="true"] .deck { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
@@ -49,6 +51,7 @@
   pointer-events: none;
   will-change: transform;
 }
+@media (max-width: 767px) { :global(.js) .root[data-live="true"] .slot { --o: calc(clamp(0, calc((3.5 - max(var(--d), 0)) / 1.2), 1) * clamp(0, calc((var(--d) + 0.5) * 9), 1)); } }
 :global(.js) .root[data-live="true"] .slot[data-front="true"] { pointer-events: auto; }
 .slot:nth-child(even) { --side: -1; }
 
@@ -99,7 +102,7 @@
 .rail button[aria-current="true"] .tick { width: 40px; background: linear-gradient(90deg, var(--color-violet), #fff); box-shadow: 0 0 14px 1px rgb(164 143 245 / 0.9); }
 .rail button:hover .tick { width: 28px; background: rgb(255 255 255 / 0.8); }
 @media (max-width: 767px) {
-  :global(.js) .root[data-live="true"] .rail { right: 0; left: 0; top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); translate: none; flex-direction: row; justify-content: center; align-items: center; }
+  :global(.js) .root[data-live="true"] .rail { right: 0; left: 0; top: auto; bottom: calc(var(--bar) + max(1rem, env(safe-area-inset-bottom))); translate: none; flex-direction: row; justify-content: center; align-items: center; }
   :global(.js) .root[data-live="true"] .rail button { justify-content: center; min-width: 2.5rem; min-height: 2.5rem; }
   .tick { width: 2px; height: 14px; }
   .rail button[aria-current="true"] .tick { width: 2px; height: 30px; background: linear-gradient(180deg, var(--color-violet), #fff); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Pin } from "./Kit";
 
 const TICKS = 30;
@@ -35,7 +35,7 @@ export default function QuizDial({ facts }: { facts: { k: string; v: string }[] 
           clock.textContent = `${String(m).padStart(2, "0")}:${String(Math.floor((min - m) * 60)).padStart(2, "0")}`;
           qn.textContent = `Question ${Math.min(TICKS, Math.floor(s.p * TICKS) + 1)} of ${TICKS}`;
         };
-        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: 0.6 } });
+        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: lag(0.6) } });
         // 0.06 of the track to settle in, then the hand runs, then a short hold on 30:00
         tl.to(s, { p: 1, duration: 1, onUpdate: render }, 0.06);
         ticks.forEach((t, i) => tl.fromTo(t, { opacity: 0.2, attr: { "stroke-width": 2 } }, { opacity: 1, attr: { "stroke-width": 3.2 }, duration: 0.02 }, 0.06 + i / TICKS));
@@ -62,8 +62,8 @@ export default function QuizDial({ facts }: { facts: { k: string; v: string }[] 
   );
 
   return (
-    <section data-cursor="figure" ref={root} aria-label="The quiz in numbers" className="relative md:motion-safe:h-[420svh] motion-safe:h-[360svh]">
-      <div className="sticky top-0 flex h-svh flex-col items-center justify-center gap-4 overflow-hidden pt-[calc(var(--nav-h)-1rem)] md:pt-0 motion-reduce:relative motion-reduce:h-auto motion-reduce:py-16">
+    <section data-cursor="figure" ref={root} aria-label="The quiz in numbers" className="relative md:motion-safe:h-[420svh] motion-safe:h-[250svh]">
+      <div className="sticky top-0 flex h-lvh flex-col items-center justify-center gap-4 overflow-hidden pt-[calc(var(--nav-h)-1rem)] md:pt-0 motion-reduce:relative motion-reduce:h-auto motion-reduce:py-16">
         <div className="wrap grid w-full items-center gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-10">
           <div className="hidden gap-4 md:grid">
             {fact(0)}

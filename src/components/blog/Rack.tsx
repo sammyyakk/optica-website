@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/blog/types";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import PostCover, { PostMeta } from "./PostCover";
 import { ArrowUpRight } from "./Icons";
@@ -88,7 +88,7 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
         const intro = gsap.fromTo(
           deck.current,
           { yPercent: phone ? 10 : 14, rotateX: phone ? 10 : 15, transformOrigin: "50% 100%" },
-          { yPercent: 0, rotateX: 0, ease: "none", scrollTrigger: { trigger: track.current, start: "top 95%", end: "top top", scrub: 0.6 } },
+          { yPercent: 0, rotateX: 0, ease: "none", scrollTrigger: { trigger: track.current, start: "top 95%", end: "top top", scrub: lag(0.6) } },
         );
 
         return () => {

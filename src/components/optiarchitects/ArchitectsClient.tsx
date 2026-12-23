@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties, type ReactNode } from "react";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, DESKTOP_MOTION, lag, PHONE_MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { flow } from "@/lib/motion/flow";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 import { ButtonLink } from "@/components/ui/Button";
@@ -104,7 +105,7 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
+      const setup = (phone: boolean) => {
         const el = root.current!;
         const track = el.querySelector<HTMLElement>("[data-track]")!;
         const rig = el.querySelector<HTMLElement>("[data-rig]")!;
@@ -119,7 +120,7 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
           rig.style.setProperty("--spin", st.spin.toFixed(2));
           slabs.forEach((sl, k) => sl.style.setProperty("--on", lit(st.f, k).toFixed(3)));
           ticks.forEach((t, k) => t.style.setProperty("--on", lit(st.f, k).toFixed(3)));
-          caps.forEach((c, k) => {
+          if (!phone) caps.forEach((c, k) => {
             const d = k - st.f;
             c.style.opacity = String(gsap.utils.clamp(0, 1, 1.9 - Math.abs(d) * 3.4));
             c.style.transform = `translate3d(0,${d * 42}vh,0)`;
@@ -129,7 +130,16 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
         };
         draw();
 
-        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+        const undo = phone
+          ? flow(track, caps, 0.44, (f) => {
+              st.f = f;
+              st.spin = f * 7;
+              draw();
+            })
+          : undefined;
+        if (phone) gsap.to(st, { e: 1, ease: "power2.inOut", onUpdate: draw, scrollTrigger: { trigger: track, start: "top 45%", end: "top -15%", scrub: true } });
+
+        const tl = gsap.timeline({ paused: phone, defaults: { ease: "power2.inOut" } });
         tl.to(st, { e: 1, duration: 1.5, ease: "power3.inOut" }, 0).to(st, { f: 0, duration: 1.3 }, 0.15);
         for (let i = 1; i < N; i++) tl.to(st, { f: i, duration: 1 }, "+=0.7");
         tl.to({}, { duration: 0.8 });
@@ -137,15 +147,20 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
         tl.eventCallback("onUpdate", draw);
 
         const cover = (on: boolean) => document.documentElement.toggleAttribute("data-covered", on);
-        ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", scrub: 0.5, animation: tl, onToggle: (t) => cover(t.isActive) });
+        ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", ...(phone ? {} : { scrub: lag(0.5), animation: tl }), onToggle: (t) => cover(t.isActive) });
         // soft ends while the section arrives and leaves, closed while it is pinned and the page behind it rests
         gsap.fromTo("[data-melt]", { "--in": "30vh" }, { "--in": "0vh", ease: "none", scrollTrigger: { trigger: track, start: "top 30%", end: "top top", scrub: true } });
         gsap.fromTo("[data-melt]", { "--out": "0vh" }, { "--out": "24vh", ease: "none", scrollTrigger: { trigger: track, start: "bottom bottom", end: "bottom 76%", scrub: true } });
 
         // the line under the title carries a highlight as the page opens up
-        gsap.fromTo(el.querySelector("[data-hair]"), { "--p": 0 }, { "--p": 1, ease: "none", scrollTrigger: { trigger: el.querySelector("[data-hero]"), start: "top top", end: "bottom top", scrub: 0.6 } });
-        return () => cover(false);
-      });
+        gsap.fromTo(el.querySelector("[data-hair]"), { "--p": 0 }, { "--p": 1, ease: "none", scrollTrigger: { trigger: el.querySelector("[data-hero]"), start: "top top", end: "bottom top", scrub: lag(0.6) } });
+        return () => {
+          undo?.();
+          cover(false);
+        };
+      };
+      mm.add(PHONE_MOTION, () => setup(true));
+      mm.add(DESKTOP_MOTION, () => setup(false));
       return () => mm.revert();
     },
     { scope: root },
@@ -169,8 +184,8 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
         </div>
       </section>
 
-      <section data-cursor="layer" data-track aria-label="The layers of this website and the people behind each" className="relative motion-safe:h-[640svh]">
-        <div className="sticky top-0 overflow-hidden motion-safe:h-svh motion-reduce:relative">
+      <section data-cursor="layer" data-track aria-label="The layers of this website and the people behind each" className="relative md:motion-safe:h-[640svh]">
+        <div className="sticky top-0 overflow-hidden motion-safe:h-lvh motion-reduce:relative">
           {/* the whole backdrop melts into the page at both ends, so the section has no edge */}
           <div data-melt aria-hidden className="absolute inset-0 [mask:linear-gradient(transparent,#000_var(--in,26%),#000_calc(100%-var(--out,16%)),transparent)]">
             <Interference handleRef={field} className="absolute inset-0 opacity-45" />
@@ -206,11 +221,13 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
             ))}
           </div>
 
-          <ol className="wrap relative h-full motion-reduce:h-auto motion-reduce:space-y-10 motion-reduce:pb-24 motion-reduce:pt-10">
+        </div>
+        <div className="relative motion-safe:-mt-[100lvh] md:motion-safe:pointer-events-none md:motion-safe:sticky md:motion-safe:top-0 md:motion-safe:h-lvh">
+          <ol className="wrap relative h-full max-md:motion-safe:pt-[78svh] motion-reduce:h-auto motion-reduce:space-y-10 motion-reduce:pb-24 motion-reduce:pt-10">
             {layers.map((g) => (
-              <li key={g.id} data-cap className="motion-safe:absolute motion-safe:inset-x-[var(--gutter)] motion-safe:bottom-[3.5svh] md:motion-safe:inset-x-auto md:motion-safe:bottom-auto md:motion-safe:left-[var(--gutter)] md:motion-safe:top-1/2 md:motion-safe:w-[min(34rem,44vw)]">
+              <li key={g.id} data-cap className="pointer-events-auto max-md:motion-safe:min-h-[50svh] md:motion-safe:absolute md:motion-safe:left-[var(--gutter)] md:motion-safe:top-1/2 md:motion-safe:w-[min(34rem,44vw)]">
                 <div className="md:motion-safe:-translate-y-1/2">
-                  <div className="plate lit [--pad:1.25rem] p-(--pad) md:[--pad:2rem]">
+                  <div className="plate lit max-md:bg-ink/85 max-md:bg-none [--pad:1.25rem] p-(--pad) md:[--pad:2rem]">
                     <h2 className="d3 mb-5 md:mb-7">
                       <span className="metal lit">{g.label}</span>
                     </h2>
@@ -234,7 +251,7 @@ export default function ArchitectsClient({ tagline, groups }: { tagline: string;
         </div>
       </section>
 
-      <section className="relative flex min-h-[80svh] items-center py-[16vh]">
+      <section className="relative flex min-h-[80svh] items-center py-[8vh] md:py-[16vh]">
         <div className="wrap flex flex-col gap-12 md:flex-row md:items-end md:justify-between">
           <Type lines={["Built by", "the chapter,", "for the chapter."]} className="d2" share={0.7} />
           <Enter each={0.1} className="flex flex-wrap gap-3">

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { load3d } from "@/components/optics/load";
 import type { Person } from "@/lib/team";
 import Socials from "./Socials";
@@ -69,7 +69,7 @@ export default function CoreStage({ people }: { people: Person[] }) {
         const tl = gsap.timeline();
         for (let i = 1; i < people.length; i++) tl.to(s, { f: i, duration: 1, ease: "power1.inOut" }, "+=0.25");
         tl.to({}, { duration: 0.25 }).eventCallback("onUpdate", () => show(s.f));
-        ScrollTrigger.create({ trigger: root.current, start: "top top", end: "bottom bottom", scrub: 0.5, animation: tl });
+        ScrollTrigger.create({ trigger: root.current, start: "top top", end: "bottom bottom", scrub: lag(0.5), animation: tl });
       });
       return () => mm.revert();
     },
@@ -77,8 +77,8 @@ export default function CoreStage({ people }: { people: Person[] }) {
   );
 
   return (
-    <section data-cursor="focus" ref={root} aria-label="Core team" style={{ "--h": `${people.length * 85 + 60}svh` } as React.CSSProperties} className="relative motion-safe:h-[var(--h)]">
-      <div className="wrap sticky top-0 grid h-svh content-center gap-6 overflow-hidden md:grid-cols-12 md:items-center motion-reduce:hidden">
+    <section data-cursor="focus" ref={root} aria-label="Core team" style={{ "--h": `${people.length * 85 + 60}svh`, "--h-phone": `${people.length * 48 + 60}svh` } as React.CSSProperties} className="relative motion-safe:h-[var(--h-phone)] md:motion-safe:h-[var(--h)]">
+      <div className="wrap sticky top-0 grid h-lvh content-center gap-6 overflow-hidden md:grid-cols-12 md:items-center motion-reduce:hidden">
         <div ref={frame} className="relative mx-auto aspect-[4/5] h-[min(50svh,112vw)] overflow-hidden rounded-[2rem] md:order-2 md:col-span-5 md:mx-0 md:h-[min(78svh,48vw)]">
           {people.map((p, i) => (
             <div key={p.name} data-photo className="absolute inset-0" style={{ opacity: i ? 0 : 1 }}>

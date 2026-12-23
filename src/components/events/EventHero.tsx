@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 import Gem, { type GemHandle } from "@/components/optics/Gem";
@@ -30,7 +30,7 @@ export default function EventHero({ title, cover, cut, label, status, dateLine }
         const wide = matchMedia("(min-width: 768px)").matches;
         const from = wide ? { "--o": 40, "--vt": 15, "--vb": 15, "--r": 8 } : { "--o": 13, "--vt": 13, "--vb": 40, "--r": 6 };
         gsap.set("[data-aperture]", { visibility: "visible" });
-        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current!.querySelector("[data-track]"), start: "top top", end: "bottom bottom", scrub: 0.6 } });
+        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current!.querySelector("[data-track]"), start: "top top", end: "bottom bottom", scrub: lag(0.6) } });
         tl.fromTo(box, from, { "--o": 0, "--vt": 0, "--vb": 0, "--r": 0, ease: "power3.inOut", duration: 1 }, 0)
           .fromTo("[data-img]", { scale: 1.32 }, { scale: 1, duration: 1 }, 0)
           .fromTo("[data-sweep]", { xPercent: -140 }, { xPercent: 460, duration: 0.7, ease: "power2.inOut" }, 0.3)
@@ -49,8 +49,8 @@ export default function EventHero({ title, cover, cut, label, status, dateLine }
 
   return (
     <header ref={root}>
-      <div data-track className="relative motion-safe:h-[250svh]">
-        <div data-stage className="sticky top-0 h-svh overflow-hidden [--o:0] [--r:0] [--vb:0] [--vt:0] motion-reduce:relative motion-reduce:min-h-svh">
+      <div data-track className="relative motion-safe:h-[180svh] md:motion-safe:h-[250svh]">
+        <div data-stage className="sticky top-0 h-lvh overflow-hidden [--o:0] [--r:0] [--vb:0] [--vt:0] motion-reduce:relative motion-reduce:min-h-svh">
           <div data-aperture data-in="" className="absolute inset-0 bg-ink" style={{ clipPath: CLIP }}>
             {cover ? (
               <Image data-img src={cover} alt="" fill priority sizes="100vw" className="object-cover" />
@@ -65,7 +65,7 @@ export default function EventHero({ title, cover, cut, label, status, dateLine }
           <span data-rim aria-hidden className="pointer-events-none absolute inset-y-[calc(var(--vt)*1%)] w-px bg-[linear-gradient(to_bottom,transparent,#fff,var(--color-violet),transparent)] shadow-[0_0_24px_4px_rgb(164_143_245/0.7)] [left:calc(var(--o)*1%)] motion-reduce:hidden" />
           <span data-rim aria-hidden className="pointer-events-none absolute inset-y-[calc(var(--vt)*1%)] w-px bg-[linear-gradient(to_bottom,transparent,#fff,var(--color-pink-soft),transparent)] shadow-[0_0_24px_4px_rgb(255_143_184/0.55)] [right:calc(var(--o)*1%)] motion-reduce:hidden" />
 
-          <div className="wrap relative z-10 flex h-full flex-col pb-[5svh] pt-[calc(var(--nav-h)+2svh)]">
+          <div className="wrap relative z-10 flex h-full flex-col pb-[calc(5svh+var(--bar))] pt-[calc(var(--nav-h)+2svh)]">
             <Link href="/events" className="link-draw inline-flex min-h-11 w-fit items-center gap-2 text-mist hover:text-white">
               <span aria-hidden>←</span> All events
             </Link>

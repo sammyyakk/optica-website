@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import type { BlogPost } from "@/lib/blog/types";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
@@ -127,7 +127,7 @@ export default function BlogPostClient({
         );
         // related cards climb in one after another
         gsap.utils.toArray<HTMLElement>("[data-related]", root.current!).forEach((c) =>
-          gsap.fromTo(c, { y: 80, autoAlpha: 0, rotateX: -14, transformPerspective: 900, transformOrigin: "50% 0%" }, { y: 0, autoAlpha: 1, rotateX: 0, ease: "power2.out", clearProps: "transform", scrollTrigger: { trigger: c, start: "top 100%", end: "top 70%", scrub: 0.6 } }),
+          gsap.fromTo(c, { y: 80, autoAlpha: 0, rotateX: -14, transformPerspective: 900, transformOrigin: "50% 0%" }, { y: 0, autoAlpha: 1, rotateX: 0, ease: "power2.out", clearProps: "transform", scrollTrigger: { trigger: c, start: "top 100%", end: "top 70%", scrub: lag(0.6) } }),
         );
       });
 
@@ -275,7 +275,7 @@ export default function BlogPostClient({
       </section>
 
       {relatedPosts.length > 0 && (
-        <section aria-labelledby="related-h" className="wrap relative py-[14svh]">
+        <section aria-labelledby="related-h" className="wrap relative py-[7svh] md:py-[14svh]">
           <Type id="related-h" lines={["Keep reading"]} className="d2" share={0.8} />
           <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
             {relatedPosts.map((p) => (

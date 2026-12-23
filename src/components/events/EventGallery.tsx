@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
-import { gsap, DESKTOP_MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { gsap, DESKTOP_MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import Lightbox from "./Lightbox";
 
@@ -36,7 +36,7 @@ export default function EventGallery({ images, title }: { images: string[]; titl
         ScrollTrigger.addEventListener("refreshInit", size);
         let off = () => {};
         if (dist() > 0) {
-          const tw = gsap.to(strip, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true } });
+          const tw = gsap.to(strip, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: lag(0.5), invalidateOnRefresh: true } });
           gsap.utils.toArray<HTMLElement>("[data-photo]").forEach((p) => {
             gsap.fromTo(p.querySelector("img"), { xPercent: -7, scale: 1.2 }, { xPercent: 7, ease: "none", scrollTrigger: { trigger: p, containerAnimation: tw, start: "left right", end: "right left", scrub: true } });
           });
@@ -61,7 +61,7 @@ export default function EventGallery({ images, title }: { images: string[]; titl
       });
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray<HTMLElement>("[data-photo]").forEach((p) => {
-          gsap.fromTo(p, { clipPath: "inset(0 0 100% 0)", y: 40 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", scrollTrigger: { trigger: p, start: "top 92%", end: "top 55%", scrub: 0.6 } });
+          gsap.fromTo(p, { clipPath: "inset(0 0 100% 0)", y: 40 }, { clipPath: "inset(0 0 0% 0)", y: 0, ease: "none", scrollTrigger: { trigger: p, start: "top 92%", end: "top 55%", scrub: lag(0.6) } });
           gsap.fromTo(p.querySelector("img"), { yPercent: -9, scale: 1.18 }, { yPercent: 9, ease: "none", scrollTrigger: { trigger: p, start: "top bottom", end: "bottom top", scrub: true } });
         });
       });
@@ -71,7 +71,7 @@ export default function EventGallery({ images, title }: { images: string[]; titl
   );
 
   return (
-    <section ref={root} aria-labelledby="gallery-h" className="relative py-[14vh] md:py-0">
+    <section ref={root} aria-labelledby="gallery-h" className="relative py-[7vh] md:py-[14vh] md:py-0">
       <div className="md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-center md:overflow-hidden">
         <div className="wrap flex items-end justify-between gap-6 md:mb-[5svh]">
           <Type id="gallery-h" lines={["From the day"]} className="d2" share={0.6} />

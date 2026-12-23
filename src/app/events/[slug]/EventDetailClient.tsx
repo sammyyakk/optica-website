@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useSyncExternalStore } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 import EventHero from "@/components/events/EventHero";
@@ -51,10 +51,10 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
       mm.add(MOTION, () => {
         // a rail of light runs down the highlights; each stands up as it reaches them
         const rail = root.current!.querySelector<HTMLElement>("[data-rail]");
-        if (rail) gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: rail.parentElement, start: "top 70%", end: "bottom 60%", scrub: 0.5 } });
+        if (rail) gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: rail.parentElement, start: "top 70%", end: "bottom 60%", scrub: lag(0.5) } });
         gsap.utils.toArray<HTMLElement>("[data-hl]").forEach((li) => {
           gsap.fromTo(li.querySelector("[data-pin]"), { scale: 0.3, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: li, start: "top 72%", toggleActions: "play none none reverse" } });
-          gsap.fromTo(li.querySelector("[data-text]"), { x: 36, opacity: 0.12 }, { x: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: li, start: "top 88%", end: "top 60%", scrub: 0.5 } });
+          gsap.fromTo(li.querySelector("[data-text]"), { x: 36, opacity: 0.12 }, { x: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: li, start: "top 88%", end: "top 60%", scrub: lag(0.5) } });
         });
       });
       return () => mm.revert();
@@ -80,14 +80,14 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
         </Enter>
       </section>
 
-      <section className="wrap relative grid gap-16 py-[16vh] lg:grid-cols-[1fr_24rem] lg:gap-24">
+      <section className="wrap relative grid gap-16 py-[8vh] md:py-[16vh] lg:grid-cols-[1fr_24rem] lg:gap-24">
         <div>
           <Type lines={["What it is"]} className="d2" share={0.55} />
           <Enter how="rise">
             <p className="lede mt-10 max-w-[60ch] whitespace-pre-line">{event.description}</p>
           </Enter>
           {highlights.length > 0 && (
-            <div className="mt-[14vh]">
+            <div className="mt-[7vh] md:mt-[14vh]">
               <Type lines={["What stood out"]} className="d2" share={0.6} />
               <ol className="relative mt-12 grid gap-9 pl-9 md:gap-11 md:pl-14">
                 <span aria-hidden className="absolute bottom-3 left-[0.45rem] top-3 w-px bg-line md:left-[0.7rem]">
@@ -129,7 +129,7 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
       {gallery.length > 0 && <EventGallery images={gallery} title={event.title} />}
 
       {event.organizers && event.organizers.length > 0 && (
-        <section className="wrap relative py-[16vh]">
+        <section className="wrap relative py-[8vh] md:py-[16vh]">
           <Type lines={["Run by"]} className="d2" share={0.5} />
           <Enter as="ul" how="rise" each={0.1} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {event.organizers.map((o, i) => (
@@ -154,7 +154,7 @@ export default function EventDetailClient({ event, relatedEvents }: { event: Eve
       )}
 
       {relatedEvents.length > 0 && (
-        <section className="wrap relative py-[16vh]">
+        <section className="wrap relative py-[8vh] md:py-[16vh]">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Type lines={["Related events"]} className="d2" share={0.7} />
             <Link href="/events" className="link-draw inline-flex min-h-11 items-center">

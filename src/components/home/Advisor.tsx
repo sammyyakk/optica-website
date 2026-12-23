@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
 
@@ -15,7 +15,7 @@ export default function Advisor() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: "[data-portrait]", start: "top 88%", end: "top 12%", scrub: 0.6 } });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: "[data-portrait]", start: "top 88%", end: "top 12%", scrub: lag(0.6) } });
         tl.fromTo("[data-slat]", { scaleX: 0.04 }, { scaleX: 1.02, ease: "power2.inOut", stagger: 0.03 }, 0).fromTo("[data-slat] > div", { xPercent: (i) => (i % 2 ? 6 : -6) }, { xPercent: 0, ease: "power2.out", stagger: 0.03 }, 0)
           // the whole photograph settles over the slats, so no seam is left
           .fromTo("[data-whole]", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" });
@@ -25,7 +25,7 @@ export default function Advisor() {
     { scope: root },
   );
   return (
-    <section ref={root} className="relative overflow-hidden py-[18vh]">
+    <section ref={root} className="relative overflow-hidden py-[9vh] md:py-[18vh]">
       <div className="wrap grid gap-14 md:grid-cols-12 md:items-end">
         <div data-portrait role="img" aria-label="Dr. Yugnanda Puri, faculty advisor of BVP Optica" className="relative aspect-[4/5] overflow-hidden rounded-[24px] md:col-span-5 md:rounded-[30px]">
           {Array.from({ length: SLATS }, (_, i) => (

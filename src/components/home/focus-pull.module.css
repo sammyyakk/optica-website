@@ -1,6 +1,6 @@
 /* every word is set as large as the screen lets it be, up to one shared limit */
 .word {
-  position: absolute; inset: 0 0 8.5rem; display: grid; place-items: center; text-align: center; will-change: transform;
+  position: absolute; inset: 0 0 calc(8.5rem + var(--bar)); display: grid; place-items: center; text-align: center; will-change: transform;
   font-family: var(--font-display); font-stretch: 108%; font-weight: 560; line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap;
   font-size: min(38vw, 30svh, calc((100vw - 2 * var(--gutter)) / (var(--slim) * 0.64)));
 }
@@ -16,7 +16,7 @@
 
 /* the focus ring: a circle far wider than the screen, of which only the crown shows */
 /* ticks and names fade towards the end of the section, along with the glass */
-.base { position: absolute; inset: auto 0 0; height: 10.5rem; -webkit-mask: linear-gradient(to top, transparent, #000 3.6rem); mask: linear-gradient(to top, transparent, #000 3.6rem); }
+.base { position: absolute; inset: auto 0 var(--bar); height: 10.5rem; -webkit-mask: linear-gradient(to top, transparent, #000 3.6rem); mask: linear-gradient(to top, transparent, #000 3.6rem); }
 .dial { --r: 34rem; position: absolute; left: 50%; top: calc(100% - 7.4rem); }
 @media (min-width: 768px) { .dial { --r: 58rem; top: calc(100% - 8.2rem); } }
 .dial .lens { position: absolute; left: calc(var(--r) * -1); top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; }

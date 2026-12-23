@@ -67,8 +67,8 @@ export default function Hero() {
   );
 
   return (
-    <section data-cursor="ring" ref={root} className="relative motion-safe:h-[420svh]">
-      <div className="sticky top-0 h-svh overflow-hidden">
+    <section data-cursor="ring" ref={root} className="relative motion-safe:h-[260svh] md:motion-safe:h-[420svh]">
+      <div className="sticky top-0 h-lvh overflow-hidden">
         <h1 className="sr-only">BVP Optica, formerly OSA</h1>
         <div ref={host} aria-hidden className="absolute inset-0" />
         {flat && <Logo stacked className="absolute left-1/2 top-[42%] w-[min(86vw,46rem)] -translate-x-1/2 -translate-y-1/2" />}
@@ -79,7 +79,7 @@ export default function Hero() {
             </span>
           ))}
         </p>
-        <div data-cta className="wrap absolute inset-x-0 bottom-[8svh] flex flex-col items-center gap-6 text-center">
+        <div data-cta className="wrap absolute inset-x-0 bottom-[calc(8svh+var(--bar))] flex flex-col items-center gap-6 text-center">
           <p className="max-w-[44ch] text-balance text-[clamp(1.05rem,1.4vw,1.4rem)] font-medium leading-snug">AI, ML, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT and optics, all in one student chapter.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <ButtonLink href={JOIN_URL}>Join us</ButtonLink>

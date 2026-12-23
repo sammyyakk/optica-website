@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import Gem, { type GemHandle } from "@/components/optics/Gem";
 import Interference, { type InterferenceHandle } from "@/components/optics/Interference";
 import type { CutName } from "@/components/optics/cuts";
@@ -15,7 +15,7 @@ export function GemBackdrop({ cut }: { cut: CutName }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const s = { t: 0 };
-        gsap.to(s, { t: 1, ease: "none", onUpdate: () => gem.current?.turn(s.t * 4, Math.sin(s.t * Math.PI) * 0.4), scrollTrigger: { trigger: box.current!.parentElement, start: "top top", end: "bottom top", scrub: 0.6 } });
+        gsap.to(s, { t: 1, ease: "none", onUpdate: () => gem.current?.turn(s.t * 4, Math.sin(s.t * Math.PI) * 0.4), scrollTrigger: { trigger: box.current!.parentElement, start: "top top", end: "bottom top", scrub: lag(0.6) } });
       });
       return () => mm.revert();
     },
@@ -23,7 +23,7 @@ export function GemBackdrop({ cut }: { cut: CutName }) {
   );
   return (
     <div ref={box} aria-hidden className="pointer-events-none absolute inset-0">
-      <Gem cuts={[cut]} handleRef={gem} className="absolute -right-[22vw] top-[10svh] size-[min(120vw,84svh)] md:-right-[6vw] md:top-[6svh]" />
+      <Gem cuts={[cut]} handleRef={gem} className="absolute -right-[10vw] top-[8svh] size-[min(60vw,34svh)] md:-right-[6vw] md:top-[6svh] md:size-[min(120vw,84svh)]" />
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function LightBackdrop({ mode = 3 }: { mode?: number }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const s = { m: mode };
-        gsap.to(s, { m: mode + 1, ease: "none", onUpdate: () => field.current?.mode(s.m), scrollTrigger: { trigger: box.current!.parentElement, start: "top top", end: "bottom top", scrub: 0.6 } });
+        gsap.to(s, { m: mode + 1, ease: "none", onUpdate: () => field.current?.mode(s.m), scrollTrigger: { trigger: box.current!.parentElement, start: "top top", end: "bottom top", scrub: lag(0.6) } });
       });
       return () => mm.revert();
     },
