@@ -1,10 +1,13 @@
 import { HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget } from "three";
 import { gsap } from "@/lib/motion/gsap";
+import { keepPace, pace, paced } from "./pace";
+import { warm } from "./warm";
 
 /**
  * Folded dichroic film behind every page. Soft by nature, so it is drawn at a
  * third of the resolution, thirty times a second, a little taller than the
- * screen; frames in between slide the last drawing along with the page. Alpha carries the fold height;
+ * screen; frames in between slide the last drawing along with the page. The canvas
+ * rides in the page too, so while scrolling it need not be redrawn for every frame. Alpha carries the fold height;
  * the glass pass turns that into fine contour lines at full resolution.
  */
 const FILM = /* glsl */ `
@@ -70,7 +73,7 @@ float contour(float h, float w){ float x = h*17.0; float f = abs(fract(x)-0.5); 
 vec3 under(vec2 p, float w, float lines){ vec4 t = raw(p); return t.rgb + vec3(0.40,0.31,0.86)*contour(t.a,w)*lines*(0.25+2.4*dot(t.rgb,vec3(0.5))); }
 void main(){
   vec2 p = gl_FragCoord.xy;
-  float hw = max(length(vec2(raw(p+vec2(1.5,0.0)).a-raw(p-vec2(1.5,0.0)).a, raw(p+vec2(0.0,1.5)).a-raw(p-vec2(0.0,1.5)).a))/3.0, 1e-5);
+  float fh = raw(p).a, hw = max(length(vec2(dFdx(fh),dFdy(fh))), 1e-5);
   vec3 c = under(p,hw,0.42);
   vec2 v = p/uRes-0.5;
 #ifdef PLATES
@@ -122,7 +125,6 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
       const renderer = new WebGLRenderer({ antialias: false, depth: false, stencil: false, alpha: false });
   renderer.autoClear = false;
   const html = document.documentElement;
-  html.setAttribute("data-glass", "");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const vertexShader = "void main(){gl_Position=vec4(position.xy,0.,1.);}";
@@ -164,11 +166,15 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
   let spare = 0; // film drawn beyond the canvas, above and below
   let tall = 1;
   let filmTop = 0;
-  let ratio = Math.min(devicePixelRatio, mouse ? 1.25 : 1.5);
+  let ratio = 1;
+  let level = 0;
+  let ready = false;
   const size = () => {
     W = document.documentElement.clientWidth;
     // the canvas rides in the page, so on touch it overhangs to cover scrolling that outruns a frame
-    over = mouse ? 60 : Math.round(innerHeight * 0.3);
+    over = Math.round(innerHeight * (mouse ? 0.2 : 0.3));
+    level = pace.level;
+    ratio = Math.min(devicePixelRatio, paced(mouse ? [1.25, 1, 0.8, 0.66] : [1.5, 1.25, 1, 0.8]));
     H = innerHeight + over * 2;
     spare = Math.round(innerHeight * 0.3);
     tall = H + spare * 2;
@@ -180,14 +186,27 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
     u.uRes.value.set(film.width, film.height);
     u.uHalf.value = W / innerHeight;
     u.uAt.value.y = (tall * 2) / innerHeight;
-    tick(performance.now() / 1000, 1000, true);
+    tick(true);
   };
   const target = new Vector2(0.2, 0.3);
   const lamp = { x: innerWidth * 0.7, y: innerHeight * 0.25 };
   let filmAt = 0;
   let prevY = scrollY;
-  let slow = 0;
   let idle = 0;
+  let drawnAt = 0;
+  let drawnY = 0;
+  // where each plate stood in the page when it was last drawn, to tell the ones that move by themselves
+  const stood = new WeakMap<HTMLElement, number>();
+  const wanders = () => {
+    let any = false;
+    live.forEach((e) => {
+      const was = stood.get(e);
+      if (any || was === undefined) return;
+      const b = e.getBoundingClientRect();
+      any = b.top < innerHeight && b.bottom > 0 && Math.abs(b.top + scrollY - was) > 0.6;
+    });
+    return any;
+  };
 
   let areas: number[][] = [];
   let boxes: number[][] = [];
@@ -203,6 +222,7 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
       const h = e.offsetHeight;
       if (w < 90 || h < 48) return;
       const b = e.getBoundingClientRect();
+      stood.set(e, b.top + scrollY);
       if (b.bottom < top - 80 || b.top > top + H + 80 || !b.width) return;
       // the canvas knows nothing of overflow: a plate with data-fade melts away before the end of its section
       const end = "fade" in e.dataset ? e.closest("section")!.getBoundingClientRect().bottom : Infinity;
@@ -240,14 +260,22 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
     }
   };
 
-  function tick(_t: number, dt: number, force = false) {
-    if (document.hidden || (!force && (html.hasAttribute("data-covered") || html.hasAttribute("data-lens") || html.hasAttribute("data-room")))) return;
+  function tick(force = false) {
+    if (!ready || document.hidden || (!force && (html.hasAttribute("data-covered") || html.hasAttribute("data-lens") || html.hasAttribute("data-room")))) return;
     const now = performance.now();
     const y = scrollY;
     const moved = y !== prevY;
     idle = moved ? 0 : idle + 1;
     // at rest thirty frames a second is plenty; while scrolling the glass must stay glued to its text
     if (!force && idle > 12 && now - filmAt < 30) return;
+    // the last drawing travels with the page and reaches past both ends of the screen, so it can stand in for a frame or two
+    if (!force && moved && now - drawnAt < paced([12, 24, 30, 36]) && Math.abs(y - drawnY) < over * 0.6 && !wanders()) {
+      prevY = y;
+      return;
+    }
+    if (level !== pace.level && !force) return size();
+    drawnAt = now;
+    drawnY = y;
     const top = -over;
     canvas.style.transform = `translate3d(0,${y + top}px,0)`;
     const slid = y + top - spare - filmTop;
@@ -292,14 +320,6 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
       }
       renderer.setScissorTest(false);
     }
-    if (moved && !force) {
-      slow = dt > 19 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 14 && ratio > 0.75) {
-        ratio = Math.max(0.75, ratio * 0.8);
-        slow = 0;
-        size();
-      }
-    }
   }
   const move = (e: PointerEvent) => e.pointerType === "mouse" && target.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   let lastW = 0;
@@ -307,16 +327,24 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
     // phone toolbars resize the window constantly; only a real change is worth a new buffer
     if (!mouse && innerWidth === lastW) return;
     lastW = innerWidth;
-    size();
+    if (ready) size();
   };
-  size();
-  const run = (t: number, dt: number) => tick(t, dt);
-  const onScroll = () => tick(0, 16, true);
+  keepPace(renderer);
+  let gone = false;
+  warm(renderer, [[silk, film], [bare, null], [glass, null]]).then(() => {
+    if (gone) return;
+    ready = true;
+    html.setAttribute("data-glass", "");
+    size();
+  });
+  const run = () => tick();
+  const onScroll = () => tick(true);
   if (still) window.addEventListener("scroll", onScroll, { passive: true });
   else gsap.ticker.add(run);
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", move, { passive: true });
   return () => {
+    gone = true;
     gsap.ticker.remove(run);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", resize);

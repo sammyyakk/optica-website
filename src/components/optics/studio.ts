@@ -1,3 +1,4 @@
+import { warm } from "./warm";
 import { BackSide, CubeCamera, HalfFloatType, LinearFilter, Mesh, Scene, ShaderMaterial, SphereGeometry, WebGLCubeRenderTarget, type WebGLRenderer } from "three";
 
 /** The dark photo studio every piece of glass on the site reflects: softbox, strips, a rose kicker, violet backdrop. */
@@ -26,13 +27,18 @@ void main(){
   gl_FragColor = vec4(c,1.0);
 }`;
 
+/** The picture is there once `ready` resolves. */
 export function bakeStudio(renderer: WebGLRenderer, size = 256) {
   const target = new WebGLCubeRenderTarget(size, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false });
   const dome = new Mesh(new SphereGeometry(10, 48, 32), new ShaderMaterial({ side: BackSide, depthTest: false, depthWrite: false, toneMapped: false, fragmentShader: FRAG, vertexShader: "varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }" }));
   const scene = new Scene();
   scene.add(dome);
-  new CubeCamera(0.1, 20, target).update(renderer, scene);
-  dome.geometry.dispose();
-  dome.material.dispose();
-  return target;
+  let gone = false;
+  target.addEventListener("dispose", () => (gone = true));
+  const ready = warm(renderer, [[dome.material, target]]).then(() => {
+    if (!gone) new CubeCamera(0.1, 20, target).update(renderer, scene);
+    dome.geometry.dispose();
+    dome.material.dispose();
+  });
+  return Object.assign(target, { ready });
 }

@@ -7,8 +7,9 @@
 .word > span { grid-area: 1 / 1; padding: 0.12em 0.16em 0.2em; margin: 0; will-change: transform, opacity; }
 .line { display: block; }
 .join { display: block; }
-.violet { color: #7a58ff; filter: blur(0.075em); }
-.pink { color: #ff3f86; filter: blur(0.075em); mix-blend-mode: screen; }
+/* the blur is a shadow, painted once with the word; a filter would be worked out again for every frame */
+.violet { color: transparent; text-shadow: 0 0 0.15em #7a58ff; }
+.pink { color: transparent; text-shadow: 0 0 0.15em #ff3f86; }
 @media (min-width: 768px) {
   .word { inset-block-end: 9rem; font-size: min(21vw, 38svh, calc((100vw - 2 * var(--gutter)) / (var(--wide) * 0.64))); }
   .join { display: inline; }

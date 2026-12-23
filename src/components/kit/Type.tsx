@@ -62,7 +62,18 @@ export function Type({
           ),
         );
         // the reflection slides along the metal as the line crosses the screen
-        gsap.fromTo(el, { "--sheen": -0.55 }, { "--sheen": 0.55, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: lag(0.6) } });
+        // every step repaints all the letters, so it takes a step only when there is one to see
+        const sheen = { v: -0.55 };
+        let put = NaN;
+        let at = 0;
+        const slide = () => {
+          const t = performance.now();
+          if (Math.abs(sheen.v - put) < 0.012 || (t - at < 48 && Math.abs(sheen.v - put) < 0.12)) return;
+          at = t;
+          el.style.setProperty("--sheen", (put = sheen.v).toFixed(3));
+        };
+        gsap.fromTo(sheen, { v: -0.55 }, { v: 0.55, ease: "none", onUpdate: slide, scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: lag(0.6) } });
+        el.style.setProperty("--sheen", "-0.55");
         if (now) cancel = whenRevealed(() => tl.play());
         else gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%", once: true, onEnter: () => tl.play() } });
         return () => cancel();
@@ -83,7 +94,10 @@ export function Type({
           };
           const move = (e: PointerEvent) => {
             if (!settled) return;
-            if (!boxes.length) enter();
+            if (!boxes.length) {
+              enter();
+              el.toggleAttribute("data-near", true);
+            }
             const r = reach();
             boxes.forEach((row, i) => {
               row.forEach((b, j) => {
@@ -99,6 +113,7 @@ export function Type({
           };
           const leave = () => {
             boxes = [];
+            el.removeAttribute("data-near");
             all.forEach((c) => c.style.removeProperty("--cy"));
             if (settled) setters.flat().forEach((s) => s(base));
           };

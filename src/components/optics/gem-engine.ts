@@ -1,5 +1,7 @@
 import { Euler, LinearFilter, Matrix3, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 import { bakeStudio } from "./studio";
+import { keepPace, pace, paced } from "./pace";
+import { warm } from "./warm";
 import { SLOTS, sequence, type CutName } from "./cuts";
 
 /**
@@ -204,6 +206,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
     let raf = 0;
     let last = 0;
     let visible = false;
+    let ready = false;
 
     let fresh = true;
     let frame = 0;
@@ -213,10 +216,11 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       renderer.setRenderTarget(to);
       renderer.render(scene, camera);
     };
+    const cap = () => (still ? HIGH : paced([HIGH, 1300, 900, 700]));
     const trace = () => {
       const w = Math.max(el.clientWidth, 1);
       const h = Math.max(el.clientHeight, 1);
-      side = Math.min(still ? Math.max(quality.side, 1400) : quality.side, most);
+      side = Math.min(still ? Math.max(quality.side, 1400) : quality.side, most, cap());
       const k = side / Math.max(w, h);
       uniforms.uRes.value.set(Math.round(w * k), Math.round(h * k));
       for (const t of [now0, past, next]) t.setSize(uniforms.uRes.value.x, uniforms.uRes.value.y);
@@ -231,7 +235,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       trace();
     };
     const tune = (t: number, dt: number) => {
-      if (side !== Math.min(quality.side, most)) trace(); // another stone has learnt something
+      if (side !== Math.min(quality.side, most, cap())) trace(); // another stone has learnt something
       slow = dt > 19 ? slow + 1 : Math.max(0, slow - 0.5);
       sum += dt;
       const full = ++count >= 40;
@@ -253,8 +257,8 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       // a limit found under a passing load is worth testing again after a while
       if (t - tried > 40000) quality.ceiling = Math.min(HIGH, quality.ceiling * 1.25);
       calm = mean < Math.min(18.4, Math.max(best * 1.1, 15.5)) ? calm + 1 : 0;
-      const up = Math.min(side * 1.22, quality.ceiling, most);
-      if (calm < 2) return;
+      const up = Math.min(side * 1.22, quality.ceiling, most, cap());
+      if (calm < 2 || pace.scrolling) return;
       if (up < side * 1.04) {
         if (side >= most * 0.96 && calm > 3) quality.smooth = true;
         return;
@@ -266,6 +270,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       trace();
     };
     const draw = () => {
+      if (!ready) return;
       euler.set(tilt + now.x + now.py * 0.35, spin + now.y + now.px * 0.6, 0.08);
       uniforms.uR.value.setFromMatrix4(m4.makeRotationFromEuler(euler));
       const j = JITTER[frame++ % JITTER.length];
@@ -294,7 +299,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       const k = 1 - Math.exp(-dt / 130);
       for (const a of ["x", "y", "px", "py"] as const) now[a] += (want[a] - now[a]) * k;
       if (t > from) tune(t, dt);
-      if (t - drawn < (quality.smooth ? 13 : 26)) return;
+      if (t - drawn < (pace.scrolling && pace.level ? 32 : quality.smooth ? 13 : 26)) return;
       drawn = t;
       draw();
     };
@@ -305,6 +310,11 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       slow = sum = count = 0;
       if (visible && !still && !document.hidden) raf = requestAnimationFrame(loop);
     };
+    keepPace(renderer);
+    Promise.all([env.ready, warm(renderer, [[material, now0], [resolve, now0], [copy, null]])]).then(() => {
+      ready = true;
+      settle();
+    });
     const ro = new ResizeObserver(() => {
       size();
       settle();
@@ -347,6 +357,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
           want.x = x;
         },
         dispose() {
+      ready = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

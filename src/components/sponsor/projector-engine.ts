@@ -1,5 +1,7 @@
 import { CanvasTexture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 import { gsap } from "@/lib/motion/gsap";
+import { keepPace, pace, paced } from "@/components/optics/pace";
+import { warm } from "@/components/optics/warm";
 
 const VERT = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }";
 
@@ -103,7 +105,10 @@ export function mountProjector(el: HTMLElement, first: string) {
     lines.forEach((l, i) => ctx.fillText(l, w / 2, h * 0.41 + (i - (lines.length - 1) / 2) * size * 0.95));
     mask.needsUpdate = true;
   };
+  let ready = false;
+  let level = 0;
   const render = () => {
+    if (!ready) return;
     quad.material = cast;
     renderer.setRenderTarget(rays);
     renderer.render(scene, camera);
@@ -119,7 +124,8 @@ export function mountProjector(el: HTMLElement, first: string) {
   let steered = 0;
   const loop = (t: number) => {
     raf = requestAnimationFrame(loop);
-    if (last && t - last < 24) return;
+    if (last && t - last < paced([24, 28, 32, 40])) return;
+    if (level !== pace.level) size();
     const dt = Math.min(t - (last || t), 60) / 1000;
     last = t;
     u.uTime.value += dt;
@@ -139,14 +145,17 @@ export function mountProjector(el: HTMLElement, first: string) {
     return gsap.to(u.uPower, { keyframes: [{ value: 0.7, duration: 0.06 }, { value: 0.12, duration: 0.09 }, { value: 1.5, duration: 0.12 }, { value: 1, duration: 0.9 }], ease: "power2.out" });
   };
 
-  const ro = new ResizeObserver(() => {
+  const size = () => {
+    level = pace.level;
     const w = el.clientWidth;
     const h = el.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    const ratio = Math.min(devicePixelRatio, paced([1.5, 1, 0.85, 0.7]));
+    const soft = paced([0.5, 0.4, 0.32, 0.26]);
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     u.uRes.value.set(w, h);
-    rays.setSize(Math.round(w * 0.5), Math.round(h * 0.5));
+    rays.setSize(Math.round(w * soft), Math.round(h * soft));
     const k = Math.min(devicePixelRatio, 1.5, 2048 / w);
     art.width = Math.round(w * k);
     art.height = Math.round(h * k);
@@ -157,7 +166,13 @@ export function mountProjector(el: HTMLElement, first: string) {
     u.uMask.value = mask;
     cut();
     render();
+  };
+  keepPace(renderer);
+  warm(renderer, [[cast, rays], [show, null]]).then(() => {
+    ready = true;
+    render();
   });
+  const ro = new ResizeObserver(size);
   ro.observe(el);
   let struck = false;
   const io = new IntersectionObserver(([e]) => {
@@ -198,6 +213,7 @@ export function mountProjector(el: HTMLElement, first: string) {
       } else gsap.to(u.uPower, { value: 0, duration: 0.35, ease: "power2.in", onComplete: () => { swap(); strike(); } });
     },
     dispose() {
+      ready = false;
       cancelAnimationFrame(raf);
       gsap.killTweensOf(u.uPower);
       ro.disconnect();

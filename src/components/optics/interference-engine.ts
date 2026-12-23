@@ -1,4 +1,6 @@
 import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer } from "three";
+import { keepPace, pace, paced } from "./pace";
+import { warm } from "./warm";
 
 /**
  * Six textbook light patterns, computed rather than drawn. `mode` runs 0 to 5
@@ -71,11 +73,14 @@ export function mountInterference(el: HTMLElement, mode: number) {
     let visible = false;
     let raf = 0;
     let last = 0;
+    let level = 0;
+    let ready = false;
     const target = new Vector2();
-    const render = () => renderer.render(scene, camera);
+    const render = () => ready && renderer.render(scene, camera);
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
       if (last && t - last < 30) return;
+      if (level !== pace.level) size();
       uniforms.uTime.value += Math.min(t - (last || t), 60) / 1000;
       last = t;
       uniforms.uPoint.value.lerp(target, 0.05);
@@ -86,13 +91,20 @@ export function mountInterference(el: HTMLElement, mode: number) {
       last = 0;
       if (visible && !still && !document.hidden) raf = requestAnimationFrame(loop);
     };
-    const ro = new ResizeObserver(() => {
-      renderer.setPixelRatio(0.45);
+    const size = () => {
+      level = pace.level;
+      renderer.setPixelRatio(paced([0.45, 0.4, 0.34, 0.28]));
       renderer.setSize(el.clientWidth, el.clientHeight, false);
       renderer.getDrawingBufferSize(uniforms.uRes.value);
       render();
-    });
+    };
+    keepPace(renderer);
+    const ro = new ResizeObserver(size);
     ro.observe(el);
+    warm(renderer, [[material, null]]).then(() => {
+      ready = true;
+      render();
+    });
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       sync();
@@ -107,6 +119,7 @@ export function mountInterference(el: HTMLElement, mode: number) {
         if (still) render();
       },
       dispose() {
+      ready = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

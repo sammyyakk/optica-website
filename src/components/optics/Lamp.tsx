@@ -23,14 +23,19 @@ export default function Lamp() {
     const to = { ...at };
     let raf = 0;
     let lastY = -1;
+    let at0 = 0;
     const told = new WeakMap<HTMLElement, string>();
-    const tick = () => {
+    const tick = (now: number) => {
+      // each answer repaints text, so the lamp moves some thirty times a second, not with every frame
+      if (now - at0 < 30) return void (raf = requestAnimationFrame(tick));
+      const k = 1 - Math.exp(-Math.min(now - at0, 60) / 110);
+      at0 = now;
       if (!mouse) {
         to.x = innerWidth * (0.5 + 0.7 * Math.sin(scrollY / 260));
         to.y = innerHeight * (0.45 + 0.25 * Math.cos(scrollY / 410));
       }
-      at.x += (to.x - at.x) * 0.14;
-      at.y += (to.y - at.y) * 0.14;
+      at.x += (to.x - at.x) * k;
+      at.y += (to.y - at.y) * k;
       const moving = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.4 || scrollY !== lastY;
       lastY = scrollY;
       // the liquid glass lights its own plates

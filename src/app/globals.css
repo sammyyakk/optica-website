@@ -89,9 +89,14 @@ p { text-wrap: pretty; }
   .type-ch {
     padding: 0.08em 0 0.22em; margin: -0.08em 0 -0.22em;
     color: transparent; -webkit-background-clip: text; background-clip: text;
-    background-image:
-      radial-gradient(circle at var(--cx, 50%) var(--cy, -200%), #fff 0, rgb(255 255 255 / 0.85) 0.35em, rgb(255 143 184 / 0.75) 0.8em, transparent 1.7em),
-      linear-gradient(104deg, #fff 0%, #d9d0ff 14%, #8f78ee 27%, #efeaff 34%, #ffffff 41%, #a48ff5 55%, #f29abf 63%, #fff 69%, #b9a9fa 84%, #fff 100%);
+    --metal: linear-gradient(104deg, #fff 0%, #d9d0ff 14%, #8f78ee 27%, #efeaff 34%, #ffffff 41%, #a48ff5 55%, #f29abf 63%, #fff 69%, #b9a9fa 84%, #fff 100%);
+    background-image: var(--metal);
+    background-size: calc(var(--len) * 118%) 100%;
+    background-position: calc((var(--at) / var(--len) + var(--sheen, 0)) * 100%) 0;
+  }
+  /* the glint under the pointer: a second layer on every letter, so only there while a pointer is */
+  .type[data-near] .type-ch {
+    background-image: radial-gradient(circle at var(--cx, 50%) var(--cy, -200%), #fff 0, rgb(255 255 255 / 0.85) 0.35em, rgb(255 143 184 / 0.75) 0.8em, transparent 1.7em), var(--metal);
     background-size: 100% 100%, calc(var(--len) * 118%) 100%;
     background-position: 0 0, calc((var(--at) / var(--len) + var(--sheen, 0)) * 100%) 0;
   }

@@ -37,7 +37,8 @@ export default function FocusPull() {
           words.forEach((w, k) => {
             const d = f - k;
             const a = Math.abs(d);
-            const on = a < 0.5; // never two words at once
+            // only one ever shows; the next is painted ahead, unseen, so it does not have to be on the frame it appears
+            const on = a < 1.3;
             if (on !== w.on) w.el.style.visibility = (w.on = on) ? "visible" : "hidden";
             if (!on) return;
             w.el.style.transform = `scale(${(1 + d * 0.36).toFixed(4)})`;

@@ -1,6 +1,8 @@
 import { HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 import { gsap } from "@/lib/motion/gsap";
 import { bakeStudio } from "@/components/optics/studio";
+import { keepPace, pace, paced } from "@/components/optics/pace";
+import { warm } from "@/components/optics/warm";
 import { whenRevealed } from "@/components/transition/state";
 import { BARREL, COPY } from "./shaders";
 import { buildLetters } from "./letters";
@@ -41,7 +43,9 @@ export function mountLens(el: HTMLElement) {
 
   const s = { want: 0, p: 0, t: still ? 9 : 0, in: still ? 1 : 0 };
   const point = new Vector2();
-  let detail = 0.7; // resolution of the barrel alone; the letters always draw at full size
+  let level = 0;
+  let ready = false;
+  let drawn = 0;
   let short = 1;
   let unit = 0.003;
   let top = 0.16;
@@ -50,7 +54,10 @@ export function mountLens(el: HTMLElement) {
     const h = el.clientHeight;
     if (!w || !h) return;
     short = Math.min(w, h);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    level = pace.level;
+    // resolution of the barrel alone; the letters always draw at full size
+    const detail = paced([0.7, 0.55, 0.45, 0.36]);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, paced([1.75, 1.5, 1.25, 1])));
     renderer.setSize(w, h, false);
     renderer.getDrawingBufferSize(copy.uRes.value);
     target.setSize(Math.round(w * detail), Math.round(h * detail));
@@ -62,6 +69,7 @@ export function mountLens(el: HTMLElement) {
     top = 0.05;
   };
   function draw(dt: number) {
+    if (!ready) return;
     const { p } = (s.p += (s.want - s.p) * (still ? 1 : 1 - Math.exp(-dt / 90)), s);
     u.uTime.value += dt / 1000;
     u.uPoint.value.lerp(point, 1 - Math.exp(-dt / 140));
@@ -87,18 +95,21 @@ export function mountLens(el: HTMLElement) {
   }
   let visible = true;
   let live = false;
-  let slow = 0;
   const tick = (_t: number, dt: number) => {
     if (!visible || document.hidden || document.documentElement.hasAttribute("data-covered")) return;
-    if (live) s.t += Math.min(dt, 40) / 1000;
-    slow = dt > 19 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 24 && detail > 0.42) {
-      detail *= 0.82;
-      slow = 0;
-      size();
-    }
-    draw(Math.min(dt, 60));
+    if (live && ready) s.t += Math.min(dt, 40) / 1000;
+    const now = performance.now();
+    const gap = now - drawn;
+    if (gap < 12) return; // sixty odd a second is all this scene can use, however fast the screen
+    drawn = now;
+    if (level !== pace.level) size();
+    draw(Math.min(gap, 60));
   };
+  keepPace(renderer);
+  Promise.all([env.ready, warm(renderer, [[barrel, target], [blit, null]]), renderer.compileAsync(scene, camera)]).then(() => {
+    ready = true;
+    draw(16);
+  });
   const ro = new ResizeObserver(() => {
     size();
     draw(16);
@@ -119,6 +130,7 @@ export function mountLens(el: HTMLElement) {
   return {
     progress: (p: number) => void (s.want = p),
     dispose() {
+      ready = false;
       cancel();
       gsap.killTweensOf(s);
       gsap.ticker.remove(tick);

@@ -1,4 +1,6 @@
 import { DataUtils, HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, RedFormat, Scene, ShaderMaterial, DataTexture, Vector2, Vector4, WebGLRenderer, WebGLRenderTarget } from "three";
+import { keepPace, pace, paced } from "@/components/optics/pace";
+import { warm } from "@/components/optics/warm";
 import { gsap } from "@/lib/motion/gsap";
 
 /** The word as distances to its nearest edge, in glyph units: positive outside. */
@@ -170,13 +172,16 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
 
   let w = 1;
   let h = 1;
-  let detail = 0.4;
   const lamp = u.uLamp.value;
   const want = new Vector2();
   let held = -1e9; // when a hand last moved the lamp
   let clock = 0;
   const wander = () => want.set(w * (0.5 + 0.42 * Math.sin(clock * 0.42)), h * (0.5 + 0.3 * Math.sin(clock * 0.61 + 1)));
+  let ready = false;
+  let level = 0;
+  let drawn = 0;
   const draw = () => {
+    if (!ready) return;
     quad.material = trace;
     renderer.setRenderTarget(light);
     renderer.render(scene, camera);
@@ -200,7 +205,9 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     w = el.clientWidth;
     h = el.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio, 1.25);
+    level = pace.level;
+    const detail = paced([0.4, 0.32, 0.26, 0.2]);
+    const ratio = Math.min(devicePixelRatio, paced([1.25, 1, 0.8, 0.66]));
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     renderer.getDrawingBufferSize(room.uRes.value);
@@ -224,7 +231,6 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     draw();
   };
   let visible = false;
-  let slow = 0;
   const tick = (_t: number, dt: number) => {
     if (!visible || document.hidden) return;
     const d = Math.min(dt, 50);
@@ -237,12 +243,10 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     }
     // once the room fills the screen, what lies behind it need not be drawn
     document.documentElement.toggleAttribute("data-room", el.getBoundingClientRect().top < -0.24 * h);
-    slow = dt > 19 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 12 && detail > 0.26) {
-      detail *= 0.75;
-      slow = 0;
-      size();
-    }
+    const now = performance.now();
+    if (now - drawn < paced([12, 24, 30, 36])) return;
+    drawn = now;
+    if (level !== pace.level) size();
     glow();
     draw();
   };
@@ -260,6 +264,11 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     u.uRing.value = 0;
     u.uRingOn.value = 1;
   };
+  keepPace(renderer);
+  warm(renderer, [[trace, light], [show, null]]).then(() => {
+    ready = true;
+    draw();
+  });
   const ro = new ResizeObserver(size);
   ro.observe(el);
   document.fonts.ready.then(() => el.isConnected && size());
@@ -277,6 +286,7 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     window.addEventListener("pointerdown", onDown, { passive: true });
   }
   return () => {
+    ready = false;
     gsap.ticker.remove(tick);
     document.documentElement.removeAttribute("data-room");
     window.removeEventListener("pointermove", onMove);
