@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import type { BlogPost } from "@/lib/blog/types";
-import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import { Type } from "@/components/kit/Type";
 import { Enter } from "@/components/kit/Enter";
@@ -42,6 +42,9 @@ function Toc({ headings, active, onJump }: { headings: Heading[]; active: string
     if (!a) return;
     el.style.setProperty("--y", `${a.offsetTop}px`);
     el.style.setProperty("--h", `${a.offsetHeight}px`);
+    // a long list scrolls on its own: keep the lit line in view
+    const box = el.closest<HTMLElement>("[data-toc-box]");
+    if (box) box.scrollTo({ top: el.offsetTop + a.offsetTop - box.clientHeight / 2, behavior: "smooth" });
   }, [active, headings]);
   return (
     <div ref={rail} className={s.rail}>
@@ -103,8 +106,8 @@ export default function BlogPostClient({
         .map((el) =>
           ScrollTrigger.create({
             trigger: el,
-            start: "top 35%",
-            end: "bottom+=100000 35%",
+            start: "top 24%",
+            end: "bottom+=100000 24%",
             onToggle: (self) => {
               if (self.isActive) setActive(el.id);
             },
@@ -125,19 +128,40 @@ export default function BlogPostClient({
         root.current!.querySelectorAll<HTMLElement>("[data-par]").forEach((par) =>
           gsap.fromTo(par, { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: par.parentElement, start: "top bottom", end: "bottom top", scrub: true } }),
         );
-        // related cards climb in one after another
-        gsap.utils.toArray<HTMLElement>("[data-related]", root.current!).forEach((c) =>
-          gsap.fromTo(c, { y: 80, autoAlpha: 0, rotateX: -14, transformPerspective: 900, transformOrigin: "50% 0%" }, { y: 0, autoAlpha: 1, rotateX: 0, ease: "power2.out", clearProps: "transform", scrollTrigger: { trigger: c, start: "top 100%", end: "top 70%", scrub: lag(0.6) } }),
-        );
+        // related cards climb in one after another, once they are truly on screen
+        const cards = gsap.utils.toArray<HTMLElement>("[data-related]", root.current!);
+        if (!cards.length) return;
+        const climb = gsap.fromTo(cards, { y: 80, autoAlpha: 0, rotateX: -14, transformPerspective: 900, transformOrigin: "50% 0%" }, { y: 0, autoAlpha: 1, rotateX: 0, duration: 1.1, stagger: 0.09, ease: "expo.out", clearProps: "all", paused: true });
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          climb.play();
+        });
+        io.observe(cards[0].closest("ul")!);
+        return () => io.disconnect();
       });
 
+      // pictures change the length of the page as they load; everything below has to be measured again
+      let wait = 0;
+      let tall = article.current.offsetHeight;
+      const ro = new ResizeObserver(([e]) => {
+        const h = Math.round(e.contentRect.height);
+        if (Math.abs(h - tall) < 2) return;
+        tall = h;
+        clearTimeout(wait);
+        wait = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+      });
+      ro.observe(article.current);
+
       return () => {
+        clearTimeout(wait);
+        ro.disconnect();
         progress.kill();
         triggers.forEach((t) => t.kill());
         mm.revert();
       };
     },
-    { scope: root, dependencies: [post?.slug] },
+    { scope: root, dependencies: [post?.slug], revertOnUpdate: true },
   );
 
   const jump = (id: string) => (e: React.MouseEvent) => {
@@ -145,8 +169,22 @@ export default function BlogPostClient({
     if (!el) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).closest("details")?.removeAttribute("open");
-    if (lenis) lenis.scrollTo(el, { offset: -96 });
-    else el.scrollIntoView({ behavior: "smooth", block: "start" });
+    e.stopPropagation(); // Lenis answers clicks on # links too, with an offset of its own
+    if (lenis) {
+      // the headings carry their own scroll margin; pictures that load on the way move the goal, so look again on arrival
+      const go = (tries: number) => {
+        lenis.resize();
+        lenis.scrollTo(el, {
+          duration: tries === 3 ? 1.2 : 0.4,
+          onComplete: () => {
+            const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop);
+            if (tries && Math.abs(off) > 4 && scrollY + innerHeight < document.documentElement.scrollHeight - 4) go(tries - 1);
+          },
+        });
+      };
+      go(3);
+    }
+    else el.scrollIntoView({ block: "start" });
     history.replaceState(null, "", `#${id}`);
   };
 
@@ -237,9 +275,11 @@ export default function BlogPostClient({
                 </nav>
               </details>
               <aside className="hidden lg:block">
-                <nav aria-label="Table of contents" className="plate lit parked p-6 [--under:1rem]">
-                  <p className="mb-4 font-display font-semibold text-paper">On this page</p>
-                  <Toc headings={headings} active={active} onJump={jump} />
+                <nav aria-label="Table of contents" className="plate lit parked flex max-h-[calc(100svh-var(--nav-h)-2.5rem)] flex-col py-6 [--under:1rem]">
+                  <p className="mb-4 px-6 font-display font-semibold text-paper">On this page</p>
+                  <div data-toc-box className="relative min-h-0 overflow-y-auto overscroll-contain px-6 [scrollbar-color:rgb(164_143_245/0.4)_transparent] [scrollbar-width:thin]">
+                    <Toc headings={headings} active={active} onJump={jump} />
+                  </div>
                 </nav>
               </aside>
             </>

@@ -29,17 +29,20 @@ export function extractHeadings(
 ): { id: string; text: string; level: number }[] {
   const headings: { id: string; text: string; level: number }[] = [];
   const lines = rawContent.split("\n");
+  const used = new Map<string, number>();
+  let fence = false;
 
   for (const line of lines) {
-    const match = line.match(/^(#{2,3})\s+(.+)$/);
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const match = fence ? null : line.match(/^(#{1,6})\s+(.+)$/);
     if (match) {
       const level = match[1].length;
       const text = match[2].replace(/[*_`~\[\]]/g, "").trim();
-      const id = text
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
-      headings.push({ id, text, level });
+      // has to come out the same as rehype-slug, which names the headings on the page
+      const slug = text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "").replace(/ /g, "-");
+      const n = used.get(slug) ?? 0;
+      used.set(slug, n + 1);
+      if (level === 2 || level === 3) headings.push({ id: n ? `${slug}-${n}` : slug, text, level });
     }
   }
 

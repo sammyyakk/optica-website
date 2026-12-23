@@ -15,12 +15,12 @@
 .rail { position: relative; --y: 0px; --h: 0px; }
 .rail::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: rgb(201 188 250 / 0.16); }
 .lit {
-  position: absolute; left: 0; top: 0; width: 1px; height: calc(var(--y) + var(--h) * 0.5);
+  pointer-events: none; position: absolute; left: 0; top: 0; width: 1px; height: calc(var(--y) + var(--h) * 0.5);
   background: linear-gradient(to bottom, transparent, var(--color-violet-deep) 30%, var(--color-violet));
   transition: height 0.7s var(--ease-out-expo);
 }
 .mark {
-  position: absolute; left: -1px; top: 0; width: 3px; height: var(--h);
+  position: absolute; left: -1px; top: 0; width: 3px; pointer-events: none; height: var(--h);
   transform: translateY(var(--y)); opacity: 0;
   background: linear-gradient(to bottom, #fff, var(--color-violet) 60%, var(--color-pink));
   box-shadow: 0 0 14px 2px rgb(164 143 245 / 0.85);

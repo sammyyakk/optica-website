@@ -173,7 +173,7 @@ function Divider() {
 type HP = React.HTMLAttributes<HTMLHeadingElement>;
 
 const linkCls = "text-violet-soft underline decoration-violet/50 underline-offset-[4px] transition-[color,text-decoration-color] duration-300 hover:text-paper hover:decoration-paper/70";
-const H = "scroll-mt-28 font-display text-paper [font-stretch:108%]";
+const H = "scroll-mt-40 lg:scroll-mt-28 font-display text-paper [font-stretch:108%]";
 
 export const mdxComponents = {
   Callout,
