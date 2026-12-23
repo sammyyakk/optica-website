@@ -4,6 +4,7 @@ import Statement from "@/components/home/Statement";
 import FocusPull from "@/components/home/FocusPull";
 import Reasons from "@/components/home/Reasons";
 import PhotoRush from "@/components/home/PhotoRush";
+import SponsorTeaser from "@/components/home/SponsorTeaser";
 import Advisor from "@/components/home/Advisor";
 
 export const revalidate = 86400;
@@ -38,6 +39,7 @@ export default async function HomePage() {
       <Reasons />
       <PhotoRush photos={GALLERY} count={all.length} />
       <Advisor />
+      <SponsorTeaser />
     </>
   );
 }

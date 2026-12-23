@@ -62,6 +62,7 @@ const MODES: [(p: string) => boolean, number, string][] = [
   [(p) => p.startsWith("/blog"), 3, "Blog"],
   [(p) => p.startsWith("/about"), 4, "About"],
   [(p) => p.startsWith("/optiarchitects"), 5, "OptiArchitects"],
+  [(p) => p.startsWith("/sponsor"), 4, "Sponsor"],
 ];
 
 function build() {

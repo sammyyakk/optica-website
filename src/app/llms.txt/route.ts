@@ -54,6 +54,7 @@ export async function GET() {
   lines.push(`- [Team](${siteUrl}/team): Current student leadership and core team members.`);
   lines.push(`- [OptiArchitects](${siteUrl}/optiarchitects): The developers and designers who built and maintain this website.`);
   lines.push(`- [Blog](${siteUrl}/blog): Articles, tutorials, and event recaps — ${posts.length} posts published.`);
+  lines.push(`- [Sponsor](${siteUrl}/sponsor): How to sponsor a BVP Optica event, and past sponsors.`);
   lines.push(`- [Links](${siteUrl}/links): All BVP Optica links (socials, forms, groups) in one place.`);
   lines.push("");
 

@@ -16,6 +16,7 @@ const FOLLOW = [
   { icon: "twitter", href: "https://twitter.com/bvpoptica" },
 ] as const;
 const ELSEWHERE = [
+  { name: "Sponsor us", href: "/sponsor" },
   { name: "Optica", href: "https://www.optica.org/" },
   { name: "BVCOE Delhi", href: "https://bvcoend.ac.in/" },
   { name: "All links", href: "/links" },

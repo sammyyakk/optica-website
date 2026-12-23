@@ -9,7 +9,7 @@ import Silk from "@/components/optics/Silk";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
-const SITE_ROUTES = ["/about", "/events", "/team", "/blog", "/optiarchitects"];
+const SITE_ROUTES = ["/about", "/events", "/team", "/blog", "/optiarchitects", "/sponsor"];
 
 /** Embeds, admin, link-in-bio and short-link redirects render bare: no nav, footer or smooth scroll. */
 function isSite(pathname: string) {
