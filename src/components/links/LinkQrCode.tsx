@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface LinkQrCodeProps {
   url: string;
@@ -22,26 +23,17 @@ export default function LinkQrCode({ url }: LinkQrCodeProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="rounded-2xl border border-purple-500/20 bg-white p-3 shadow-lg shadow-purple-500/20">
-        <QRCodeCanvas
-          ref={canvasRef}
-          value={url}
-          size={168}
-          bgColor="#ffffff"
-          fgColor="#120339"
-          level="M"
-          marginSize={1}
-        />
+    <div className="flex items-center gap-5">
+      <div className="shrink-0 rounded-[18px] bg-paper p-2">
+        <QRCodeCanvas ref={canvasRef} aria-label="QR code for this page" value={url} size={336} style={{ width: "6.5rem", height: "6.5rem" }} bgColor="#ffffff" fgColor="#120339" level="M" marginSize={1} />
       </div>
-      <button
-        type="button"
-        onClick={handleDownload}
-        className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-purple-300 transition-colors duration-300 hover:text-white"
-      >
-        <Download className="h-3.5 w-3.5" />
-        Save QR Code
-      </button>
+      <div>
+        <p className="mb-3 text-mist">Share this page</p>
+        <Button type="button" tone="line" onClick={handleDownload} className="!min-h-11 !px-5 !text-sm">
+          <Download className="size-3.5" aria-hidden />
+          Save QR code
+        </Button>
+      </div>
     </div>
   );
 }

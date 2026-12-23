@@ -1,28 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Inter, Montserrat } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
-import { AnimationProvider } from "@/lib/animations/AnimationProvider";
-import { ThemeProvider } from "@/lib/theme/ThemeProvider";
-import Navbar from "@/components/layout/Navbar";
-import TargetCursor from "@/components/ui/TargetCursor";
+import { Chrome } from "@/components/layout/Chrome";
+import { TransitionProvider } from "@/components/transition/TransitionProvider";
 
-const poppins = Poppins({
-  weight: ["600", "700"],
-  subsets: ["latin"],
-  variable: "--font-poppins",
-});
-
-const inter = Inter({
-  weight: ["400"],
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const montserrat = Montserrat({
-  weight: ["500"],
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-});
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"], display: "swap" });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 // Use VERCEL_URL for preview deployments, custom domain for production
 const getBaseUrl = () => {
@@ -89,20 +72,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  icons: {
-    icon: [
-      {
-        url: "/favicon_light.ico",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/favicon_dark.ico",
-        media: "(prefers-color-scheme: dark)",
-      },
-    ],
-    shortcut: "/favicon_dark.ico",
-    apple: "/favicon_dark.ico",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -154,10 +123,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#A48FF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E1A2B" },
-  ],
+  themeColor: "#0a0320",
 };
 
 // JSON-LD Structured Data for SEO
@@ -203,13 +169,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${poppins.variable} ${inter.variable} ${montserrat.variable}`}
-      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`dark ${archivo.variable} ${instrument.variable}`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')",
+          }}
+        />
+        <noscript>
+          <style>{"[data-in],[data-type]{visibility:visible!important}"}</style>
+        </noscript>
         <link rel="manifest" href="/manifest.json" />
-                <meta name="theme-color" content="#0E1A2B" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
@@ -220,21 +194,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-body antialiased bg-optica-black text-text-primary transition-colors duration-300 md:cursor-none overflow-x-hidden">
-        <ThemeProvider>
-          <AnimationProvider>
-            <TargetCursor
-              targetSelector='a, button, [data-cursor-hover], input[type="button"], input[type="submit"]'
-              spinDuration={2}
-              hideDefaultCursor={true}
-              parallaxOn={true}
-              cursorColor="#A48FF5"
-              cursorColorOnTarget="#B388FF"
-            />
-            <Navbar />
-            <main id="main-content">{children}</main>
-          </AnimationProvider>
-        </ThemeProvider>
+      <body>
+        <TransitionProvider>
+          <Chrome>{children}</Chrome>
+        </TransitionProvider>
       </body>
     </html>
   );

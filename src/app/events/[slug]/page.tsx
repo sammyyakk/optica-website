@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getAllEvents, getEventBySlug, getRelatedEvents } from "@/lib/events/events";
+import { toCard } from "@/components/events/lib";
 import EventDetailClient from "./EventDetailClient";
 import type { Metadata } from "next";
 
@@ -34,7 +35,11 @@ export async function generateMetadata({
     openGraph: {
       title: event.title,
       description: event.subtitle,
-      images: [event.coverImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: event.title,
+      description: event.subtitle,
     },
   };
 }
@@ -49,5 +54,5 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const relatedEvents = await getRelatedEvents(slug, 3);
 
-  return <EventDetailClient event={event} relatedEvents={relatedEvents} />;
+  return <EventDetailClient event={event} relatedEvents={relatedEvents.map((e) => toCard(e, e.status !== "completed"))} />;
 }

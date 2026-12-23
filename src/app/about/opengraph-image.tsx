@@ -1,16 +1,14 @@
-import { ogTemplate, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og/template";
+import { OG_SIZE } from "@/lib/og/template";
 import { renderOgImage } from "@/lib/og/render";
 
+export const alt = "About BVP Optica";
 export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+export const contentType = "image/jpeg";
 
-export default async function Image() {
-  return renderOgImage(
-    ogTemplate({
-      title: "About BVP Optica",
-      description:
-        "Building across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics through workshops, seminars, and hands-on innovation at BVCOE Delhi.",
-      tags: ["Workshops", "Seminars", "Community"],
-    }),
-  );
+export default function Image() {
+  return renderOgImage({
+    art: "prism",
+    title: "About BVP Optica",
+    description: "From AI and cybersecurity to robotics and optics, through education, innovation and global collaboration.",
+  });
 }

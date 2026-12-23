@@ -41,3 +41,7 @@ node_modules
 
 .env
 .env*
+
+# tooling
+.playwright-mcp/
+AGENTS.md

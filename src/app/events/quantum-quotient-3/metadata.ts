@@ -35,21 +35,12 @@ export const metadata: Metadata = {
       "30 MCQs in 30 minutes! Test your knowledge of optics and photonics in this fast-paced quiz competition. March 27, 2026.",
     url: `${siteUrl}/events/quantum-quotient-3`,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/events/quantum-quotient-3/opengraph-image`,
-        width: 1200,
-        height: 630,
-        alt: "Quantum Quotient 3.0 - BVP Optica Optics & Photonics Quiz",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Quantum Quotient 3.0 - Optics & Photonics Quiz | BVP Optica",
     description:
       "30 MCQs in 30 minutes! Test your optics & photonics knowledge. Individual participation. Win recognition and rewards!",
-    images: [`${siteUrl}/events/quantum-quotient-3/twitter-image`],
   },
   alternates: {
     canonical: `${siteUrl}/events/quantum-quotient-3`,

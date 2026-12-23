@@ -1,395 +1,171 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Event, categoryGradients } from "@/lib/events/types";
+import { useRef, useSyncExternalStore } from "react";
+import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
+import { Type } from "@/components/kit/Type";
+import { Enter } from "@/components/kit/Enter";
+import EventHero from "@/components/events/EventHero";
 import EventStatusBadge from "@/components/events/EventStatusBadge";
 import EventRegistrationButton from "@/components/events/EventRegistrationButton";
-import { FixedParticleBackground } from "@/components/ui/FixedParticleBackground";
-import { ArrowLeft, Calendar, MapPin, Users } from "lucide-react";
+import EventGallery from "@/components/events/EventGallery";
+import EventRelated from "@/components/events/EventRelated";
+import { CATEGORY_LABEL, STATUS_LABEL, fmtLong, type EventCard } from "@/components/events/lib";
+import { todayISO } from "@/components/events/text";
+import type { CutName } from "@/components/optics/cuts";
+import type { Event, EventCategory, EventStatus } from "@/lib/events/types";
 
-interface EventDetailClientProps {
-  event: Event;
-  relatedEvents: Event[];
-}
+const CUT: Record<EventCategory, CutName> = {
+  ideathon: "brilliant",
+  seminar: "emerald",
+  quiz: "crystal",
+  debate: "octahedron",
+  visit: "prism",
+  competition: "rose",
+  exhibition: "brilliant",
+};
 
-function AnimatedSection({
-  children,
-  className = "",
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
+const noop = () => () => {};
 
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+export default function EventDetailClient({ event, relatedEvents }: { event: Event; relatedEvents: EventCard[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  // the stored status goes stale, so an event is over once its last day has passed
+  const last = (event.endDate || event.date).slice(0, 10);
+  const over = event.status === "completed" || last < todayISO();
+  const done = useSyncExternalStore(noop, () => over, () => over);
+  const status: EventStatus = done ? "completed" : event.status;
+  const dateText = event.endDate && event.endDate !== event.date ? `${fmtLong(event.date)} to ${fmtLong(event.endDate)}` : fmtLong(event.date);
+  const facts = [
+    { k: "Date", v: dateText },
+    { k: "Time", v: event.time },
+    { k: "Location", v: event.location },
+    { k: "Status", v: STATUS_LABEL[status] },
+  ];
+  const gallery = (event.gallery || []).filter(Boolean);
+  const highlights = event.highlights || [];
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION, () => {
+        // a rail of light runs down the highlights; each stands up as it reaches them
+        const rail = root.current!.querySelector<HTMLElement>("[data-rail]");
+        if (rail) gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: "none", transformOrigin: "top", scrollTrigger: { trigger: rail.parentElement, start: "top 70%", end: "bottom 60%", scrub: lag(0.5) } });
+        gsap.utils.toArray<HTMLElement>("[data-hl]").forEach((li) => {
+          gsap.fromTo(li.querySelector("[data-pin]"), { scale: 0.3, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: li, start: "top 72%", toggleActions: "play none none reverse" } });
+          gsap.fromTo(li.querySelector("[data-text]"), { x: 36, opacity: 0.12 }, { x: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: li, start: "top 88%", end: "top 60%", scrub: lag(0.5) } });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
   );
-}
-
-export default function EventDetailClient({ event, relatedEvents }: EventDetailClientProps) {
-  const eventDate = new Date(event.date);
-  const isPastEvent = eventDate < new Date();
 
   return (
-    <main className="min-h-screen bg-transparent text-white overflow-hidden">
-      <FixedParticleBackground />
+    <div ref={root}>
+      <EventHero title={event.title} cover={event.coverImage || undefined} cut={CUT[event.category]} label={CATEGORY_LABEL[event.category]} status={<EventStatusBadge status={status} />} dateLine={[dateText, event.location].filter(Boolean).join(", ")} />
 
-      <div className="relative z-10 pt-20 sm:pt-24 pb-12">
-        {/* Hero Section */}
-        <div className="relative h-[400px] sm:h-[500px] md:h-[600px] mb-8 sm:mb-12">
-          {/* Background Image or Gradient Fallback */}
-          <div className="absolute inset-0">
-            {event.coverImage ? (
-              <Image
-                src={event.coverImage}
-                alt={event.title}
-                fill
-                className="object-cover"
-                priority
-                sizes="100vw"
-              />
-            ) : (
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${categoryGradients[event.category]} opacity-30`}
-              >
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <svg
-                    className="w-32 h-32 text-white/10"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                </div>
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0E1A2B] via-[#0E1A2B]/80 to-[#0E1A2B]/30" />
-          </div>
-
-          {/* Content */}
-          <div className="relative h-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col justify-end pb-8 sm:pb-12">
-            {/* Back Button */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mb-6"
-            >
-              <Link
-                href="/events"
-                className="inline-flex items-center gap-2 text-purple-300 hover:text-purple-200 transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back to Events</span>
-              </Link>
-            </motion.div>
-
-            {/* Category & Status */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex flex-wrap items-center gap-3 mb-4"
-            >
-              <span
-                className={`px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r ${
-                  categoryGradients[event.category]
-                } text-white shadow-lg`}
-              >
-                {event.category.charAt(0).toUpperCase() + event.category.slice(1)}
-              </span>
-              <EventStatusBadge status={event.status} />
-            </motion.div>
-
-            {/* Title */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className={`font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 bg-gradient-to-r ${
-                categoryGradients[event.category]
-              } bg-clip-text text-transparent max-w-4xl`}
-            >
-              {event.title}
-            </motion.h1>
-
-            {/* Subtitle */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="text-gray-300 text-lg sm:text-xl mb-6 max-w-3xl"
-            >
-              {event.subtitle}
-            </motion.p>
-
-            {/* Quick Info */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-wrap gap-4 sm:gap-6 text-sm sm:text-base text-gray-300"
-            >
-              <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-purple-400" />
-                <span>{event.time}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-purple-400" />
-                <span>{event.location}</span>
-              </div>
-              {event.maxParticipants && (
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-purple-400" />
-                  <span>
-                    {event.currentParticipants || 0} / {event.maxParticipants} participants
-                  </span>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-            {/* Left Column - Main Content */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* Description */}
-              <AnimatedSection delay={0.2}>
-                <div className="bg-gradient-to-br from-purple-900/20 via-black/40 to-purple-900/10 backdrop-blur-sm rounded-2xl border border-purple-500/20 p-6 sm:p-8">
-                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-4 bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
-                    About This Event
-                  </h2>
-                  <p className="text-gray-300 text-base sm:text-lg leading-relaxed whitespace-pre-line">
-                    {event.description}
-                  </p>
-                </div>
-              </AnimatedSection>
-
-              {/* Highlights */}
-              {event.highlights && event.highlights.length > 0 && (
-                <AnimatedSection delay={0.3}>
-                  <div className="bg-gradient-to-br from-purple-900/20 via-black/40 to-purple-900/10 backdrop-blur-sm rounded-2xl border border-purple-500/20 p-6 sm:p-8">
-                    <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-6 bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
-                      Highlights
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {event.highlights.map((highlight, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.4 + index * 0.1 }}
-                          className="flex items-start gap-3 p-4 rounded-lg bg-purple-900/20 border border-purple-500/10 hover:border-purple-400/30 transition-colors"
-                        >
-                          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 mt-2 flex-shrink-0" />
-                          <p className="text-gray-300 text-sm sm:text-base">{highlight}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
-
-              {/* Organizers */}
-              {event.organizers && event.organizers.length > 0 && (
-                <AnimatedSection delay={0.4}>
-                  <div className="bg-gradient-to-br from-purple-900/20 via-black/40 to-purple-900/10 backdrop-blur-sm rounded-2xl border border-purple-500/20 p-6 sm:p-8">
-                    <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-6 bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
-                      Organized By
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {event.organizers.map((organizer, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-4 p-4 rounded-lg bg-purple-900/20 border border-purple-500/10"
-                        >
-                          {organizer.image && (
-                            <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                              <Image
-                                src={organizer.image}
-                                alt={organizer.name}
-                                fill
-                                sizes="48px"
-                                className="object-cover"
-                              />
-                            </div>
-                          )}
-                          <div>
-                            <p className="font-semibold text-white">{organizer.name}</p>
-                            <p className="text-sm text-gray-400">{organizer.role}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
+      <section aria-label="Event facts" className="wrap relative pt-[10vh]">
+        <Enter as="dl" how="rise" each={0.09} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((f) => (
+            <div key={f.k} className="plate lit p-5 md:p-6">
+              <dt className="flex items-center gap-2.5 text-mist">
+                <span aria-hidden className="size-1.5 rotate-45 bg-pink-soft shadow-[0_0_10px_2px_rgb(255_143_184/0.8)]" />
+                {f.k}
+              </dt>
+              <dd className="d4 mt-3">{f.v}</dd>
             </div>
+          ))}
+        </Enter>
+      </section>
 
-            {/* Right Column - Sidebar */}
-            <div className="space-y-6">
-              {/* Registration Card */}
-              {!isPastEvent && event.registrationLink && (
-                <AnimatedSection delay={0.2}>
-                  <div className="bg-gradient-to-br from-purple-900/30 via-black/40 to-pink-900/20 backdrop-blur-sm rounded-2xl border border-purple-500/30 p-6 sticky top-24">
-                    <h3 className="font-heading text-xl font-bold mb-4 text-white">
-                      Register Now
-                    </h3>
-                    <EventRegistrationButton
-                      registrationLink={event.registrationLink}
-                      registrationOpen={event.registrationOpen}
-                      maxParticipants={event.maxParticipants}
-                      currentParticipants={event.currentParticipants}
-                    />
-                    <div className="mt-4 pt-4 border-t border-purple-500/20">
-                      <p className="text-xs text-gray-400 text-center">
-                        Secure your spot now. Limited seats available!
-                      </p>
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
-
-              {/* Event Details Card */}
-              <AnimatedSection delay={0.3}>
-                <div className="bg-gradient-to-br from-purple-900/20 via-black/40 to-purple-900/10 backdrop-blur-sm rounded-2xl border border-purple-500/20 p-6">
-                  <h3 className="font-heading text-xl font-bold mb-4 text-white">
-                    Event Details
-                  </h3>
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm text-gray-400 mb-1">Date & Time</p>
-                      <p className="text-white">{event.time}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-400 mb-1">Location</p>
-                      <p className="text-white">{event.location}</p>
-                    </div>
-                    {event.tags && event.tags.length > 0 && (
-                      <div>
-                        <p className="text-sm text-gray-400 mb-2">Tags</p>
-                        <div className="flex flex-wrap gap-2">
-                          {event.tags.map((tag, index) => (
-                            <span
-                              key={index}
-                              className="px-3 py-1 rounded-full text-xs bg-purple-900/30 border border-purple-500/20 text-purple-300"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </AnimatedSection>
-            </div>
-          </div>
-
-          {/* Related Events */}
-          {relatedEvents.length > 0 && (
-            <AnimatedSection delay={0.5} className="mt-12 sm:mt-16">
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-6 text-center bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
-                Related Events
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {relatedEvents.map((relatedEvent, index) => (
-                  <motion.div
-                    key={relatedEvent.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 + index * 0.1 }}
-                  >
-                    <Link
-                      href={`/events/${relatedEvent.slug}`}
-                      className="block group h-full"
-                    >
-                      <div className="h-full bg-gradient-to-br from-purple-900/30 via-black/40 to-purple-900/20 backdrop-blur-sm rounded-xl border border-purple-500/20 overflow-hidden hover:border-purple-400/40 transition-all duration-300">
-                        <div className="relative h-40 overflow-hidden">
-                          {relatedEvent.coverImage ? (
-                            <Image
-                              src={relatedEvent.coverImage}
-                              alt={relatedEvent.title}
-                              fill
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                            />
-                          ) : (
-                            <div
-                              className={`absolute inset-0 bg-gradient-to-br ${categoryGradients[relatedEvent.category]} opacity-30`}
-                            >
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <svg
-                                  className="w-12 h-12 text-white/20"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                          <div className="absolute top-3 left-3">
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r ${
-                                categoryGradients[relatedEvent.category]
-                              } text-white shadow-lg`}
-                            >
-                              {relatedEvent.category.charAt(0).toUpperCase() +
-                                relatedEvent.category.slice(1)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="p-4">
-                          <h3
-                            className={`font-heading text-base font-bold mb-2 bg-gradient-to-r ${
-                              categoryGradients[relatedEvent.category]
-                            } bg-clip-text text-transparent line-clamp-2`}
-                          >
-                            {relatedEvent.title}
-                          </h3>
-                          <p className="text-gray-400 text-sm line-clamp-2">
-                            {relatedEvent.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
+      <section className="wrap relative grid gap-16 py-[8vh] md:py-[16vh] lg:grid-cols-[1fr_24rem] lg:gap-24">
+        <div>
+          <Type lines={["What it is"]} className="d2" share={0.55} />
+          <Enter how="rise">
+            <p className="lede mt-10 max-w-[60ch] whitespace-pre-line">{event.description}</p>
+          </Enter>
+          {highlights.length > 0 && (
+            <div className="mt-[7vh] md:mt-[14vh]">
+              <Type lines={["What stood out"]} className="d2" share={0.6} />
+              <ol className="relative mt-12 grid gap-9 pl-9 md:gap-11 md:pl-14">
+                <span aria-hidden className="absolute bottom-3 left-[0.45rem] top-3 w-px bg-line md:left-[0.7rem]">
+                  <span data-rail className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-violet),#fff,var(--color-pink))] shadow-[0_0_14px_rgb(164_143_245/0.9)]" />
+                </span>
+                {highlights.map((h, i) => (
+                  <li key={i} data-hl className="relative">
+                    <span data-pin aria-hidden className="absolute -left-9 top-[0.55em] size-2.5 rotate-45 bg-white shadow-[0_0_16px_4px_rgb(164_143_245/0.9)] md:-left-14 md:size-3" />
+                    <p data-text className="d3 max-w-[30ch]">{h}</p>
+                  </li>
                 ))}
-              </div>
-            </AnimatedSection>
+              </ol>
+            </div>
           )}
         </div>
-      </div>
-    </main>
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <div className="plate lit p-6 md:p-7">
+            <h2 className="d4">{done ? "Registration" : "Take part"}</h2>
+            <div className="mt-5">
+              {done ? (
+                <p className="text-mist">This event has concluded. Registration is closed.</p>
+              ) : (
+                <EventRegistrationButton registrationLink={event.registrationLink} registrationOpen={event.registrationOpen} maxParticipants={event.maxParticipants} currentParticipants={event.currentParticipants} />
+              )}
+            </div>
+            {event.tags?.length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-2 border-t border-line pt-6">
+                {event.tags.map((t) => (
+                  <li key={t} className="rounded-full bg-violet/12 px-2.5 py-1 text-sm text-violet-soft shadow-[inset_0_0_0_1px_rgb(201_188_250/0.28)]">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </section>
+
+      {gallery.length > 0 && <EventGallery images={gallery} title={event.title} />}
+
+      {event.organizers && event.organizers.length > 0 && (
+        <section className="wrap relative py-[8vh] md:py-[16vh]">
+          <Type lines={["Run by"]} className="d2" share={0.5} />
+          <Enter as="ul" how="rise" each={0.1} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {event.organizers.map((o, i) => (
+              <li key={i} className="plate lit flex items-center gap-4 [--pad:1rem] p-(--pad) md:[--pad:1.25rem]">
+                {o.image ? (
+                  <span className="relative size-16 fit shrink-0 overflow-hidden shadow-[0_0_30px_-6px_rgb(164_143_245/0.8)]">
+                    <Image src={o.image} alt="" fill sizes="64px" className="object-cover" />
+                  </span>
+                ) : (
+                  <span aria-hidden className="flex size-16 shrink-0 items-center fit justify-center bg-ink-raised/60 shadow-[inset_0_0_0_1px_rgb(201_188_250/0.25)]">
+                    <span className="metal lit font-display text-3xl font-semibold">{o.name.trim().charAt(0)}</span>
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="d4 block">{o.name}</span>
+                  <span className="block text-mist">{o.role}</span>
+                </span>
+              </li>
+            ))}
+          </Enter>
+        </section>
+      )}
+
+      {relatedEvents.length > 0 && (
+        <section className="wrap relative py-[8vh] md:py-[16vh]">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <Type lines={["Related events"]} className="d2" share={0.7} />
+            <Link href="/events" className="link-draw inline-flex min-h-11 items-center">
+              All events
+            </Link>
+          </div>
+          <div className="mt-12">
+            <EventRelated events={relatedEvents} />
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

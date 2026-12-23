@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/utils";
-import { getLinks } from "@/lib/links/links";
+import { getLinks } from "@/lib/links/visible";
 import LinksPageClient from "@/components/links/LinksPageClient";
 
-// Links are edited live from /admin — without this, Next has no dynamic API
-// to key off and prerenders this page once at build/deploy time, so admin
-// edits would never show up until the next deploy.
-export const dynamic = "force-dynamic";
+// Served from the cache, since this is the page people open most. The admin
+// routes refresh it as soon as a link changes; the timer only covers rows
+// edited straight in the database.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Links",

@@ -1,296 +1,183 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   BVP Optica: an optical instrument.
+   Everything is dark, and everything catches the light: cut stones that
+   split it, metal lettering it slides across, plates with polished edges.
+------------------------------------------------------------------- */
+@theme {
+  --color-void: #04010f;
+  --color-ink-deep: #0a0320;
+  --color-ink: #120339;
+  --color-ink-raised: #1d0d4b;
+  --color-violet: #A48FF5;
+  --color-violet-soft: #c9bcfa;
+  --color-violet-deep: #6f56d6;
+  --color-pink: #E91E63;
+  --color-pink-soft: #ff8fb8;
+  --color-paper: #ffffff;
+  --color-mist: #cfc8e6;
+  --color-fog: #9b92bd;
+  --color-line: rgb(201 188 250 / 0.18);
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --breakpoint-3xl: 120rem;
+}
 
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 16, 3, 48; /* dark-purple */
-  --background-end-rgb: 0, 0, 0; /* black */
-  
-  /* Brand Colors */
-  --primary-purple: 164, 143, 245;
-  --dark-purple: 18, 3, 57;
-  
-  /* Fluid spacing scale (scales with viewport) */
-  --space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
-  --space-sm: clamp(0.5rem, 1vw, 0.75rem);
-  --space-md: clamp(0.75rem, 1.5vw, 1.25rem);
-  --space-lg: clamp(1rem, 2vw, 2rem);
-  --space-xl: clamp(1.5rem, 3vw, 3rem);
-  --space-2xl: clamp(2rem, 4vw, 4rem);
-  
-  /* Fluid container widths */
-  --container-sm: min(90vw, 640px);
-  --container-md: min(90vw, 768px);
-  --container-lg: min(90vw, 1024px);
-  --container-xl: min(90vw, 1280px);
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+  --nav-h: 4.75rem;
+  --bar-top: 5.25rem; /* where a parked bar sits: below the navbar, or in its place while it is away */
+  color-scheme: dark;
 }
+:root[data-nav-away] { --bar-top: 0.75rem; }
 
-/* Base font size that scales with viewport but stays readable */
-html {
-  /* 16px base at 1920px viewport, scales down/up proportionally */
-  /* Minimum 14px, maximum 18px */
-  font-size: clamp(0.875rem, 0.8rem + 0.25vw, 1.125rem);
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-/* Desktop auto-scaling: Ensures consistent appearance regardless of zoom */
-/* This uses viewport units and clamp() to auto-adjust sizing */
-@media (min-width: 1024px) {
-  :root {
-    /* Scale factor based on viewport width for desktop consistency */
-    --scale-factor: clamp(0.85, calc(100vw / 1920), 1.15);
-  }
-  
-  /* Apply scaling to main content containers */
-  .scale-container {
-    transform: scale(var(--scale-factor));
-    transform-origin: top center;
-  }
-}
-
-/* Mobile scaling consistency */
-@media (max-width: 767px) {
-  :root {
-    /* Mobile scale factor */
-    --scale-factor: clamp(0.9, calc(100vw / 390), 1.1);
-  }
-}
-
-/* Prevent horizontal overflow */
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
-}
+html { overflow-x: clip; background: var(--color-ink-deep); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-  overflow-x: hidden;
+  position: relative;
+  background: var(--color-ink-deep);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
+::selection { background: var(--color-violet); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 4px; }
+p { text-wrap: pretty; }
 
-::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.2);
-}
+/* how much taller the screen gets when a phone's toolbar slides away; 0 elsewhere. Pinned stages fill the tall screen (lvh). */
+:root { --bar: calc(100lvh - 100svh); }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #A48FF5, #E91E63);
-  border-radius: 4px;
-}
+@layer components {
+  .wrap { width: 100%; max-width: 104rem; margin-inline: auto; padding-inline: var(--gutter); }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #B89FFF, #FF2E7E);
-}
+  .d1, .d2, .d3, .d4 { font-family: var(--font-display); font-stretch: 108%; text-wrap: balance; }
+  .d1 { font-size: clamp(3rem, 10.5vw, 12.5rem); line-height: 0.9; letter-spacing: -0.045em; font-weight: 560; }
+  .d2 { font-size: clamp(2.4rem, 6.4vw, 7.5rem); line-height: 0.94; letter-spacing: -0.04em; font-weight: 540; }
+  .d3 { font-size: clamp(1.7rem, 3vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 520; }
+  .d4 { font-size: clamp(1.25rem, 1.5vw, 1.7rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 540; }
+  .lede { font-size: clamp(1.15rem, 0.95rem + 0.7vw, 1.6rem); line-height: 1.4; max-width: 42ch; color: var(--color-mist); }
+  .tnum { font-variant-numeric: tabular-nums; }
 
-/* Custom scrollbar for content areas */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(168, 85, 247, 0.1);
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, rgba(168, 85, 247, 0.6), rgba(236, 72, 153, 0.6));
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, rgba(168, 85, 247, 0.9), rgba(236, 72, 153, 0.9));
-}
-
-/* Remove dark mode specific overrides as we are now dark-by-default */
-/* @media (prefers-color-scheme: dark) { ... } */
-
-/* Fluid Typography - scales smoothly with viewport and user zoom */
-/* Desktop: Uses vw units that adapt to browser zoom */
-/* Mobile: Uses smaller base sizes with tighter ranges */
-h1, .text-5xl, .text-6xl, .text-7xl {
-  font-size: clamp(1.75rem, 1rem + 2.5vw, 4rem);
-  line-height: 1.1;
-}
-
-h2, .text-4xl {
-  font-size: clamp(1.5rem, 0.75rem + 2vw, 3rem);
-  line-height: 1.2;
-}
-
-h3, .text-3xl {
-  font-size: clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem);
-  line-height: 1.3;
-}
-
-h4, .text-2xl {
-  font-size: clamp(1.125rem, 0.75rem + 1vw, 1.75rem);
-  line-height: 1.4;
-}
-
-p, .text-base, .text-lg {
-  font-size: clamp(0.875rem, 0.75rem + 0.35vw, 1.125rem);
-  line-height: 1.6;
-}
-
-small, .text-sm {
-  font-size: clamp(0.75rem, 0.625rem + 0.3vw, 0.875rem);
-  line-height: 1.5;
-}
-
-.text-xs {
-  font-size: clamp(0.625rem, 0.5rem + 0.2vw, 0.75rem);
-  line-height: 1.5;
-}
-
-/* Fluid spacing utilities */
-.fluid-padding {
-  padding: clamp(0.75rem, 2vw, 2rem);
-}
-
-.fluid-padding-x {
-  padding-left: clamp(1rem, 3vw, 3rem);
-  padding-right: clamp(1rem, 3vw, 3rem);
-}
-
-.fluid-padding-y {
-  padding-top: clamp(1rem, 2.5vw, 2.5rem);
-  padding-bottom: clamp(1rem, 2.5vw, 2.5rem);
-}
-
-.fluid-gap {
-  gap: clamp(0.5rem, 1.5vw, 1.5rem);
-}
-
-.fluid-margin-y {
-  margin-top: clamp(1rem, 3vw, 3rem);
-  margin-bottom: clamp(1rem, 3vw, 3rem);
-}
-
-/* Container with fluid max-width */
-.fluid-container {
-  width: 100%;
-  max-width: min(90vw, 1280px);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(1rem, 3vw, 2rem);
-  padding-right: clamp(1rem, 3vw, 2rem);
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* <Type>: pre-split lines sized so the longest one always fits */
+  .type { --adv: 0.62; --cap: calc((100vw - 2 * var(--gutter)) / (var(--n) * var(--adv))); text-wrap: nowrap; }
+  .type.d1 { font-size: min(clamp(3rem, 10.5vw, 12.5rem), var(--cap)); }
+  .type.d2 { font-size: min(clamp(2.4rem, 6.4vw, 7.5rem), var(--cap)); }
+  .type.d3 { font-size: min(clamp(1.7rem, 3vw, 3.4rem), var(--cap)); }
+  .type-line { display: block; white-space: nowrap; overflow: clip; overflow-clip-margin: 0; padding-block: 0.06em 0.2em; margin-block: -0.06em -0.2em; }
+  .type-word { display: inline-block; }
+  .type-ch { display: inline-block; font-stretch: var(--w, 108%); }
+  @media (min-width: 768px) {
+    .type { --cap: calc((min(100vw, 104rem) - 2 * var(--gutter)) * var(--share, 1) / (var(--n) * var(--adv))); }
   }
-  
-  /* Gradient text utilities */
-  .text-gradient-primary {
-    @apply bg-gradient-to-r from-primary-purple via-dark-purple to-primary-purple bg-clip-text text-transparent;
+
+  /* polished metal: each letter shows its own slice of one long reflection */
+  .type-ch {
+    padding: 0.08em 0 0.22em; margin: -0.08em 0 -0.22em;
+    color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image:
+      radial-gradient(circle at var(--cx, 50%) var(--cy, -200%), #fff 0, rgb(255 255 255 / 0.85) 0.35em, rgb(255 143 184 / 0.75) 0.8em, transparent 1.7em),
+      linear-gradient(104deg, #fff 0%, #d9d0ff 14%, #8f78ee 27%, #efeaff 34%, #ffffff 41%, #a48ff5 55%, #f29abf 63%, #fff 69%, #b9a9fa 84%, #fff 100%);
+    background-size: 100% 100%, calc(var(--len) * 118%) 100%;
+    background-position: 0 0, calc((var(--at) / var(--len) + var(--sheen, 0)) * 100%) 0;
   }
-  
-  /* Glass morphism utility */
-  .glass-morphism {
-    @apply bg-white/10 backdrop-blur-xl border border-white/20;
+  .metal {
+    color: transparent; -webkit-background-clip: text; background-clip: text; padding-bottom: 0.12em; margin-bottom: -0.12em;
+    background-image: linear-gradient(104deg, #fff 0%, #d9d0ff 18%, #8f78ee 34%, #ffffff 46%, #a48ff5 62%, #f29abf 74%, #fff 88%);
+    background-size: 220% 100%; background-position: var(--lx, 30%) 0;
   }
-  
-  /* Animated gradient background */
-  .animated-gradient {
-    background: linear-gradient(
-      -45deg,
-      rgb(var(--primary-purple)),
-      rgb(var(--dark-purple))
-    );
-    background-size: 400% 400%;
-    animation: gradient 15s ease infinite;
+
+  /* liquid glass. The refraction itself is drawn by optics/Silk; this is the
+     body of the drop, plus a stand-in for bare pages, turned plates and no WebGL. */
+  .plate { --plate-r: 24px; --pad: 0px; position: relative; isolation: isolate; border-radius: var(--plate-r); background: linear-gradient(160deg, rgb(70 44 150 / 0.5), rgb(16 5 48 / 0.72) 45%, rgb(34 14 84 / 0.66)); }
+  @media (min-width: 768px) { .plate { --plate-r: 30px; } }
+  [data-glass] .plate { background: linear-gradient(170deg, rgb(10 3 32 / 0.16), rgb(10 3 32 / 0.34)); }
+  .plate::before, .plate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .plate::before {
+    z-index: 2; opacity: 0.85;
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(201 188 250 / 0.16), inset 0 -1px 1px rgb(255 143 184 / 0.4), inset 0 18px 30px -22px rgb(201 188 250 / 0.75), inset 0 -22px 34px -26px rgb(233 30 99 / 0.6);
   }
-}
-
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
+  /* the shader draws the rim; blurred inset shadows are the dearest thing a card can paint */
+  [data-glass] .plate::before { opacity: 1; box-shadow: inset 0 0 0 1px rgb(201 188 250 / 0.1); }
+  .plate::after {
+    z-index: 1; mix-blend-mode: screen;
+    background: radial-gradient(22rem circle at var(--lx, 80%) var(--ly, 0%), rgb(164 143 245 / 0.22), rgb(233 30 99 / 0.07) 45%, transparent 72%);
   }
-  50% {
-    background-position: 100% 50%;
+  [data-glass] .plate::after { display: none; }
+  .plate > * { position: relative; }
+  /* corners that share a centre with the plate around them: its radius less its padding (--pad), never under half. 1rem outside a plate. */
+  .plate-img, .fit { border-radius: max(calc(var(--plate-r, 1rem) - var(--pad, 0px)), calc(var(--plate-r, 1rem) / 2)); }
+  .plate-img { overflow: hidden; }
+
+  /* a hairline that carries a travelling highlight; --p is scrubbed 0 to 1 */
+  .beam { position: relative; overflow-x: clip; height: 1px; background: var(--color-line); }
+  .beam::after {
+    content: ""; position: absolute; top: -1px; left: 0; height: 3px; width: 34%;
+    transform: translateX(calc(var(--p, 0) * 294% - 60%));
+    background: linear-gradient(90deg, transparent, var(--color-violet) 60%, #fff 92%, var(--color-pink) 97%, transparent);
   }
-  100% {
-    background-position: 0% 50%;
+
+  .parked { position: sticky; top: calc(var(--bar-top) + var(--under, 0rem)); transition: top 0.7s var(--ease-out-expo); }
+  .tray { position: relative; border-radius: 1.9rem; }
+  .tray > :not(:first-child) { position: relative; }
+
+  .btn {
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.9rem;
+    min-height: 3.25rem; padding: 0 1.75rem; border-radius: 999px; white-space: nowrap; cursor: pointer; user-select: none;
+    font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1;
+    transition: background-color 0.35s, color 0.35s, box-shadow 0.35s, scale 0.2s, translate 0.45s var(--ease-out-expo);
   }
+  .btn::after {
+    content: ""; position: absolute; inset: 0 auto 0 -60%; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.75) 45%, rgb(233 30 99 / 0.5) 60%, transparent);
+    transform: skewX(-18deg); transition: left 0s;
+  }
+  .btn:hover::after { left: 125%; transition: left 0.75s var(--ease-out-expo); }
+  .btn:active { scale: 0.98; }
+  .btn:disabled { opacity: 0.5; pointer-events: none; }
+  .btn-light {
+    color: var(--color-ink); background: linear-gradient(104deg, #fff, #d5cbff 22%, #fff 40%, #a48ff5 62%, #ffd3e3 76%, #fff 92%); background-size: 240% 100%; background-position: var(--lx, 20%) 0;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(18 3 57 / 0.35), 0 10px 34px -12px rgb(164 143 245 / 0.75);
+  }
+  .btn-violet { background: var(--color-violet); color: var(--color-ink); }
+  .btn-violet:hover { background: #b7a6f8; }
+  .btn-line { color: #fff; background: rgb(18 3 57 / 0.55); }
+  .btn-line::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: radial-gradient(9rem circle at var(--lx, 50%) var(--ly, 0%), #fff, #ff8fb8 30%, #8f78ee 60%, transparent), linear-gradient(120deg, #a48ff5, rgb(164 143 245 / 0.3) 45%, #e91e63);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .link-draw { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--ease-out-expo); }
+  .link-draw:hover { background-size: 0 1px; background-position: 100% 100%; }
 }
 
-/* ============================================================
-   BLOG CONTENT TYPOGRAPHY
-   Applied to the .blog-content wrapper around MDX output.
-   Uses the site's Poppins headings, Inter body, Montserrat accent.
-   ============================================================ */
+/* the drawn pointer takes over only once it is on screen; text fields keep the real one */
+[data-cursor-on], [data-cursor-on] *:not(input, textarea, select, iframe) { cursor: none !important; }
 
-.blog-content {
-  font-family: var(--font-inter), sans-serif;
-  color: #d1d5db;
-  line-height: 1.8;
-}
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes marquee { to { transform: translateX(-100%); } }
 
-/* Heading anchor links (generated by rehype-autolink-headings) */
-.blog-content .heading-anchor {
-  text-decoration: none;
-  color: inherit;
-}
+/* Hidden until scripted in. The head script adds .js only when motion is allowed. */
+.js [data-in], .js [data-type] { visibility: hidden; }
 
-.blog-content .heading-anchor:hover {
-  text-decoration: none;
-}
-
-/* Ordered list counter support */
-.blog-content ol {
-  counter-reset: list-counter;
-}
-
-.blog-content ol > li {
-  counter-increment: list-counter;
-}
-
-/* Code blocks (rehype-pretty-code / shiki) */
-.blog-content pre > code {
-  display: grid;
-}
-
-.blog-content pre code [data-line] {
-  padding: 0 1rem;
-}
-
-.blog-content pre code [data-highlighted-line] {
-  background: rgba(139, 92, 246, 0.1);
-  border-left: 2px solid #a48ff5;
-}
-
-/* Embed variant — slightly smaller sizing */
-.blog-content--embed {
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.blog-content--embed h2 {
-  font-size: 1.25rem !important;
-}
-
-.blog-content--embed h3 {
-  font-size: 1.1rem !important;
-}
-
-/* Hide scrollbar for horizontal scrolling elements but keep functional */
-.hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .type-ch { --sheen: 0 !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

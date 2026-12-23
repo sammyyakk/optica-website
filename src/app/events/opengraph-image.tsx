@@ -1,16 +1,14 @@
-import { ogTemplate, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og/template";
+import { OG_SIZE } from "@/lib/og/template";
 import { renderOgImage } from "@/lib/og/render";
 
+export const alt = "Events by BVP Optica";
 export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+export const contentType = "image/jpeg";
 
-export default async function Image() {
-  return renderOgImage(
-    ogTemplate({
-      title: "Events",
-      description:
-        "Ideathons, seminars, quizzes, debates, and more — explore what's next.",
-      tags: ["Ideathons", "Seminars", "Competitions"],
-    }),
-  );
+export default function Image() {
+  return renderOgImage({
+    art: "drum",
+    title: "Every event, on the record",
+    description: "Ideathons, seminars, quizzes, visits and competitions run by BVP Optica.",
+  });
 }

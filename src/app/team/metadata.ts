@@ -36,25 +36,12 @@ export const metadata: Metadata = {
     description:
       "Meet the passionate team behind BVP Optica - dedicated students driving innovation across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics at BVCOE Delhi.",
     url: `${siteUrl}/team`,
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        width: 800,
-        height: 800,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   twitter: {
+    card: "summary_large_image",
     title: "Our Team | BVP Optica - Meet the Innovators",
     description:
       "Meet the passionate team behind BVP Optica - dedicated students driving innovation across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics.",
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   alternates: {
     canonical: `${siteUrl}/team`,

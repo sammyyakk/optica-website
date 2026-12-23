@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createLink, getAllLinks } from "@/lib/links/db";
 import { LinkInput } from "@/lib/links/types";
@@ -21,6 +22,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const link = await createLink(body);
+    revalidatePath("/links");
     return NextResponse.json({ link }, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create link";

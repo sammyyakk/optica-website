@@ -1,0 +1,27 @@
+.bar {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.75rem; padding: 0 0.5rem 0 1.35rem; border-radius: 999px;
+}
+.bar > * { position: relative; }
+.bar > :first-child { position: absolute; }
+/* the rim catches the pointer's light */
+.bar::before {
+  content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(14rem 7rem at var(--mx, 22%) 0, #fff, #a48ff5 34%, rgb(255 143 184 / 0.6) 62%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* how far down the page you are, as light running along the lower edge */
+.bar > .beam {
+  position: absolute; left: 1.9rem; right: 1.9rem; bottom: 0; height: 2px; border-radius: 2px; transform: scaleX(0); transform-origin: left; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #7a58ff 30%, #fff 88%, #ff8fb8);
+}
+.links { position: relative; display: none; }
+@media (min-width: 1024px) { .links { display: block; } }
+.row, .layer { display: flex; }
+.layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; clip-path: inset(0 100% 0 0); }
+.link { display: block; padding: 0.7rem 1.25rem; line-height: 1.35rem; white-space: nowrap; font-weight: 500; color: var(--color-mist); }
+.violet { background: #6a48ff; }
+.pink { background: #ff2f7c; }
+.lens { background: linear-gradient(100deg, #fff, #e4dcff 30%, #b9a8fa 62%, #ffd3e2); }
+.lens .link { color: var(--color-ink); }
+/* a lens enlarges what lies under it */
+.lens .link > span { display: block; scale: 1.07; }

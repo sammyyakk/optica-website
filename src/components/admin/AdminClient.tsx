@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Star, Trash2, X } from "lucide-react";
@@ -8,6 +8,10 @@ import { toLinkItem } from "@/lib/links/links";
 import { LinkInput, LinkRecord } from "@/lib/links/types";
 import LinkForm from "./LinkForm";
 import LinkCard from "@/components/links/LinkCard";
+import { Button } from "@/components/ui/Button";
+import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import AdminBackdrop from "./AdminBackdrop";
+import s from "./admin.module.css";
 
 interface AdminClientProps {
   initialLinks: LinkRecord[];
@@ -15,9 +19,23 @@ interface AdminClientProps {
 
 export default function AdminClient({ initialLinks }: AdminClientProps) {
   const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
   const [links, setLinks] = useState<LinkRecord[]>(initialLinks);
   const [editing, setEditing] = useState<LinkRecord | "new" | null>(null);
   const [pendingDelete, setPendingDelete] = useState<LinkRecord | null>(null);
+
+  // rows settle in once on load; later edits update in place
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION, () => {
+        gsap.from("[data-row]", { y: 16, autoAlpha: 0, duration: 0.9, stagger: 0.04, clearProps: "transform,opacity,visibility" });
+        gsap.from("[data-head]", { y: 12, autoAlpha: 0, duration: 1, clearProps: "transform,opacity,visibility" });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   const previewLinks = useMemo(
     () =>
@@ -90,102 +108,98 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0118] px-4 pt-24 pb-8 sm:px-8 sm:pt-28">
-      <div className="mx-auto flex max-w-6xl items-center justify-between">
+    <div ref={root} className={`${s.shell} px-4 py-8 sm:px-8`}>
+      <AdminBackdrop />
+      <div data-head className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-white">Manage Links</h1>
-          <p className="text-sm text-gray-400">Changes go live on /links immediately.</p>
+          <h1 className="d3 metal lit">Manage links</h1>
+          <p className="mt-2 text-mist">Changes go live on /links immediately.</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setEditing("new")}
-            className="flex items-center gap-1.5 rounded-lg bg-purple-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-purple-400"
-          >
-            <Plus className="h-4 w-4" /> Add Link
-          </button>
-          <button
-            onClick={handleLogout}
-            className="rounded-lg border border-purple-500/30 px-4 py-2 text-sm text-gray-300 hover:text-white"
-          >
+        <div className="flex gap-2.5">
+          <Button type="button" onClick={() => setEditing("new")} className="!min-h-11 !px-5 !text-sm">
+            <Plus className="size-4" aria-hidden /> Add Link
+          </Button>
+          <Button type="button" tone="line" onClick={handleLogout} className="!min-h-11 !px-5 !text-sm">
             Log out
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mx-auto mt-10 grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Editable list */}
         <div className="flex flex-col gap-3">
-          {links.length === 0 && (
-            <p className="text-sm text-gray-500">No links yet — add one to get started.</p>
-          )}
+          {links.length === 0 && <p className="text-mist">No links yet. Add one to get started.</p>}
           {links.map((link, index) => (
             <div
               key={link.id}
-              className="flex items-center gap-3 rounded-xl border border-purple-500/30 bg-black/40 p-3 sm:p-4"
+              data-row
+              className={`${s.row} ${link.hidden ? s.muted : ""} plate lit grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 [--pad:0.5rem] p-(--pad) sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:[--pad:0.625rem]`}
             >
               <div className="flex flex-col">
                 <button
                   onClick={() => handleMove(index, -1)}
                   disabled={index === 0}
-                  className="text-gray-400 hover:text-white disabled:opacity-20"
+                  className={`${s.iconbtn} sm:!size-8`}
                   aria-label="Move up"
                 >
-                  <ArrowUp className="h-4 w-4" />
+                  <ArrowUp className="size-4" />
                 </button>
                 <button
                   onClick={() => handleMove(index, 1)}
                   disabled={index === links.length - 1}
-                  className="text-gray-400 hover:text-white disabled:opacity-20"
+                  className={`${s.iconbtn} sm:!size-8`}
                   aria-label="Move down"
                 >
-                  <ArrowDown className="h-4 w-4" />
+                  <ArrowDown className="size-4" />
                 </button>
               </div>
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-white">{link.label}</p>
-                <p className="truncate text-xs text-gray-500">
+              <div className="min-w-0 px-1">
+                <p className="d4 truncate text-paper">{link.label}</p>
+                <p className="mt-1 truncate text-sm text-mist">
                   /{link.slug} → {link.url}
                 </p>
               </div>
 
-              <button
-                onClick={() => handleToggle(link, "featured")}
-                title="Toggle featured"
-                className={link.featured ? "text-yellow-400" : "text-gray-500 hover:text-white"}
-              >
-                <Star className="h-4 w-4" fill={link.featured ? "currentColor" : "none"} />
-              </button>
-              <button
-                onClick={() => handleToggle(link, "hidden")}
-                title="Toggle hidden"
-                className={link.hidden ? "text-red-400" : "text-gray-500 hover:text-white"}
-              >
-                {link.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-              <button onClick={() => setEditing(link)} className="text-gray-400 hover:text-white">
-                <Pencil className="h-4 w-4" />
-              </button>
-              <button onClick={() => setPendingDelete(link)} className="text-gray-400 hover:text-red-400">
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="col-span-2 flex justify-end sm:col-span-1">
+                <button
+                  onClick={() => handleToggle(link, "featured")}
+                  title="Toggle featured"
+                  aria-label="Toggle featured"
+                  aria-pressed={link.featured}
+                  className={`${s.iconbtn} ${link.featured ? s.on : ""}`}
+                >
+                  <Star className="size-4" fill={link.featured ? "currentColor" : "none"} />
+                </button>
+                <button
+                  onClick={() => handleToggle(link, "hidden")}
+                  title="Toggle hidden"
+                  aria-label="Toggle hidden"
+                  aria-pressed={link.hidden}
+                  className={`${s.iconbtn} ${link.hidden ? s.off : ""}`}
+                >
+                  {link.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+                <button onClick={() => setEditing(link)} aria-label="Edit link" className={s.iconbtn}>
+                  <Pencil className="size-4" />
+                </button>
+                <button onClick={() => setPendingDelete(link)} aria-label="Delete link" className={`${s.iconbtn} ${s.danger}`}>
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
 
         {/* Live preview of /links */}
         <div className="lg:sticky lg:top-8 lg:self-start">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Live preview — /links
-          </p>
-          <div className="rounded-2xl border border-purple-500/20 bg-black/60 p-4">
+          <p className="mb-3 text-sm text-mist">Live preview of /links</p>
+          <div className="plate p-4 [&_.plate]:[--plate-r:12px] md:[&_.plate]:[--plate-r:15px]">
             <div className="flex flex-col gap-3">
               {previewLinks.map((link, index) => (
-                <LinkCard key={link.slug} link={link} index={index} />
+                <LinkCard key={link.slug} link={link} index={index} count={7} />
               ))}
-              {previewLinks.length === 0 && (
-                <p className="text-sm text-gray-500">Nothing to show — every link is hidden.</p>
-              )}
+              {previewLinks.length === 0 && <p className="text-mist">Nothing to show. Every link is hidden.</p>}
             </div>
           </div>
         </div>
@@ -194,23 +208,15 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
       {/* Add/edit dialog */}
       <Dialog.Root open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 bg-black/70" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(90vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-purple-500/30 bg-[#12061f] p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <Dialog.Title className="font-heading text-lg font-bold text-white">
-                {editing === "new" ? "Add Link" : "Edit Link"}
-              </Dialog.Title>
-              <Dialog.Close className="text-gray-400 hover:text-white">
-                <X className="h-5 w-5" />
+          <Dialog.Overlay className={s.overlay} />
+          <Dialog.Content aria-describedby={undefined} className={`${s.dialog} plate lit bg-ink max-h-[90dvh] w-[min(90vw,460px)] [--pad:1.5rem] p-(--pad)`}>
+            <div className="mb-5 flex items-center justify-between">
+              <Dialog.Title className="d4 text-paper">{editing === "new" ? "Add link" : "Edit link"}</Dialog.Title>
+              <Dialog.Close aria-label="Close" className={s.iconbtn}>
+                <X className="size-5" />
               </Dialog.Close>
             </div>
-            {editing && (
-              <LinkForm
-                initial={editing === "new" ? undefined : editing}
-                onSubmit={handleSave}
-                onCancel={() => setEditing(null)}
-              />
-            )}
+            {editing && <LinkForm initial={editing === "new" ? undefined : editing} onSubmit={handleSave} onCancel={() => setEditing(null)} />}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -218,26 +224,19 @@ export default function AdminClient({ initialLinks }: AdminClientProps) {
       {/* Delete confirm */}
       <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 bg-black/70" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(90vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-purple-500/30 bg-[#12061f] p-6">
-            <Dialog.Title className="font-heading text-lg font-bold text-white">Delete link?</Dialog.Title>
-            <p className="mt-2 text-sm text-gray-400">
-              This removes <span className="text-white">{pendingDelete?.label}</span> and its short link
-              (/{pendingDelete?.slug}). This can&apos;t be undone.
+          <Dialog.Overlay className={s.overlay} />
+          <Dialog.Content aria-describedby={undefined} className={`${s.dialog} plate lit bg-ink w-[min(90vw,400px)] p-6`}>
+            <Dialog.Title className="d4 text-paper">Delete link?</Dialog.Title>
+            <p className="mt-3 text-mist">
+              This removes <span className="text-paper">{pendingDelete?.label}</span> and its short link (/{pendingDelete?.slug}). This can&apos;t be undone.
             </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                onClick={() => setPendingDelete(null)}
-                className="rounded-lg px-4 py-2 text-sm text-gray-300 hover:text-white"
-              >
+            <div className="mt-6 flex justify-end gap-2.5">
+              <Button type="button" tone="line" onClick={() => setPendingDelete(null)} className="!min-h-11 !px-5 !text-sm">
                 Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-400"
-              >
+              </Button>
+              <Button type="button" tone="violet" onClick={handleDelete} className="!min-h-11 !px-5 !text-sm !bg-pink !text-paper hover:!bg-pink-soft hover:!text-ink">
                 Delete
-              </button>
+              </Button>
             </div>
           </Dialog.Content>
         </Dialog.Portal>

@@ -1,9 +1,6 @@
-"use client";
+import { ButtonLink } from "@/components/ui/Button";
 
-import Link from "next/link";
-import { motion } from "motion/react";
-
-interface EventRegistrationButtonProps {
+interface Props {
   registrationLink?: string;
   registrationOpen?: boolean;
   maxParticipants?: number;
@@ -11,90 +8,37 @@ interface EventRegistrationButtonProps {
   className?: string;
 }
 
-export default function EventRegistrationButton({
-  registrationLink,
-  registrationOpen = false,
-  maxParticipants,
-  currentParticipants,
-  className = "",
-}: EventRegistrationButtonProps) {
-  // Determine button state
-  const isFull = maxParticipants && currentParticipants && currentParticipants >= maxParticipants;
-  const isDisabled = !registrationOpen || isFull || !registrationLink;
-
-  // Button text
-  let buttonText = "Register Now";
-  if (!registrationLink) {
-    buttonText = "Registration Unavailable";
-  } else if (isFull) {
-    buttonText = "Event Full";
-  } else if (!registrationOpen) {
-    buttonText = "Registration Closed";
-  }
-
-  // Progress percentage
-  const progressPercentage =
-    maxParticipants && currentParticipants
-      ? Math.min((currentParticipants / maxParticipants) * 100, 100)
-      : 0;
-
-  if (isDisabled || !registrationLink) {
-    return (
-      <div className={className}>
-        <button
-          disabled
-          className="w-full px-6 py-3 rounded-lg font-semibold text-sm bg-gray-700/50 text-gray-400 cursor-not-allowed border border-gray-600/30"
-        >
-          {buttonText}
-        </button>
-        {maxParticipants && currentParticipants && (
-          <div className="mt-3">
-            <div className="flex justify-between text-xs text-gray-400 mb-1">
-              <span>Participants</span>
-              <span>
-                {currentParticipants} / {maxParticipants}
-              </span>
-            </div>
-            <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500"
-                style={{ width: `${progressPercentage}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+/** Register action with open / closed / full / unavailable states and an optional seats meter. */
+export default function EventRegistrationButton({ registrationLink, registrationOpen = false, maxParticipants, currentParticipants, className = "" }: Props) {
+  const link = registrationLink && registrationLink !== "#" ? registrationLink : "";
+  const isFull = !!(maxParticipants && currentParticipants && currentParticipants >= maxParticipants);
+  const state = !link ? "Registration unavailable" : isFull ? "Event full" : !registrationOpen ? "Registration closed" : "";
+  const pct = maxParticipants && currentParticipants ? Math.min((currentParticipants / maxParticipants) * 100, 100) : 0;
 
   return (
     <div className={className}>
-      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-        <Link
-          href={registrationLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block w-full px-6 py-3 rounded-lg font-semibold text-sm text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 shadow-lg shadow-purple-500/30 transition-all duration-300 text-center"
-        >
-          {buttonText}
-        </Link>
-      </motion.div>
-      {maxParticipants && currentParticipants && (
-        <div className="mt-3">
-          <div className="flex justify-between text-xs text-gray-400 mb-1">
+      {state ? (
+        <button disabled className="inline-flex min-h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-ink-raised/50 px-6 font-display text-base font-semibold text-fog shadow-[inset_0_0_0_1px_rgb(201_188_250/0.16)]">
+          {state}
+        </button>
+      ) : (
+        <ButtonLink href={link} className="w-full">
+          Register for this event
+        </ButtonLink>
+      )}
+      {maxParticipants && currentParticipants ? (
+        <div className="mt-5">
+          <div className="mb-2 flex justify-between text-sm text-mist tnum">
             <span>Participants</span>
             <span>
               {currentParticipants} / {maxParticipants}
             </span>
           </div>
-          <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500"
-              style={{ width: `${progressPercentage}%` }}
-            />
+          <div className="h-1 overflow-hidden rounded-full bg-line" role="presentation">
+            <div className="h-full bg-[linear-gradient(90deg,var(--color-violet-deep),var(--color-violet),#fff,var(--color-pink))] shadow-[0_0_14px_rgb(164_143_245/0.85)]" style={{ width: `${pct}%` }} />
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

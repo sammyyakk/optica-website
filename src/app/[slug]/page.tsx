@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ShortLinkPageProps): Promise<
   const link = await getLinkBySlug(slug);
 
   if (!link) {
-    return { title: "Link Not Found | BVP Optica" };
+    return { title: "Link not found" };
   }
 
   return {

@@ -2,6 +2,9 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import AdminBackdrop from "@/components/admin/AdminBackdrop";
+import s from "@/components/admin/admin.module.css";
 
 // robots.ts already disallows /admin; metadata export isn't available in a
 // client component here, so there's nothing further to add for indexing.
@@ -36,13 +39,11 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0118] px-4 pt-16">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-purple-500/30 bg-black/60 p-6 backdrop-blur-md"
-      >
-        <h1 className="font-heading text-xl font-bold text-white">Admin Login</h1>
-        <p className="mt-1 text-sm text-gray-400">Manage links for bvpoptica.com</p>
+    <div className={`${s.shell} flex items-center justify-center px-4`}>
+      <AdminBackdrop />
+      <form onSubmit={handleSubmit} className="plate lit w-full max-w-sm p-7 sm:p-8">
+        <h1 className="d3 metal lit">Sign in</h1>
+        <p className="mt-2 text-mist">Manage links for bvpoptica.com</p>
 
         <input
           type="password"
@@ -50,18 +51,20 @@ function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
-          className="mt-5 w-full rounded-lg border border-purple-500/30 bg-black/40 px-4 py-2.5 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          aria-label="Password"
+          autoComplete="current-password"
+          className={`${s.field} mt-7 !rounded-[10.5px] sm:!rounded-[9px] md:!rounded-[14.2px]`}
         />
 
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+        {error && (
+          <p role="alert" className={`mt-3 text-sm ${s.error}`}>
+            {error}
+          </p>
+        )}
 
-        <button
-          type="submit"
-          disabled={loading || !password}
-          className="mt-4 w-full rounded-lg bg-purple-500 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-purple-400 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loading || !password} className="mt-5 w-full">
           {loading ? "Signing in..." : "Sign in"}
-        </button>
+        </Button>
       </form>
     </div>
   );

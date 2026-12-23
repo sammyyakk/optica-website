@@ -1,0 +1,121 @@
+/*
+  The slide rack. Every transform is a function of one number per slide, --d
+  (how many slides it sits ahead of the one facing you; negative once it has
+  been passed). Script only writes --d, so the first paint is already correct.
+  Without script or with reduced motion the slides are an ordinary column.
+*/
+.root { --t: 30px; --w: min(70rem, calc(100vw - 2 * var(--gutter))); --h: min(34rem, calc(100svh - var(--nav-h) - 9rem)); position: relative; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+.slot { position: relative; }
+.slab { position: relative; }
+.face { position: relative; display: grid; overflow: hidden; }
+.edge, .back { display: none; }
+.rake, .veil, .ref { display: none; }
+.rail { display: none; }
+.floor { display: none; }
+
+@media (max-width: 767px) {
+  .root { --t: 14px; --w: calc(100vw - 2 * var(--gutter)); --h: min(41rem, calc(100svh - var(--nav-h) - 8.5rem)); }
+}
+
+/* ---------- live: pinned deck ---------- */
+:global(.js) .root[data-live="true"] {
+  --zs: 200px; --ys: 84px; --xs: 26px; --lean: 11deg; --fan: 3.5deg; --away: 70deg; --lift: 14svh; --persp: 1050px;
+}
+@media (max-width: 767px) {
+  :global(.js) .root[data-live="true"] { --zs: 120px; --ys: 52px; --xs: 0px; --lean: 8deg; --fan: 0deg; --away: -34deg; --lift: 9svh; --persp: 800px; --step: 58svh; }
+  /* slides pass over each other here: solid enough that two titles never show at once */
+  :global(.js) .root[data-live="true"] .face { background: #12062f; }
+}
+
+:global(.js) .root[data-live="true"] .track { height: calc(100svh + (var(--n) - 1) * var(--step, 78svh)); }
+:global(.js) .root[data-live="true"] .stage {
+  position: sticky; top: 0; height: 100lvh; overflow: clip;
+  perspective: var(--persp); perspective-origin: 50% 8%;
+}
+:global(.js) .root[data-live="true"] .deck { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
+:global(.js) .root[data-live="true"] .list { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+
+:global(.js) .root[data-live="true"] .slot {
+  --o: calc(clamp(0, calc((3.5 - max(var(--d), 0)) / 1.2), 1) * clamp(0, calc(1 + min(var(--d), 0) * 2), 1));
+  --lit: clamp(0, calc(1.15 - max(var(--d), 0 - var(--d)) * 0.9), 1);
+  position: absolute; left: 50%; top: calc(50% + var(--nav-h) / 2);
+  width: var(--w); height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  transform-style: preserve-3d; transform-origin: 50% 100%;
+  transform:
+    translate3d(calc(max(var(--d), 0) * var(--xs) * var(--side, 1)), calc(max(var(--d), 0) * var(--ys) * -1 + min(var(--d), 0) * var(--lift)), calc(max(var(--d), 0) * var(--zs) * -1))
+    rotateX(calc(min(max(var(--d), 0), 1) * var(--lean) - min(var(--d), 0) * var(--away)))
+    rotateY(calc(max(var(--d), 0) * var(--fan) * var(--side, 1) * -1));
+  pointer-events: none;
+  will-change: transform;
+}
+@media (max-width: 767px) { :global(.js) .root[data-live="true"] .slot { --o: calc(clamp(0, calc((3.5 - max(var(--d), 0)) / 1.2), 1) * clamp(0, calc((var(--d) + 0.5) * 9), 1)); } }
+:global(.js) .root[data-live="true"] .slot[data-front="true"] { pointer-events: auto; }
+.slot:nth-child(even) { --side: -1; }
+
+:global(.js) .root[data-live="true"] .slab { position: absolute; inset: 0; transform-style: preserve-3d; }
+:global(.js) .root[data-live="true"] .face { position: absolute; inset: 0; opacity: var(--o); will-change: opacity; }
+
+/* thick glass: four rims and a back, each lit where the light rakes across */
+:global(.js) .root[data-live="true"] .edge,
+:global(.js) .root[data-live="true"] .back { display: block; position: absolute; pointer-events: none; opacity: var(--o); backface-visibility: hidden; }
+.edgeTop, .edgeBottom {
+  left: 0; width: 100%; height: var(--t);
+  background: linear-gradient(90deg, #1b0e4a, #3c2a94 26%, #c9bcfa 47%, #fff 51%, #5a45c4 60%, #3c2a94 74%, #1b0e4a);
+}
+.edgeTop { top: 0; transform-origin: 50% 0; transform: rotateX(-90deg); }
+.edgeBottom { bottom: 0; transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(90deg, #130a35, #2a1d68 40%, #8f78ee 52%, #2a1d68 66%, #130a35); }
+.edgeLeft, .edgeRight {
+  top: 0; height: 100%; width: var(--t);
+  background: linear-gradient(180deg, #1b0e4a, #43309f 34%, #d9d0ff 48%, #ff8fb8 53%, #43309f 66%, #1b0e4a);
+}
+.edgeLeft { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.edgeRight { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.back { inset: 0; transform: translateZ(calc(var(--t) * -1)); background: linear-gradient(160deg, #2a1668, #0c0426); border-radius: 6px; }
+
+/* light raking across the face as the slide turns to meet you: a strip that slides, so nothing repaints */
+:global(.js) .root[data-live="true"] .rake {
+  display: block; position: absolute; inset: 0 auto 0 0; width: 46%; z-index: 3; pointer-events: none; opacity: var(--lit);
+  transform: translateX(calc(60% - var(--d) * 195%)) skewX(-14deg); will-change: transform, opacity;
+  background: linear-gradient(90deg, transparent, rgb(164 143 245 / 0.13) 35%, rgb(255 255 255 / 0.22) 58%, rgb(255 143 184 / 0.13) 70%, transparent);
+}
+:global(.js) .root[data-live="true"] .veil {
+  display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: #08021a; opacity: calc((1 - var(--lit)) * 0.78); will-change: opacity;
+}
+/* floor reflection under the slide that faces you */
+:global(.js) .root[data-live="true"] .floor {
+  display: block; position: absolute; left: 6%; right: 6%; bottom: -34px; height: 60px; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(164 143 245 / 0.42), rgb(233 30 99 / 0.12) 55%, transparent);
+  opacity: calc(var(--o) * var(--lit)); will-change: opacity; transform: translateZ(-1px);
+}
+
+/* progress rail */
+:global(.js) .root[data-live="true"] .rail {
+  display: flex; position: absolute; z-index: 5; right: max(var(--gutter), 0.75rem); top: calc(50% + var(--nav-h) / 2); translate: 0 -50%;
+  flex-direction: column; align-items: flex-end; gap: 0;
+}
+:global(.js) .root[data-live="true"] .rail button { display: flex; align-items: center; justify-content: flex-end; min-height: 2.75rem; min-width: 2.75rem; cursor: pointer; }
+.tick { display: block; height: 2px; width: 14px; background: rgb(201 188 250 / 0.38); transition: width 0.5s var(--ease-out-expo), background-color 0.4s, box-shadow 0.4s; }
+.rail button[aria-current="true"] .tick { width: 40px; background: linear-gradient(90deg, var(--color-violet), #fff); box-shadow: 0 0 14px 1px rgb(164 143 245 / 0.9); }
+.rail button:hover .tick { width: 28px; background: rgb(255 255 255 / 0.8); }
+@media (max-width: 767px) {
+  :global(.js) .root[data-live="true"] .rail { right: 0; left: 0; top: auto; bottom: calc(var(--bar) + max(1rem, env(safe-area-inset-bottom))); translate: none; flex-direction: row; justify-content: center; align-items: center; }
+  :global(.js) .root[data-live="true"] .rail button { justify-content: center; min-width: 2.5rem; min-height: 2.5rem; }
+  .tick { width: 2px; height: 14px; }
+  .rail button[aria-current="true"] .tick { width: 2px; height: 30px; background: linear-gradient(180deg, var(--color-violet), #fff); }
+  .rail button:hover .tick { width: 2px; height: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot { transition: none; }
+}
+
+/* face layout: cover and words, stacked on phones, side by side from md */
+.face { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .face { grid-template-columns: 1.08fr 1fr; } }
+:global(.js) .root[data-live="true"] .face { grid-template-rows: minmax(0, 0.82fr) minmax(0, 1fr); }
+:global(.js) .root[data-live="true"] .cover { aspect-ratio: auto; min-height: 0; }
+@media (min-width: 768px) { :global(.js) .root[data-live="true"] .face { grid-template-rows: none; } }

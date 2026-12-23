@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { ICON_KEYS } from "@/lib/links/icons";
 import { LinkInput, LinkRecord } from "@/lib/links/types";
+import { Button } from "@/components/ui/Button";
+import s from "./admin.module.css";
 
 interface LinkFormProps {
   initial?: LinkRecord;
@@ -41,57 +43,57 @@ export default function LinkForm({ initial, onSubmit, onCancel }: LinkFormProps)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm text-gray-300">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Slug
         <input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="e.g. instagram"
           required
-          className="rounded-lg border border-purple-500/30 bg-black/40 px-3 py-2 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          className={s.field}
         />
-        <span className="text-xs text-gray-500">bvpoptica.com/{slug || "…"}</span>
+        <span className="text-xs text-fog">bvpoptica.com/{slug || "…"}</span>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-gray-300">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Label
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Card title"
           required
-          className="rounded-lg border border-purple-500/30 bg-black/40 px-3 py-2 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-gray-300">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         URL
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://…"
           required
-          className="rounded-lg border border-purple-500/30 bg-black/40 px-3 py-2 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-gray-300">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Description
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Optional subtext"
-          className="rounded-lg border border-purple-500/30 bg-black/40 px-3 py-2 text-white placeholder:text-gray-500 focus:border-purple-400 focus:outline-none"
+          className={s.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-gray-300">
+      <label className="flex flex-col gap-1.5 text-sm text-mist">
         Icon
         <select
           value={icon}
           onChange={(e) => setIcon(e.target.value)}
-          className="rounded-lg border border-purple-500/30 bg-black/40 px-3 py-2 text-white focus:border-purple-400 focus:outline-none"
+          className={s.field}
         >
           <option value="">None</option>
           {ICON_KEYS.map((key) => (
@@ -102,34 +104,26 @@ export default function LinkForm({ initial, onSubmit, onCancel }: LinkFormProps)
         </select>
       </label>
 
-      <div className="flex gap-4">
-        <label className="flex items-center gap-2 text-sm text-gray-300">
-          <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <label className="flex items-center gap-2 text-sm text-mist">
+          <input type="checkbox" className="size-5 accent-violet" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
           Featured (pinned to top)
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-300">
-          <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+        <label className="flex items-center gap-2 text-sm text-mist">
+          <input type="checkbox" className="size-5 accent-violet" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
           Hidden (short link only)
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className={`text-sm ${s.error}`}>{error}</p>}
 
       <div className="mt-2 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg px-4 py-2 text-sm text-gray-300 hover:text-white"
-        >
+        <Button type="button" tone="line" onClick={onCancel} className="!min-h-11 !px-5 !text-sm">
           Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-purple-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-purple-400 disabled:opacity-50"
-        >
+        </Button>
+        <Button type="submit" disabled={saving} className="!min-h-11 !px-5 !text-sm">
           {saving ? "Saving..." : "Save"}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -1,60 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { Tabs, Tab } from "./MDXClientComponents";
+import { Tabs, Tab, CodeBlock } from "./MDXClientComponents";
+import { ArrowUpRight } from "./Icons";
 
-// ============================================================
-// CUSTOM MDX COMPONENTS
-// ============================================================
-// These components are available in all .mdx blog posts.
-// Authors can use them directly: <Callout>, <Note>, etc.
-// Standard markdown elements (h1, h2, p, a, etc.) are also
-// overridden here with custom styling matching the site theme.
-//
-// NOTE: This file does NOT have "use client" — it's a shared
-// module imported by the server-side BlogPostMDXContent.
-// Interactive components (Tabs) are imported from a separate
-// client component file.
-// ============================================================
+// Server-safe module: shared by the post page and the embed.
+// Interactive pieces (Tabs) come from MDXClientComponents.
 
-// ---- Callout / Alert Boxes ----
+// ---- Callout ----
 
 type CalloutVariant = "info" | "warning" | "success" | "danger" | "tip";
 
-const CALLOUT_STYLES: Record<
-  CalloutVariant,
-  { bg: string; border: string; icon: string; title: string }
-> = {
-  info: {
-    bg: "bg-blue-500/5",
-    border: "border-blue-500/30",
-    icon: "💡",
-    title: "text-blue-400",
-  },
-  warning: {
-    bg: "bg-amber-500/5",
-    border: "border-amber-500/30",
-    icon: "⚠️",
-    title: "text-amber-400",
-  },
-  success: {
-    bg: "bg-emerald-500/5",
-    border: "border-emerald-500/30",
-    icon: "✅",
-    title: "text-emerald-400",
-  },
-  danger: {
-    bg: "bg-red-500/5",
-    border: "border-red-500/30",
-    icon: "🚨",
-    title: "text-red-400",
-  },
-  tip: {
-    bg: "bg-purple-500/5",
-    border: "border-purple-500/30",
-    icon: "✨",
-    title: "text-purple-400",
-  },
+const CALLOUT: Record<CalloutVariant, { label: string; bar: string; text: string }> = {
+  info: { label: "Note", bar: "from-violet via-violet-deep to-pink", text: "text-violet-soft" },
+  tip: { label: "Tip", bar: "from-violet-soft via-violet to-violet-deep", text: "text-violet-soft" },
+  success: { label: "Done", bar: "from-paper via-violet-soft to-violet", text: "text-paper" },
+  warning: { label: "Heads up", bar: "from-pink-soft via-pink to-violet-deep", text: "text-pink-soft" },
+  danger: { label: "Careful", bar: "from-pink-soft via-pink to-pink", text: "text-pink-soft" },
 };
 
 function Callout({
@@ -66,128 +28,94 @@ function Callout({
   title?: string;
   children: React.ReactNode;
 }) {
-  const style = CALLOUT_STYLES[type];
+  const c = CALLOUT[type] ?? CALLOUT.info;
   return (
-    <div
-      className={`my-6 rounded-xl border ${style.border} ${style.bg} p-4 sm:p-5 backdrop-blur-sm`}
-    >
-      {title && (
-        <div
-          className={`flex items-center gap-2 font-heading font-semibold text-sm mb-2 ${style.title}`}
-        >
-          <span>{style.icon}</span>
-          <span>{title}</span>
-        </div>
-      )}
-      <div className="text-gray-300 text-sm leading-relaxed [&>p]:mb-2 [&>p:last-child]:mb-0">
-        {children}
-      </div>
-    </div>
+    <aside className="plate lit my-9 overflow-hidden py-5 pr-5 pl-7 md:py-6 md:pr-7 md:pl-9">
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b shadow-[0_0_18px_1px_rgb(164_143_245/0.8)] ${c.bar}`} />
+      <p className={`mb-2 flex flex-wrap items-center gap-x-2.5 font-display text-[1.02rem] font-semibold ${c.text}`}>
+        {c.label}
+        {title ? (
+          <>
+            <span aria-hidden className="size-[3px] rotate-45 bg-fog" />
+            <span className="font-medium text-paper">{title}</span>
+          </>
+        ) : null}
+      </p>
+      <div className="text-[0.98rem] leading-relaxed text-mist [&>p]:mb-2 [&>p:last-child]:mb-0">{children}</div>
+    </aside>
   );
 }
 
-// ---- Step-by-step sections ----
+// ---- Steps ----
 
 function Steps({ children }: { children: React.ReactNode }) {
   return (
-    <div className="my-6 space-y-4 border-l-2 border-purple-500/30 pl-6">
+    <div className="relative my-10 space-y-8 pl-12 before:absolute before:top-2 before:bottom-2 before:left-[0.9rem] before:w-px before:bg-[linear-gradient(to_bottom,var(--color-violet),rgb(201_188_250/0.25)_60%,transparent)]">
       {children}
     </div>
   );
 }
 
-function Step({
-  number,
-  title,
-  children,
-}: {
-  number: number;
-  title: string;
-  children: React.ReactNode;
-}) {
+function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
     <div className="relative">
-      <div className="absolute -left-[33px] top-0.5 w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs font-bold text-white">
+      <span className="tnum absolute top-0 -left-12 grid size-[1.85rem] place-items-center rounded-2xl border border-violet/60 bg-ink-deep font-display text-[0.9rem] font-semibold text-paper shadow-[0_0_20px_-2px_rgb(164_143_245/0.85),inset_0_1px_0_rgb(255_255_255/0.25)]">
         {number}
-      </div>
-      <h4 className="font-heading font-semibold text-white text-base mb-1.5">
-        {title}
-      </h4>
-      <div className="text-gray-300 text-sm leading-relaxed [&>p]:mb-2">
-        {children}
-      </div>
+      </span>
+      <h4 className="mb-1.5 font-display text-[1.15rem] font-semibold tracking-tight text-paper">{title}</h4>
+      <div className="text-[0.98rem] leading-relaxed text-mist [&>p]:mb-2">{children}</div>
     </div>
   );
 }
 
-// ---- Key-value / Stats cards ----
+// ---- Stats ----
 
 function StatGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="my-6 grid grid-cols-2 sm:grid-cols-3 gap-3">{children}</div>
-  );
+  return <div className="my-10 grid grid-cols-2 gap-3 sm:grid-cols-3">{children}</div>;
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="text-center p-4 rounded-xl bg-gradient-to-br from-purple-900/30 via-black/40 to-purple-900/20 border border-purple-500/20">
-      <div className="font-heading font-bold text-2xl bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
-        {value}
-      </div>
-      <div className="text-gray-400 text-xs mt-1">{label}</div>
+    <div className="plate lit p-5 md:p-6">
+      <div className="tnum metal lit font-display text-[clamp(1.7rem,1.2rem+1.6vw,2.6rem)] leading-[1.05] font-[560] tracking-[-0.03em] [font-stretch:108%]">{value}</div>
+      <div className="mt-2 text-[0.92rem] text-fog">{label}</div>
     </div>
   );
 }
 
-// ---- Highlight / Badge ----
-
-function Badge({
-  children,
-  color = "purple",
-}: {
-  children: React.ReactNode;
-  color?: "purple" | "pink" | "blue" | "amber" | "green";
-}) {
-  const colors: Record<string, string> = {
-    purple: "bg-purple-500/15 text-purple-300 border-purple-500/30",
-    pink: "bg-pink-500/15 text-pink-300 border-pink-500/30",
-    blue: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-    amber: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    green: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  };
+function Badge({ children }: { children: React.ReactNode; color?: string }) {
   return (
-    <span
-      className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full border ${colors[color]}`}
-    >
+    <span className="inline-block rounded-full border border-violet/40 bg-violet/[0.12] px-2 py-0.5 align-baseline text-[0.85em] font-medium text-violet-soft shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]">
       {children}
     </span>
   );
 }
 
-// ---- YouTube Embed ----
+// ---- Media ----
 
 function YouTube({ id }: { id: string }) {
   return (
-    <div className="my-6 relative w-full aspect-video rounded-xl overflow-hidden border border-purple-500/20">
-      <iframe
-        src={`https://www.youtube.com/embed/${id}`}
-        title="YouTube video player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        className="absolute inset-0 w-full h-full"
-      />
+    <div className="plate lit my-10 [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
+      <div className="relative aspect-video fit w-full overflow-hidden bg-void">
+        <iframe
+          src={`https://www.youtube.com/embed/${id}`}
+          title="YouTube video player"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 size-full"
+        />
+      </div>
     </div>
   );
 }
-
-// ---- Blog Image with caption ----
 
 function BlogImage({
   src,
   alt,
   caption,
-  width = 800,
-  height = 450,
+  width = 1200,
+  height = 675,
 }: {
   src: string;
   alt: string;
@@ -196,121 +124,58 @@ function BlogImage({
   height?: number;
 }) {
   return (
-    <figure className="my-6">
-      <div className="relative rounded-xl overflow-hidden border border-purple-500/20">
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          quality={100}
-          className="w-full h-auto"
-        />
+    <figure className="my-11">
+      <div className="plate lit [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
+        <div className="plate-img">
+          <Image src={src} alt={alt} width={width} height={height} sizes="(min-width:1024px) 65ch, 100vw" className="h-auto w-full" />
+        </div>
       </div>
-      {caption && (
-        <figcaption className="text-center text-xs text-gray-500 mt-2 italic">
-          {caption}
-        </figcaption>
-      )}
+      {caption && <figcaption className="mt-3 px-1 text-[0.92rem] text-fog">{caption}</figcaption>}
     </figure>
   );
 }
 
-// ---- Link Card (for referencing other pages) ----
-
-function LinkCard({
-  href,
-  title,
-  description,
-}: {
-  href: string;
-  title: string;
-  description?: string;
-}) {
-  const isExternal = href.startsWith("http");
-
+function LinkCard({ href, title, description }: { href: string; title: string; description?: string }) {
+  const external = href.startsWith("http");
   const inner = (
-    <div className="flex items-center gap-4 p-4 rounded-xl bg-gradient-to-br from-purple-900/30 via-black/40 to-purple-900/20 border border-purple-500/20 hover:border-purple-400/40 transition-all duration-300">
-      <div className="shrink-0 w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-        {isExternal ? (
-          <svg
-            className="w-5 h-5 text-purple-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-            />
-          </svg>
-        ) : (
-          <svg
-            className="w-5 h-5 text-purple-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 7l5 5m0 0l-5 5m5-5H6"
-            />
-          </svg>
-        )}
-      </div>
-      <div className="min-w-0">
-        <div className="font-heading font-semibold text-sm text-white group-hover:text-purple-300 transition-colors truncate">
-          {title}
-        </div>
-        {description && (
-          <div className="text-xs text-gray-400 truncate">{description}</div>
-        )}
-      </div>
-    </div>
+    <span className="plate lit group flex min-h-14 items-center justify-between gap-4 px-5 py-4 transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-0.5">
+      <span className="min-w-0">
+        <span className="block truncate font-display text-base font-semibold text-paper transition-colors duration-300 group-hover:text-violet-soft">{title}</span>
+        {description && <span className="block truncate text-[0.92rem] text-fog">{description}</span>}
+      </span>
+      <ArrowUpRight className="size-5 shrink-0 text-violet-soft transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </span>
   );
-
-  if (isExternal) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="my-4 block group no-underline"
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return (
-    <Link href={href} className="my-4 block group no-underline">
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="my-4 block no-underline">
+      {inner}
+    </a>
+  ) : (
+    <Link href={href} className="my-4 block no-underline">
       {inner}
     </Link>
   );
 }
 
-// ---- Divider ----
-
 function Divider() {
   return (
-    <div className="my-8 flex items-center gap-4">
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
-      <div className="w-1.5 h-1.5 rounded-full bg-purple-500/50" />
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
+    <div aria-hidden className="relative my-14 flex items-center justify-center">
+      <span className="h-px flex-1 bg-[linear-gradient(90deg,transparent,rgb(201_188_250/0.45))]" />
+      <span className="mx-4 size-2 rotate-45 bg-[linear-gradient(135deg,#fff,#a48ff5_55%,#ff8fb8)] shadow-[0_0_16px_2px_rgb(164_143_245/0.8)]" />
+      <span className="h-px flex-1 bg-[linear-gradient(270deg,transparent,rgb(201_188_250/0.45))]" />
     </div>
   );
 }
 
-// ============================================================
-// Component mapping for MDXRemote
-// ============================================================
+// ---- Standard element overrides ----
+// The page owns the h1. Markdown "#" headings render as h2 so the outline stays valid.
+
+type HP = React.HTMLAttributes<HTMLHeadingElement>;
+
+const linkCls = "text-violet-soft underline decoration-violet/50 underline-offset-[4px] transition-[color,text-decoration-color] duration-300 hover:text-paper hover:decoration-paper/70";
+const H = "scroll-mt-28 font-display text-paper [font-stretch:108%]";
 
 export const mdxComponents = {
-  // --- Custom Components (available in .mdx files) ---
   Callout,
   Steps,
   Step,
@@ -324,150 +189,63 @@ export const mdxComponents = {
   Tab,
   Divider,
 
-  // --- Standard Markdown Element Overrides ---
-  h1: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1
-      {...props}
-      className="group font-heading font-bold text-3xl sm:text-4xl mt-12 mb-6 scroll-mt-24 bg-gradient-to-r from-purple-300 via-pink-300 to-purple-400 bg-clip-text text-transparent"
-    />
-  ),
-  h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h2
-      {...props}
-      className="group font-heading font-bold text-2xl sm:text-3xl mt-10 mb-4 pb-2 scroll-mt-24 border-b border-purple-500/20 bg-gradient-to-r from-purple-300 to-violet-300 bg-clip-text text-transparent"
-    />
-  ),
-  h3: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h3
-      {...props}
-      className="group font-heading font-semibold text-xl sm:text-2xl mt-8 mb-3 scroll-mt-24 text-pink-300"
-    />
-  ),
-  h4: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h4
-      {...props}
-      className="group font-heading font-semibold text-lg mt-6 mb-2 scroll-mt-24 text-purple-300"
-    />
-  ),
-  p: (props: React.HTMLAttributes<HTMLParagraphElement>) => (
-    <p
-      {...props}
-      className="font-body text-gray-300 leading-relaxed mb-4 text-base"
-    />
-  ),
-  a: ({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
-    const isExternal = href?.startsWith("http");
-    if (isExternal) {
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-purple-400 hover:text-purple-300 underline underline-offset-2 decoration-purple-500/30 hover:decoration-purple-400/60 transition-all"
-          {...props}
-        >
-          {children}
-          <svg
-            className="inline-block w-3 h-3 ml-0.5 -mt-0.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-            />
-          </svg>
-        </a>
-      );
-    }
-    return (
-      <a
-        href={href || "#"}
-        className="text-purple-400 hover:text-purple-300 underline underline-offset-2 decoration-purple-500/30 hover:decoration-purple-400/60 transition-all"
-        {...props}
-      >
+  h1: (p: HP) => <h2 {...p} className={`${H} mt-20 mb-6 text-[clamp(2rem,1.5rem+2vw,3rem)] leading-[1.04] font-[560] tracking-[-0.035em]`} />,
+  h2: (p: HP) => <h2 {...p} className={`${H} mt-20 mb-6 text-[clamp(1.75rem,1.35rem+1.7vw,2.6rem)] leading-[1.06] font-[560] tracking-[-0.032em]`} />,
+  h3: (p: HP) => <h3 {...p} className={`${H} mt-14 mb-4 text-[clamp(1.4rem,1.2rem+0.9vw,1.9rem)] leading-[1.15] font-semibold tracking-[-0.025em]`} />,
+  h4: (p: HP) => <h4 {...p} className={`${H} mt-9 mb-3 text-[1.2rem] leading-snug font-semibold tracking-[-0.015em]`} />,
+  p: (p: React.HTMLAttributes<HTMLParagraphElement>) => <p {...p} className="mb-6" />,
+  a: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+    const external = href?.startsWith("http");
+    return external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={linkCls} {...props}>
+        {children}
+      </a>
+    ) : (
+      <a href={href || "#"} className={linkCls} {...props}>
         {children}
       </a>
     );
   },
-  ul: (props: React.HTMLAttributes<HTMLUListElement>) => (
-    <ul
-      {...props}
-      className="font-body text-gray-300 mb-4 space-y-1.5 list-disc pl-6 marker:text-purple-400"
-    />
-  ),
-  ol: (props: React.OlHTMLAttributes<HTMLOListElement>) => (
-    <ol
-      {...props}
-      className="font-body text-gray-300 mb-4 space-y-1.5 list-decimal pl-6 marker:text-purple-400 marker:font-bold"
-    />
-  ),
-  li: (props: React.LiHTMLAttributes<HTMLLIElement>) => (
-    <li {...props} className="text-gray-300 leading-relaxed" />
-  ),
-  blockquote: (props: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
+  ul: (p: React.HTMLAttributes<HTMLUListElement>) => <ul {...p} className="mb-7 list-disc space-y-2.5 pl-6 marker:text-violet" />,
+  ol: (p: React.OlHTMLAttributes<HTMLOListElement>) => <ol {...p} className="mb-7 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-violet" />,
+  li: (p: React.LiHTMLAttributes<HTMLLIElement>) => <li {...p} className="pl-1.5" />,
+  blockquote: (p: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote
-      {...props}
-      className="my-6 border-l-4 border-purple-500 bg-purple-500/5 rounded-r-xl py-3 px-5 italic text-gray-400 font-accent [&>p]:mb-0"
-    />
+      {...p}
+      className="plate lit my-11 overflow-hidden py-7 pr-6 pl-8 font-display text-[clamp(1.3rem,1.1rem+0.9vw,1.7rem)] leading-snug font-medium tracking-[-0.015em] text-paper md:pr-10 md:pl-12 [&>p]:mb-0 [&>p+p]:mt-4"
+    >
+      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-violet via-paper to-pink shadow-[0_0_18px_1px_rgb(164_143_245/0.8)]" />
+      {p.children}
+    </blockquote>
   ),
-  code: ({
-    children,
-    className,
-    ...props
-  }: React.HTMLAttributes<HTMLElement>) => {
-    // Inline code (not inside a <pre>)
-    if (!className) {
-      return (
-        <code
-          className="text-pink-400 bg-pink-500/10 rounded px-1.5 py-0.5 text-sm font-mono"
-          {...props}
-        >
-          {children}
-        </code>
-      );
-    }
-    // Code blocks (inside <pre>) — styled by rehype-pretty-code
-    return (
+  code: ({ children, className, ...props }: React.HTMLAttributes<HTMLElement>) =>
+    className ? (
       <code className={className} {...props}>
         {children}
       </code>
-    );
-  },
-  pre: (props: React.HTMLAttributes<HTMLPreElement>) => (
-    <pre
-      {...props}
-      className="my-6 bg-[#0d1117] border border-purple-500/20 rounded-xl p-4 overflow-x-auto text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0"
-    />
-  ),
-  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      {...props}
-      alt={props.alt || ""}
-      className="my-6 rounded-xl border border-purple-500/20 max-w-full h-auto"
-    />
+    ) : (
+      <code className="rounded-md bg-violet/[0.14] px-1.5 py-0.5 font-mono text-[0.88em] text-violet-soft" {...props}>
+        {children}
+      </code>
+    ),
+  pre: (p: React.HTMLAttributes<HTMLPreElement>) => <CodeBlock {...p} />,
+  img: (p: React.ImgHTMLAttributes<HTMLImageElement>) => (
+    <span className="plate lit my-11 block [--pad:0.375rem] p-(--pad) md:[--pad:0.5rem]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img {...p} alt={p.alt || ""} loading="lazy" className="block h-auto fit max-w-full" />
+    </span>
   ),
   hr: () => <Divider />,
-  table: (props: React.TableHTMLAttributes<HTMLTableElement>) => (
-    <div className="my-6 overflow-x-auto rounded-xl border border-purple-500/20">
-      <table
-        {...props}
-        className="w-full text-sm text-gray-300 [&_th]:font-heading [&_th]:font-semibold [&_th]:text-purple-300 [&_th]:bg-purple-500/10 [&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_td]:px-4 [&_td]:py-3 [&_td]:border-t [&_td]:border-purple-500/10 [&_tr:hover]:bg-purple-500/5"
-      />
+  table: (p: React.TableHTMLAttributes<HTMLTableElement>) => (
+    <div className="plate lit my-10">
+      <div data-lenis-prevent="" tabIndex={0} className="hide-scrollbar overflow-x-auto rounded-[inherit]">
+        <table
+          {...p}
+          className="w-full min-w-[32rem] text-left text-[0.97rem] text-mist [&_td]:border-t [&_td]:border-line [&_td]:px-5 [&_td]:py-3.5 [&_th]:bg-violet/[0.1] [&_th]:px-5 [&_th]:py-3.5 [&_th]:font-display [&_th]:font-semibold [&_th]:text-paper"
+        />
+      </div>
     </div>
   ),
-  strong: (props: React.HTMLAttributes<HTMLElement>) => (
-    <strong {...props} className="font-semibold text-white" />
-  ),
-  em: (props: React.HTMLAttributes<HTMLElement>) => (
-    <em {...props} className="italic text-gray-200" />
-  ),
+  strong: (p: React.HTMLAttributes<HTMLElement>) => <strong {...p} className="font-semibold text-paper" />,
+  em: (p: React.HTMLAttributes<HTMLElement>) => <em {...p} className="italic text-paper" />,
 };

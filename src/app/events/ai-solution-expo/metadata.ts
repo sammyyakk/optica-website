@@ -34,21 +34,12 @@ export const metadata: Metadata = {
       "A multidisciplinary AI hackathon solving real-world challenges in Environment, Healthcare, and Fintech. Mar 21 - Apr 14, 2026.",
     url: `${siteUrl}/events/ai-solution-expo`,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/events/ai-solution-expo-og.png`,
-        width: 1200,
-        height: 630,
-        alt: "AI Solution Expo - BVP Optica AI Hackathon",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Solution Expo - The AI Hackathon | BVP Optica",
     description:
       "Join AI Solution Expo by R&D CELL, BVCOE X BVP Optica. Solve challenges in Environment, Healthcare & Fintech. Win ₹5,000!",
-    images: [`${siteUrl}/events/ai-solution-expo-og.png`],
   },
   alternates: {
     canonical: `${siteUrl}/events/ai-solution-expo`,

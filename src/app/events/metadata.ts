@@ -39,25 +39,12 @@ export const metadata: Metadata = {
     description:
       "Discover exciting events by BVP Optica - workshops, seminars, hackathons, and networking opportunities across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics.",
     url: `${siteUrl}/events`,
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        width: 800,
-        height: 800,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   twitter: {
+    card: "summary_large_image",
     title: "Events | BVP Optica - Workshops, Seminars & More",
     description:
       "Discover exciting events by BVP Optica - workshops, seminars, hackathons, and networking opportunities across all things tech.",
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   alternates: {
     canonical: `${siteUrl}/events`,

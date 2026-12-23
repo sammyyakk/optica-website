@@ -26,10 +26,6 @@ pinned: false
 draft: false
 ---
 
-# Demystifying Text Generation: From Recurrent Networks to Transformers
-
-<Divider />
-
 ## 1. Introduction
 
 For decades, sequence modeling followed a rigid, step-by-step approach. Early neural approaches, such as Recurrent Neural Networks (RNNs), processed text one word at a time, carrying information forward through a hidden state. The Transformer architecture answered a fundamentally different question: What if a model could perceive an entire paragraph at once, weighing the importance of every word against every other word simultaneously?
@@ -80,7 +76,13 @@ Attention operates on three learned projections: Queries (Q), Keys (K), and Valu
 
 In text-generation (decoder-only) models, attention is causally masked to ensure that predictions depend only on preceding tokens. During generation, the model computes a probability distribution over its vocabulary, selects a token via decoding strategies (such as greedy decoding or nucleus sampling), appends it to the sequence, and loops the process autoregressively.
 
-![Transformer text generation flow illustration](/blog/demystifying-text-generation/Transformer-Text-Generation-Flow.png)
+<BlogImage
+  src="/blog/demystifying-text-generation/Transformer-Text-Generation-Flow.png"
+  alt="Transformer text-generation flow illustration"
+  caption="Transformer text-generation flow."
+  width={1536}
+  height={1024}
+/>
 
 <Divider />
 

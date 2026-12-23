@@ -40,25 +40,12 @@ export const metadata: Metadata = {
     description:
       "Discover our mission to build and innovate across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics through education, innovation, and global collaboration. Join the coolest tech chapter at BVCOE Delhi.",
     url: `${siteUrl}/about`,
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        width: 800,
-        height: 800,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   twitter: {
+    card: "summary_large_image",
     title: "About BVP Optica | Our Mission & Vision",
     description:
       "Discover our mission to build and innovate across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, and optics through education, innovation, and global collaboration.",
-    images: [
-      {
-        url: `${siteUrl}/glow_accent_logo.png`,
-        alt: "BVP Optica Logo",
-      },
-    ],
   },
   alternates: {
     canonical: `${siteUrl}/about`,

@@ -1,0 +1,37 @@
+/* every word is set as large as the screen lets it be, up to one shared limit */
+.word {
+  position: absolute; inset: 0 0 calc(8.5rem + var(--bar)); display: grid; place-items: center; text-align: center; will-change: transform;
+  font-family: var(--font-display); font-stretch: 108%; font-weight: 560; line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap;
+  font-size: min(38vw, 30svh, calc((100vw - 2 * var(--gutter)) / (var(--slim) * 0.64)));
+}
+.word > span { grid-area: 1 / 1; padding: 0.12em 0.16em 0.2em; margin: 0; will-change: transform, opacity; }
+.line { display: block; }
+.join { display: block; }
+.violet { color: #7a58ff; filter: blur(0.075em); }
+.pink { color: #ff3f86; filter: blur(0.075em); mix-blend-mode: screen; }
+@media (min-width: 768px) {
+  .word { inset-block-end: 9rem; font-size: min(21vw, 38svh, calc((100vw - 2 * var(--gutter)) / (var(--wide) * 0.64))); }
+  .join { display: inline; }
+}
+
+/* the focus ring: a circle far wider than the screen, of which only the crown shows */
+/* ticks and names fade towards the end of the section, along with the glass */
+.base { position: absolute; inset: auto 0 var(--bar); height: 10.5rem; -webkit-mask: linear-gradient(to top, transparent, #000 3.6rem); mask: linear-gradient(to top, transparent, #000 3.6rem); }
+.dial { --r: 34rem; position: absolute; left: 50%; top: calc(100% - 7.4rem); }
+@media (min-width: 768px) { .dial { --r: 58rem; top: calc(100% - 8.2rem); } }
+.dial .lens { position: absolute; left: calc(var(--r) * -1); top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; }
+[data-glass] .dial .lens { background: none; }
+[data-glass] .dial .lens::before { display: none; }
+.ring { position: absolute; left: 0; top: var(--r); width: 0; height: 0; will-change: transform; }
+.tick, .spoke { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tick::before { content: ""; position: absolute; left: -0.5px; top: calc(var(--r) * -1 + 0.5rem); width: 1px; height: 0.55rem; background: rgb(201 188 250 / 0.5); }
+.tick:nth-child(5n + 1)::before { left: -1px; width: 2px; height: 1rem; background: #c9bcfa; }
+.name {
+  position: absolute; left: 0; top: calc(var(--r) * -1 + 1.7rem); translate: -50% 0; padding: 0.6rem; white-space: nowrap; font-size: 0.95rem; font-weight: 500; color: var(--color-mist);
+  transition: color 0.3s, scale 0.5s var(--ease-out-expo);
+}
+.name:hover { color: #fff; }
+.name[data-on] { color: #fff; scale: 1.18; }
+@media (min-width: 768px) { .name { font-size: 1.1rem; } }
+/* where the light is focused */
+.mark { position: absolute; left: -1px; top: -1.5rem; width: 2px; height: 2.6rem; background: linear-gradient(transparent, #ff8fb8 40%, #e91e63); }
