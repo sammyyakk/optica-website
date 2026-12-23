@@ -1,4 +1,5 @@
-import { DataUtils, HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, RedFormat, Scene, ShaderMaterial, DataTexture, Vector2, Vector4, WebGLRenderer, WebGLRenderTarget } from "three";
+import { HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderer, WebGLRenderTarget } from "three";
+import { field } from "@/components/optics/field";
 import { keepPace, pace, paced } from "@/components/optics/pace";
 import { warm } from "@/components/optics/warm";
 import { gsap } from "@/lib/motion/gsap";
@@ -15,54 +16,7 @@ function distances(parts: string[], box: { x: number; y: number; w: number; h: n
   const ctx = c.getContext("2d", { willReadFrequently: true })!;
   ctx.setTransform(k, 0, 0, k, pad - box.x * k, pad - box.y * k);
   parts.forEach((d) => ctx.fill(new Path2D(d)));
-  const a = ctx.getImageData(0, 0, W, H).data;
-  const INF = 1e12;
-  const out = new Float64Array(W * H);
-  const inn = new Float64Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    const v = a[i * 4 + 3] / 255;
-    out[i] = v === 1 ? 0 : v === 0 ? INF : Math.max(0, 0.5 - v) ** 2;
-    inn[i] = v === 1 ? INF : v === 0 ? 0 : Math.max(0, v - 0.5) ** 2;
-  }
-  // exact distance transform, one axis at a time
-  const n = Math.max(W, H);
-  const f = new Float64Array(n);
-  const v = new Uint16Array(n);
-  const z = new Float64Array(n + 1);
-  const line = (g: Float64Array, from: number, step: number, len: number) => {
-    let q = 0;
-    v[0] = 0;
-    z[0] = -INF;
-    z[1] = INF;
-    f[0] = g[from];
-    for (let i = 1; i < len; i++) {
-      f[i] = g[from + i * step];
-      let s;
-      do {
-        const r = v[q];
-        s = (f[i] - f[r] + i * i - r * r) / (i - r) / 2;
-      } while (s <= z[q] && --q > -1);
-      q++;
-      v[q] = i;
-      z[q] = s;
-      z[q + 1] = INF;
-    }
-    q = 0;
-    for (let i = 0; i < len; i++) {
-      while (z[q + 1] < i) q++;
-      g[from + i * step] = f[v[q]] + (i - v[q]) ** 2;
-    }
-  };
-  for (const g of [out, inn]) {
-    for (let x = 0; x < W; x++) line(g, x, W, H);
-    for (let y = 0; y < H; y++) line(g, y * W, 1, W);
-  }
-  const data = new Uint16Array(W * H);
-  for (let i = 0; i < W * H; i++) data[i] = DataUtils.toHalfFloat((Math.sqrt(out[i]) - Math.sqrt(inn[i])) / k);
-  const t = new DataTexture(data, W, H, RedFormat, HalfFloatType);
-  t.minFilter = t.magFilter = LinearFilter;
-  t.needsUpdate = true;
-  return { t, pad: pad / k };
+  return { t: field(ctx, k), pad: pad / k };
 }
 
 const COMMON = /* glsl */ `
