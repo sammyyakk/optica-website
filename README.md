@@ -1096,7 +1096,7 @@ git push
 
 ## 📧 Contact & Social
 
-**Email:** [bvpoptica@gmail.com](mailto:bvpoptica@gmail.com)  
+**Email:** [contact@bvpoptica.com](mailto:contact@bvpoptica.com)  
 **Address:** A-4, Paschim Vihar, New Delhi – 110063  
 **Social:** Instagram [@bvpoptica](https://instagram.com/bvpoptica), LinkedIn
 
@@ -1154,7 +1154,7 @@ chore: Update dependencies
 
 ## 📄 Contact
 
-**Email:** [bvpoptica@gmail.com](mailto:bvpoptica@gmail.com)  
+**Email:** [contact@bvpoptica.com](mailto:contact@bvpoptica.com)  
 **Address:** A-4, Paschim Vihar, New Delhi – 110063  
 **Socials:** Instagram & LinkedIn
 

@@ -136,7 +136,7 @@ const jsonLd = {
   logo: "https://www.bvpoptica.com/glow_accent_logo.png",
   description:
     "Official student tech chapter at Bharati Vidyapeeth's College of Engineering, Delhi. Building and innovating across AI, ML, MLOps, cybersecurity, robotics, blockchain, cloud, AR/VR, IoT, optics, and everything tech.",
-  email: "bvpoptica@gmail.com",
+  email: "contact@bvpoptica.com",
   address: {
     "@type": "PostalAddress",
     streetAddress: "A-4, Paschim Vihar",

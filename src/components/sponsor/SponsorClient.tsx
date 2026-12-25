@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import EventReel from "./EventReel";
 import SponsorWall from "./SponsorWall";
 
-const EMAIL = "bvpoptica@gmail.com";
+const EMAIL = "outreach@bvpoptica.com";
 const WAYS = ["Prizes", "Funding", "Food and drinks", "Goodies", "Venue or equipment", "Speakers"];
 const FIELD = "fit mt-2.5 block w-full bg-ink-deep/60 px-4 py-3 text-base text-white shadow-[inset_0_0_0_1px_rgb(201_188_250/0.22)] transition-shadow focus:shadow-[inset_0_0_0_1px_var(--color-violet),0_0_34px_-8px_rgb(164_143_245/0.85)] focus:outline-none";
 

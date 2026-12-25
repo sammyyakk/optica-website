@@ -11,14 +11,16 @@
           "image": "/team/anand.jpeg",
           "linkedin": "https://www.linkedin.com/in/anand-kumar05",
           "instagram": "https://www.instagram.com/anand_ambastha",
-          "github": "https://github.com/Anand-Ambastha"
+          "github": "https://github.com/Anand-Ambastha",
+          "email": "president@bvpoptica.com"
         },
         {
           "name": "Akshat Arora",
           "role": "President",
           "image": "/team/akshat.jpg",
           "linkedin": "https://www.linkedin.com/in/akshat-a-72a772324/",
-          "instagram": "https://www.instagram.com/aroraakshat5379/"
+          "instagram": "https://www.instagram.com/aroraakshat5379/",
+          "email": "president@bvpoptica.com"
         },
         {
           "name": "Samyak Jain",
@@ -26,7 +28,8 @@
           "image": "/team/samyak-jain.jpeg",
           "linkedin": "https://www.linkedin.com/in/sammyyakk/",
           "instagram": "https://www.instagram.com/sammyyakk/",
-          "github": "https://github.com/sammyyakk"
+          "github": "https://github.com/sammyyakk",
+          "email": "vicepresident@bvpoptica.com"
         },
         {
           "name": "Gaurav Sharma",

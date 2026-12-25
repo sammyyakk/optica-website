@@ -68,8 +68,8 @@ const seed = [
   {
     slug: "email",
     label: "Email Us",
-    url: "mailto:bvpoptica@gmail.com",
-    description: "bvpoptica@gmail.com",
+    url: "mailto:contact@bvpoptica.com",
+    description: "contact@bvpoptica.com",
     icon: "mail",
     featured: false,
     hidden: false,

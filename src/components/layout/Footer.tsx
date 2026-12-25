@@ -45,7 +45,7 @@ export default function Footer() {
         <Type lines={["Light is", "the language.", "Come learn", "to speak it."]} share={0.72} className="d1" />
         <div className="mt-12 flex flex-wrap gap-3">
           <ButtonLink href={JOIN_URL}>Become a member</ButtonLink>
-          <ButtonLink href="mailto:bvpoptica@gmail.com" tone="line">bvpoptica@gmail.com</ButtonLink>
+          <ButtonLink href="mailto:contact@bvpoptica.com" tone="line">contact@bvpoptica.com</ButtonLink>
         </div>
       </div>
       <div data-cursor="caustic" className="relative mt-[4vh] flex min-h-[88svh] flex-col justify-end md:min-h-svh">

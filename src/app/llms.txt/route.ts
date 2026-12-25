@@ -80,7 +80,7 @@ export async function GET() {
   }
 
   lines.push("## Contact & Social");
-  lines.push("- Email: bvpoptica@gmail.com");
+  lines.push("- Email: contact@bvpoptica.com");
   if (socialBySlug.instagram) lines.push(`- Instagram: ${socialBySlug.instagram.url}`);
   if (socialBySlug.linkedin) lines.push(`- LinkedIn: ${socialBySlug.linkedin.url}`);
   if (socialBySlug.twitter) lines.push(`- Twitter / X: ${socialBySlug.twitter.url}`);
