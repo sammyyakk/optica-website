@@ -8,7 +8,7 @@ export const contentType = "image/jpeg";
 export default function Image() {
   return renderOgImage({
     art: "slits",
-    title: "Put your name in the light",
+    title: "Back our next event",
     description: "Sponsor a BVP Optica event at BVCOE Delhi.",
   });
 }

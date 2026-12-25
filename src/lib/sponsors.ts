@@ -6,7 +6,7 @@ export type Sponsor = {
   href?: string;
 };
 
-/** Past sponsors, in the order shown. Each also joins the projector's reel. */
+/** Past sponsors, in the order shown. */
 export const SPONSORS: Sponsor[] = [
   { name: "Red Bull", logo: "/sponsors/red-bull.svg" },
   { name: "WMARS", logo: "/sponsors/wmars.png", href: "https://wmarsindia.com" },

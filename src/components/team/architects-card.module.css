@@ -1,0 +1,15 @@
+.fan { position: relative; display: block; height: clamp(9rem, 19vw, 20rem); --w: clamp(5rem, 11.5vw, 12rem); --turn: 4.5deg; --gap: 0.24; }
+.face {
+  --k: calc(var(--i) - (var(--n) - 1) / 2);
+  position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 4 / 5; margin: calc(var(--w) * -0.68) 0 0 calc(var(--w) / -2);
+  overflow: hidden; border-radius: 1rem; background: var(--color-ink-raised);
+  box-shadow: 0 0 0 1px rgb(201 188 250 / 0.45), 0 18px 40px -14px rgb(4 1 15 / 0.9);
+  transform-origin: 50% 190%;
+  transform: translateX(calc(var(--k) * var(--w) * var(--gap))) rotate(calc(var(--k) * var(--turn)));
+  transition: transform 0.9s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .card:hover .fan { --turn: 6.5deg; --gap: 0.33; }
+}
+.card:focus-visible .fan { --turn: 6.5deg; --gap: 0.33; }
+@media (prefers-reduced-motion: reduce) { .face { transition: none; } }

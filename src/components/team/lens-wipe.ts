@@ -17,7 +17,7 @@ void main(){
   if(uT<=0.0){ gl_FragColor = vec4(a(p),1.0); return; }
   if(uT>=1.0){ gl_FragColor = vec4(b(p),1.0); return; }
   vec2 c = mix(vec2(0.34*uSide,-0.80), vec2(0.0), smoothstep(0.0,0.9,uT));
-  float r = mix(0.02,0.96,uT), swing = 4.0*uT*(1.0-uT);
+  float r = mix(0.02,max(0.96,0.5*length(vec2(uRes.x/uRes.y,1.0))+0.12),uT), swing = 4.0*uT*(1.0-uT);
   vec2 q = p-c;
   float g = atan(q.y,q.x);
   float d = length(q) - r + swing*(0.030*sin(g*3.0+uT*7.0)+0.016*sin(g*5.0-uT*11.0));
@@ -71,10 +71,13 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
     to.set(Math.min(box / own, 1), Math.min(own / box, 1));
   };
   let at = 0;
+  let from = 0;
+  let to = 0;
+  let t = 0;
   let gone = false;
   const draw = () => {
-    const i = Math.min(Math.floor(at), photos.length - 1);
-    const j = Math.min(i + 1, photos.length - 1);
+    const i = from;
+    const j = to;
     // until both photographs are here, the plain ones underneath do the work
     const on = ready(i) && ready(j);
     canvas.style.visibility = on ? "visible" : "hidden";
@@ -83,7 +86,7 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
     u.uB.value = maps[j];
     crop(i, u.uCropA.value);
     crop(j, u.uCropB.value);
-    u.uT.value = Math.min(1, Math.max(0, (at - i - 0.06) / 0.88));
+    u.uT.value = t;
     u.uSide.value = i % 2 ? -1 : 1;
     renderer.render(scene, camera);
   };
@@ -116,6 +119,16 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
     show(f: number) {
       if (f === at) return;
       at = f;
+      from = Math.min(Math.floor(f), photos.length - 1);
+      to = Math.min(from + 1, photos.length - 1);
+      t = Math.min(1, Math.max(0, (f - from - 0.06) / 0.88));
+      draw();
+    },
+    /** Any photograph into any other. */
+    between(i: number, j: number, k: number) {
+      from = i;
+      to = j;
+      t = k;
       draw();
     },
     dispose() {

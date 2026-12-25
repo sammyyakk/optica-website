@@ -10,6 +10,7 @@ import Gem, { type GemHandle } from "@/components/optics/Gem";
 import { JOIN_URL } from "@/components/layout/nav-links";
 import type { PersonGroup } from "@/lib/team";
 import CoreStage from "./CoreStage";
+import ArchitectsCard from "./ArchitectsCard";
 import Socials from "./Socials";
 
 export default function TeamClient({ intro, groups }: { intro: string; groups: PersonGroup[] }) {
@@ -76,9 +77,9 @@ export default function TeamClient({ intro, groups }: { intro: string; groups: P
         </section>
       ))}
 
-      <section className="wrap flex flex-wrap gap-3 pb-[6vh]">
-        <ButtonLink href={JOIN_URL}>Become a member</ButtonLink>
-        <ButtonLink href="/optiarchitects" tone="line">Meet the OptiArchitects</ButtonLink>
+      <section aria-label="The website team" className="wrap pb-[6vh]">
+        <Enter><ArchitectsCard /></Enter>
+        <ButtonLink href={JOIN_URL} className="mt-8 md:mt-10">Become a member</ButtonLink>
       </section>
     </div>
   );
