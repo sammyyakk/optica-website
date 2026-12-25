@@ -4,7 +4,6 @@ import { useRef, type CSSProperties } from "react";
 import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
 import s from "./focus-pull.module.css";
-import { step } from "@/lib/sound";
 
 const TOPICS = [["AI"], ["Machine", "learning"], ["MLOps"], ["Cyber", "security"], ["Robotics"], ["Block", "chain"], ["Cloud"], ["AR/VR"], ["IoT"], ["Optics"]];
 const NAMES = ["AI", "Machine learning", "MLOps", "Cybersecurity", "Robotics", "Blockchain", "Cloud", "AR/VR", "IoT", "Optics"];
@@ -54,7 +53,6 @@ export default function FocusPull() {
           ring.style.transform = `rotate(${(-f * STEP).toFixed(3)}deg)`;
           const n = gsap.utils.clamp(0, last, Math.round(f));
           if (n === front) return;
-          if (front >= 0) step(n, root.current);
           front = n;
           names.forEach((el, k) => el.toggleAttribute("data-on", k === n));
         };

@@ -98,7 +98,7 @@ function echo(c: AudioContext) {
 
 /** The moment to start a sound at, or null when there should be none. */
 function now() {
-  if (!ctx || document.hidden || !soundOn()) return null;
+  if (!ctx || document.hidden || !soundOn() || location.pathname === "/") return null; // the home page stays silent
   if (ctx.state !== "running") {
     // one sound may wait for the hardware; more would all go off together
     if (waking) return null;
