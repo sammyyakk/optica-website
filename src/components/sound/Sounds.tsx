@@ -5,7 +5,7 @@ import { isSound, play, scrolling, unlock } from "@/lib/sound";
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
-/** Gives every link and button its note. `data-sound` picks another sound, or "none". */
+/** Gives every link and button its sound. `data-sound` picks another sound, or "none". */
 export default function Sounds() {
   useEffect(() => {
     // a finger only counts as an action once it lifts

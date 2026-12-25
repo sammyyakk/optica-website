@@ -37,7 +37,7 @@ export default function EventGallery({ images, title }: { images: string[]; titl
         ScrollTrigger.addEventListener("refreshInit", size);
         let off = () => {};
         if (dist() > 0) {
-          // a note as each photo reaches the middle of the window
+          // a pass of air as each photo reaches the middle of the window
           const mids = gsap.utils.toArray<HTMLElement>("[data-photo]", strip).map((p) => p.offsetLeft + p.offsetWidth / 2);
           let front = -1;
           const click = () => {

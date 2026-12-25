@@ -1,13 +1,13 @@
 /**
- * The site's sounds: soft glass notes in one key, in a small warm room, so any of
- * them can overlap. Made on the spot with Web Audio: nothing to download.
+ * The site's sounds: dark air moving past, and the soft weight of a lens settling,
+ * all in one small room. Made on the spot with Web Audio: nothing to download.
  * Browsers keep a page silent until someone clicks, taps or presses a key, so
  * everything here does nothing until `unlock` has run inside such an event.
  */
 import { isCovered } from "@/components/transition/state";
 
 const KEY = "optica-sound";
-const LEVEL = 0.5;
+const LEVEL = 0.25;
 const IDLE = 15000; // the audio hardware is let go after this long without a sound
 
 let ctx: AudioContext | null = null;
@@ -16,7 +16,8 @@ let bus: GainNode; // what notes play into
 let hiss: AudioBuffer;
 let waking = false;
 let idle = 0;
-let lastChime = 0;
+let lastStep = 0;
+let stepAt = 0; // which item the last step landed on
 let lastScroll = -Infinity; // when someone last moved the page by hand
 let on: boolean | null = null;
 const watchers = new Set<() => void>();
@@ -109,7 +110,7 @@ function now() {
   return ctx.currentTime + 0.004;
 }
 
-/** A glass note: a pure tone with two faint overtones that fade before it does. */
+/** A held tone under a page change: pure, with two faint overtones that fade before it does. */
 function glass(t: number, pitch: number, level: number, length = 0.9, attack = 0.012) {
   for (const [k, l, d] of [[1, 1, 1], [2.002, 0.16, 0.55], [3.01, 0.05, 0.3]]) {
     const o = ctx!.createOscillator();
@@ -143,60 +144,92 @@ function breath(t: number, from: number, to: number, length: number, level: numb
   s.stop(t + length * 1.3);
 }
 
-// D major pentatonic: no two of these clash
-const D4 = 293.66, E4 = 329.63, F4 = 369.99, A4 = 440, B4 = 493.88, D5 = 587.33, E5 = 659.26, F5 = 739.99, A5 = 880;
-const SCALE = [D4, E4, F4, A4, B4, D5, E5, F5, A5];
+/** Something sliding past close by: a short band of air that crosses from one side to the other. */
+function pass(t: number, from: number, to: number, length: number, level: number, side = 0) {
+  const s = ctx!.createBufferSource();
+  const f = ctx!.createBiquadFilter();
+  const g = ctx!.createGain();
+  const p = ctx!.createStereoPanner();
+  s.buffer = hiss;
+  f.type = "bandpass";
+  f.Q.value = 0.8;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + length);
+  p.pan.setValueAtTime(-side, t);
+  p.pan.linearRampToValueAtTime(side, t + length);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(level, t + length * 0.4);
+  g.gain.setTargetAtTime(0, t + length * 0.4, length * 0.16);
+  s.connect(f).connect(g).connect(p).connect(bus);
+  s.start(t, Math.random() * 0.8);
+  s.stop(t + length * 1.5);
+}
+
+/** Weight coming to rest: low, round and over at once. */
+function settle(t: number, level: number, pitch = 150) {
+  const o = ctx!.createOscillator();
+  const g = ctx!.createGain();
+  o.frequency.setValueAtTime(pitch, t);
+  o.frequency.exponentialRampToValueAtTime(pitch * 0.5, t + 0.12);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(level, t + 0.008);
+  g.gain.setTargetAtTime(0, t + 0.008, 0.035);
+  // kept out of the room, where low notes turn to rumble
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.3);
+}
+
+const D4 = 293.66, E4 = 329.63, F4 = 369.99, A4 = 440;
 
 /** Whether the page is being moved by a person: called as they scroll, and with false when a control moves it for them. */
 export function scrolling(byHand: boolean) {
   lastScroll = byHand ? performance.now() : -Infinity;
 }
 
-/** As `chime`, for a section that steps along with the scroll: only while someone is scrolling and it fills the screen. */
+/** The nth item of a section that moves with the scroll slides past: only while someone is scrolling and it fills the screen. */
 export function step(n: number, section: Element | null) {
   if (!ctx || !section || isCovered() || performance.now() - lastScroll > 3000) return;
   const { top, bottom } = section.getBoundingClientRect();
-  if (top < innerHeight * 0.5 && bottom > innerHeight * 0.5) chime(n);
-}
-
-/** The note for the nth thing in a row: up the scale and back down, so moving through a list plays a tune. */
-export function chime(n: number) {
+  if (top > innerHeight * 0.5 || bottom < innerHeight * 0.5) return;
   const at = performance.now();
-  if (at - lastChime < 90) return;
+  if (at - lastStep < 110) return;
   const t = now();
   if (t === null) return;
-  // a run of them stays in the background
-  const level = at - lastChime < 260 ? 0.09 : 0.14;
-  lastChime = at;
-  const turn = 2 * (SCALE.length - 1);
-  const k = ((n % turn) + turn) % turn;
-  glass(t, SCALE[k < SCALE.length ? k : turn - k], level);
+  const side = n < stepAt ? -0.5 : 0.5;
+  // a fast run of them sinks into one long breath
+  const level = at - lastStep < 300 ? 0.42 : 0.7;
+  lastStep = at;
+  stepAt = n;
+  pass(t, 380, 1050, 0.28, level, side);
 }
 
 /** Named sounds; an element asks for one with `data-sound`. */
 const SOUNDS = {
   tap(t: number) {
-    glass(t, D4, 0.16, 0.5);
-    glass(t, A4, 0.06, 0.6);
+    settle(t, 0.3);
+    pass(t, 900, 420, 0.12, 0.3);
   },
   on(t: number) {
-    glass(t, A4, 0.12, 0.6);
-    glass(t + 0.09, D5, 0.13, 1);
+    settle(t, 0.24, 170);
+    pass(t, 380, 1200, 0.24, 0.5);
   },
   off(t: number) {
-    glass(t, D5, 0.11, 0.5);
-    glass(t + 0.09, A4, 0.12, 0.8);
+    settle(t + 0.05, 0.24, 130);
+    pass(t, 1150, 340, 0.24, 0.46);
   },
   open(t: number) {
-    [D4, A4, E5].forEach((p, i) => glass(t + i * 0.07, p, 0.11, 1));
+    pass(t, 240, 1100, 0.5, 0.65);
+    settle(t, 0.18, 120);
   },
   close(t: number) {
-    [E5, A4, D4].forEach((p, i) => glass(t + i * 0.07, p, 0.1, 0.8));
+    pass(t, 1050, 220, 0.45, 0.6);
+    settle(t + 0.16, 0.22, 120);
   },
   /** a photo in the viewer */
   photo(t: number) {
-    glass(t, B4, 0.11, 0.9);
-    glass(t + 0.05, F5, 0.06, 1.1);
+    pass(t, 340, 1000, 0.36, 0.65, 0.6);
+    settle(t + 0.14, 0.16, 130);
   },
   /** the glass sheet closing over a page: a chord that swells and hangs */
   leave(t: number) {
