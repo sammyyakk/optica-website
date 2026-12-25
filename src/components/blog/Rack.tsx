@@ -8,6 +8,7 @@ import { useLenis } from "@/lib/motion/LenisProvider";
 import PostCover, { PostMeta } from "./PostCover";
 import { ArrowUpRight } from "./Icons";
 import s from "./rack.module.css";
+import { step } from "@/lib/sound";
 
 const PHONE = "(max-width: 767px) and (prefers-reduced-motion: no-preference)";
 const DESK = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
@@ -59,6 +60,7 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
           });
           const f = Math.max(0, Math.min(n - 1, Math.round(cur)));
           if (f !== front) {
+            if (front >= 0) step(f, track.current);
             front = f;
             slots.forEach((sl, i) => (sl.dataset.front = String(i === f)));
             dots.forEach((b, i) => b.setAttribute("aria-current", String(i === f)));

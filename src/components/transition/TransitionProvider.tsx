@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "@/lib/motion/gsap";
 import { setCovered } from "./state";
+import { play } from "@/lib/sound";
 
 /** Catches in-site link clicks, covers the page, navigates, then opens on the new route. */
 export function TransitionProvider({ children }: { children: ReactNode }) {
@@ -36,10 +37,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       }
 
       setCovered(true);
+      play("leave");
       const safety = gsap.delayedCall(9, () => reveal.current?.());
       reveal.current = () => {
         reveal.current = null;
         safety.kill();
+        play("arrive");
         gsap.delayedCall(0.45, () => setCovered(false));
         built.reveal().then(() => (busy.current = false));
       };

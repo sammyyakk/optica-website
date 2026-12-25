@@ -21,6 +21,7 @@ import {
   WebGLRenderer,
   type Texture,
 } from "three";
+import { step } from "@/lib/sound";
 
 export type DrumState = { p: number };
 
@@ -300,6 +301,7 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
       stage.rotation.x += (mouse.y * 0.05 - stage.rotation.x) * 0.06;
       const idx = Math.round(f);
       if (idx !== last) {
+        if (last >= 0) step(idx, el);
         last = idx;
         cb.current(idx);
       }

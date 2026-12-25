@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { load3d } from "@/components/optics/load";
 import { SPONSORS } from "@/lib/sponsors";
+import { chime } from "@/lib/sound";
 
 const INVITE = "Your name";
 const REEL = SPONSORS.flatMap((s) => [s.name, INVITE]);
@@ -61,7 +62,10 @@ export default function Projector({ brand, onBrand, held = null, field, classNam
             maxLength={28}
             autoComplete="organization"
             value={brand}
-            onChange={(e) => onBrand(e.target.value)}
+            onChange={(e) => {
+              chime(e.target.value.length);
+              onBrand(e.target.value);
+            }}
             placeholder="Type your brand"
             className="fit h-16 w-full bg-ink-deep/75 px-5 text-center font-display text-2xl font-medium tracking-[-0.02em] text-white shadow-[inset_0_0_0_1px_rgb(201_188_250/0.25)] transition-shadow placeholder:text-mist focus:shadow-[inset_0_0_0_1px_var(--color-violet),0_0_44px_-6px_rgb(164_143_245/0.9)] focus:outline-none md:h-[4.5rem] md:text-3xl"
           />

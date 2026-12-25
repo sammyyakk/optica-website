@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
 import { Pin } from "./Kit";
+import { step } from "@/lib/sound";
 
 const TICKS = 30;
 const R_ARC = 172;
@@ -27,13 +28,19 @@ export default function QuizDial({ facts }: { facts: { k: string; v: string }[] 
         const ticks = gsap.utils.toArray<SVGLineElement>("[data-tick]", r);
         const cards = gsap.utils.toArray<HTMLElement>("[data-fact]", r);
         const s = { p: 0 };
+        let front = 1;
         const render = () => {
           const min = s.p * 30;
           hand.setAttribute("transform", `rotate(${s.p * 360} 200 200)`);
           arc.style.strokeDashoffset = String(CIRC * (1 - s.p));
           const m = Math.floor(min);
           clock.textContent = `${String(m).padStart(2, "0")}:${String(Math.floor((min - m) * 60)).padStart(2, "0")}`;
-          qn.textContent = `Question ${Math.min(TICKS, Math.floor(s.p * TICKS) + 1)} of ${TICKS}`;
+          const q = Math.min(TICKS, Math.floor(s.p * TICKS) + 1);
+          if (q !== front) {
+            front = q;
+            step(q, r);
+          }
+          qn.textContent = `Question ${q} of ${TICKS}`;
         };
         const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: lag(0.6) } });
         // 0.06 of the track to settle in, then the hand runs, then a short hold on 30:00

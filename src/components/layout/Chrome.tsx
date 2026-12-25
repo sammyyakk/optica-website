@@ -8,6 +8,7 @@ import Lamp from "@/components/optics/Lamp";
 import Silk from "@/components/optics/Silk";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import Sounds from "@/components/sound/Sounds";
 
 const SITE_ROUTES = ["/about", "/events", "/team", "/blog", "/optiarchitects", "/sponsor"];
 
@@ -36,6 +37,7 @@ export function Chrome({ children }: { children: ReactNode }) {
       <Silk />
       <Lamp />
       <Cursor />
+      <Sounds />
       <Navbar />
       <main id="main-content" data-chrome className="relative z-10">{children}</main>
       <Footer />

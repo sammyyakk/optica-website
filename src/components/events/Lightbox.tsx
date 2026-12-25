@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
+import { play } from "@/lib/sound";
 
 /** Full-screen viewer: arrow keys, Escape, swipe, focus kept inside and handed back on close. */
 export default function Lightbox({ images, title, index, from, onIndex, onClose }: { images: string[]; title: string; index: number; from: DOMRect | null; onIndex: (i: number) => void; onClose: () => void }) {
@@ -17,6 +18,7 @@ export default function Lightbox({ images, title, index, from, onIndex, onClose 
   const go = useCallback(
     (d: number) => {
       dir.current = d;
+      play("photo");
       onIndex((index + d + n) % n);
     },
     [index, n, onIndex],
@@ -96,7 +98,7 @@ export default function Lightbox({ images, title, index, from, onIndex, onClose 
         <p className="tnum text-mist" aria-live="polite">
           {index + 1} of {n}
         </p>
-        <button data-close type="button" onClick={onClose} className="btn btn-line lit !min-h-11 !px-5">
+        <button data-close data-sound="close" type="button" onClick={onClose} className="btn btn-line lit !min-h-11 !px-5">
           Close
         </button>
       </div>
@@ -106,10 +108,10 @@ export default function Lightbox({ images, title, index, from, onIndex, onClose 
         </div>
       </div>
       <div className="relative z-10 flex justify-center gap-3 pb-5 md:pb-8">
-        <button type="button" onClick={() => go(-1)} className="btn btn-line lit !min-h-12 min-w-28">
+        <button type="button" data-sound="none" onClick={() => go(-1)} className="btn btn-line lit !min-h-12 min-w-28">
           Previous
         </button>
-        <button type="button" onClick={() => go(1)} className="btn btn-line lit !min-h-12 min-w-28">
+        <button type="button" data-sound="none" onClick={() => go(1)} className="btn btn-line lit !min-h-12 min-w-28">
           Next
         </button>
       </div>

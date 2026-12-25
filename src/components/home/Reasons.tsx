@@ -7,6 +7,7 @@ import Interference, { type InterferenceHandle } from "@/components/optics/Inter
 import Gem, { type GemHandle } from "@/components/optics/Gem";
 import type { CutName } from "@/components/optics/cuts";
 import { Type } from "@/components/kit/Type";
+import { step } from "@/lib/sound";
 
 const REASONS = [
   { t: "Travel grants", d: "Scholarships and travel money for international conferences." },
@@ -37,13 +38,19 @@ export default function Reasons() {
       );
       mm.add(DESKTOP_MOTION, () => {
         const items = gsap.utils.toArray<HTMLElement>("[data-reason]");
-        const show = (f: number) =>
+        let front = 0;
+        const show = (f: number) => {
+          if (Math.round(f) !== front) {
+            front = Math.round(f);
+            step(front, track);
+          }
           items.forEach((el, i) => {
             const d = i - f;
             el.style.opacity = String(gsap.utils.clamp(0, 1, 1.9 - Math.abs(d) * 3.4));
             el.style.transform = `translate3d(0,${d * 46}vh,0)`;
             el.style.visibility = Math.abs(d) < 0.6 ? "visible" : "hidden";
           });
+        };
         const s = { f: 0 };
         show(0);
         const hold = gsap.timeline({ defaults: { ease: "power2.inOut", duration: 1 } });

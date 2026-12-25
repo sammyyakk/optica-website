@@ -6,6 +6,7 @@ import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { load3d } from "@/components/optics/load";
 import type { Person } from "@/lib/team";
 import Socials from "./Socials";
+import { step } from "@/lib/sound";
 
 const SIZES = "(max-width: 768px) 80vw, 40vw";
 
@@ -51,7 +52,12 @@ export default function CoreStage({ people }: { people: Person[] }) {
       mm.add(MOTION, () => {
         const texts = gsap.utils.toArray<HTMLElement>("[data-text]");
         const photos = gsap.utils.toArray<HTMLElement>("[data-photo]");
+        let front = 0;
         const show = (f: number) => {
+          if (Math.round(f) !== front) {
+            front = Math.round(f);
+            step(front, root.current);
+          }
           at.current = f;
           wipe.current?.show(f);
           // the plain photographs lie under the glass and carry the change where WebGL is missing

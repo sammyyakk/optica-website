@@ -1,5 +1,5 @@
 .bar {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.75rem; padding: 0 0.5rem 0 1.35rem; border-radius: 999px;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; height: 3.75rem; padding: 0 0.5rem 0 1.35rem; border-radius: 999px;
 }
 .bar > * { position: relative; }
 .bar > :first-child { position: absolute; }
@@ -14,6 +14,7 @@
   position: absolute; left: 1.9rem; right: 1.9rem; bottom: 0; height: 2px; border-radius: 2px; transform: scaleX(0); transform-origin: left; pointer-events: none;
   background: linear-gradient(90deg, transparent, #7a58ff 30%, #fff 88%, #ff8fb8);
 }
+@media (min-width: 640px) { .bar { gap: 1.5rem; } }
 .links { position: relative; display: none; }
 @media (min-width: 1024px) { .links { display: block; } }
 .row, .layer { display: flex; }

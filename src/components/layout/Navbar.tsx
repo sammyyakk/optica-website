@@ -11,6 +11,7 @@ import { JOIN_URL, LINKS } from "./nav-links";
 import LiquidGlass from "@/components/optics/LiquidGlass";
 import NavLens from "./NavLens";
 import s from "./navbar.module.css";
+import SoundToggle from "@/components/sound/SoundToggle";
 
 const ROWS = [{ name: "Home", href: "/" }, ...LINKS];
 
@@ -94,10 +95,11 @@ export default function Navbar() {
         >
           <LiquidGlass />
           <Link href="/" aria-label="BVP Optica home" className="block shrink-0 py-3">
-            <Logo className="h-[1.45rem] w-auto md:h-[1.7rem]" />
+            <Logo className="h-[1.3rem] w-auto md:h-[1.7rem]" />
           </Link>
           <NavLens pathname={pathname} />
           <div className="flex items-center gap-2">
+            <SoundToggle />
             <ButtonLink href={JOIN_URL} className="!hidden !min-h-11 !px-6 sm:!inline-flex">Join</ButtonLink>
             <button type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)} className="btn btn-line !min-h-11 !px-5 lg:!hidden">
               {open ? "Close" : "Menu"}

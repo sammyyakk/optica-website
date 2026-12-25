@@ -2,6 +2,8 @@
 let covered = false;
 const waiting = new Set<() => void>();
 
+export const isCovered = () => covered;
+
 export function setCovered(on: boolean) {
   covered = on;
   if (on) return;
