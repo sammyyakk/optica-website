@@ -10,9 +10,11 @@ export default function SponsorWall({ onHold, onOpen, className = "" }: { onHold
     <div className={`wrap ${className}`}>
       <h2 className="d3">Past sponsors</h2>
       <Enter as="ul" how="rise" each={0.08} className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-4 md:gap-5">
-        {SPONSORS.map(({ name, logo }) => (
+        {SPONSORS.map(({ name, logo, href }) => {
+          const Tile = href ? "a" : "div";
+          return (
           <li key={name} onPointerEnter={(e) => e.pointerType === "mouse" && onHold(name)} onPointerLeave={() => onHold(null)}>
-            <div className={TILE}>
+            <Tile {...(href && { href, target: "_blank", rel: "noopener noreferrer" })} className={TILE}>
               {logo ? (
                 <span className="relative block size-full transition-[scale] duration-700 ease-(--ease-out-expo) group-hover:scale-105">
                   <Image src={logo} alt={name} fill unoptimized={logo.endsWith(".svg")} sizes="(min-width:768px) 22vw, 42vw" className="object-contain" />
@@ -20,9 +22,10 @@ export default function SponsorWall({ onHold, onOpen, className = "" }: { onHold
               ) : (
                 <span className="d3 metal lit">{name}</span>
               )}
-            </div>
+            </Tile>
           </li>
-        ))}
+          );
+        })}
         {Array.from({ length: OPEN_SLOTS }, (_, i) => (
           <li key={i}>
             <button type="button" onClick={onOpen} className={`${TILE} text-fog transition-colors duration-500 hover:text-white`}>
