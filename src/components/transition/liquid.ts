@@ -105,11 +105,10 @@ export function warm() {
   return stage;
 }
 
-/** Floods the host. Returns null when WebGL is unavailable, and the caller just navigates. */
-export function flood(host: HTMLElement, path: string, at: { x: number; y: number }) {
-  const s = warm();
-  if (!s) return null;
-  const { u, sheet, renderer } = s;
+/** Writes the destination's name on the sheet. */
+export function name(path: string) {
+  if (!stage) return;
+  const { u, sheet, word } = stage;
   const [, mode, label] = MODES.find(([t]) => t(path)) ?? [null, 0, path === "/links" ? "Links" : ""];
   const x = sheet.getContext("2d")!;
   x.clearRect(0, 0, 2048, 512);
@@ -129,13 +128,21 @@ export function flood(host: HTMLElement, path: string, at: { x: number; y: numbe
     x.resetTransform();
     x.globalAlpha = 1;
   } else x.fillText(label, 1024, 262, 1960);
-  s.word.needsUpdate = true;
+  word.needsUpdate = true;
+  u.uMode.value = mode;
+}
+
+/** Floods the host. Returns null when WebGL is unavailable, and the caller just navigates. */
+export function flood(host: HTMLElement, path: string, at: { x: number; y: number }) {
+  const s = warm();
+  if (!s) return null;
+  const { u, renderer } = s;
+  name(path);
   const short = Math.min(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * (innerWidth > 1600 ? 0.75 : 1));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.getDrawingBufferSize(u.uRes.value);
   u.uFrom.value.set((at.x * 2 - innerWidth) / short, (innerHeight - at.y * 2) / short);
-  u.uMode.value = mode;
   u.uIn.value = u.uOut.value = u.uWordIn.value = 0;
   host.replaceChildren(renderer.domElement);
   gsap.ticker.add(s.draw);

@@ -13,6 +13,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const reveal = useRef<(() => void) | null>(null);
   const busy = useRef(false);
+  const target = useRef(""); // where the page change in progress is going
+  const pushed = useRef(false);
   const liquid = useRef<typeof import("./liquid") | null>(null);
 
   useEffect(() => {
@@ -25,10 +27,18 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       if (url.pathname.startsWith("/api") || /\.\w+$/.test(url.pathname) || a.dataset.transition === "off") return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault(); // next/link stands down when the event is already handled
-      if (busy.current) return;
-      busy.current = true;
-
       const href = url.pathname + url.search + url.hash;
+      if (busy.current) {
+        // the latest click wins: redirect a cover still closing, otherwise go at once under the open sheet
+        if (href === target.current) return;
+        target.current = href;
+        if (pushed.current) return router.push(href);
+        router.prefetch(href);
+        return liquid.current?.name(url.pathname);
+      }
+      busy.current = true;
+      target.current = href;
+      pushed.current = false;
       router.prefetch(href);
       const built = liquid.current?.flood(host.current!, url.pathname, { x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 });
       if (!built) {
@@ -46,7 +56,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         gsap.delayedCall(0.45, () => setCovered(false));
         built.reveal().then(() => (busy.current = false));
       };
-      built.cover.eventCallback("onComplete", () => router.push(href));
+      built.cover.eventCallback("onComplete", () => {
+        pushed.current = true;
+        router.push(target.current);
+      });
     };
     window.addEventListener("click", onClick, true);
     // fetched once the page has settled; a click before that simply navigates
