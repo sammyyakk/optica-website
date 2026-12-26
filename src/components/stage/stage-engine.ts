@@ -518,6 +518,7 @@ export function mountStage(el: HTMLElement) {
     quad.geometry.dispose();
     for (const x of [trace, show, bloom, look, light, pic, glow, ...sheets.values()]) x.dispose();
     renderer.dispose();
+    renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
     canvas.remove();
   };
 }

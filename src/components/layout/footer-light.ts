@@ -251,6 +251,7 @@ export function mountFooterLight(el: HTMLElement, word: HTMLElement, parts: stri
     quad.geometry.dispose();
     for (const x of [trace, show, light, sdf.t]) x.dispose();
     renderer.dispose();
+    renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
     canvas.remove();
   };
 }

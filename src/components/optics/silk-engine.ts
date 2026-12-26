@@ -355,6 +355,7 @@ export function mountSilk(el: HTMLElement, seed: { current: number }) {
     quad.geometry.dispose();
     for (const x of [silk, bare, glass, film]) x.dispose();
     renderer.dispose();
+    renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
     canvas.remove();
   };
 }

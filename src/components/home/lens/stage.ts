@@ -141,6 +141,7 @@ export function mountLens(el: HTMLElement) {
       quad.geometry.dispose();
       for (const x of [barrel, blit, target, env]) x.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
       canvas.remove();
     },
   };

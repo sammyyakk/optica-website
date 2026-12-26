@@ -128,6 +128,7 @@ export function mountInterference(el: HTMLElement, mode: number) {
       quad.geometry.dispose();
       material.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
       renderer.domElement.remove();
     },
     };
