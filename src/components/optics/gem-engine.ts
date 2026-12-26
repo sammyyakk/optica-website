@@ -1,6 +1,7 @@
 import { Euler, LinearFilter, Matrix3, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 import { bakeStudio } from "./studio";
 import { keepPace, pace, paced } from "./pace";
+import { rest } from "./rest";
 import { warm } from "./warm";
 import { SLOTS, sequence, type CutName } from "./cuts";
 
@@ -195,6 +196,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
     let side = 0; // what this stone is traced at now
     let most = 0; // beyond this, more pixels cannot be seen
     let slow = 0;
+    let hard = 0; // frames missed during a scroll, to act on once it ends
     let sum = 0;
     let count = 0;
     let best = 99; // the screen's own frame time, as far as seen
@@ -235,6 +237,10 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       trace();
     };
     const tune = (t: number, dt: number) => {
+      // new sizes mean new buffers, which would themselves drop frames: they wait for the page to stop
+      if (!rest(140)) return void (slow = sum = count = 0, hard = dt > 19 ? hard + 1 : hard);
+      if (hard > 12) slow = 13;
+      hard = 0;
       if (side !== Math.min(quality.side, most, cap())) trace(); // another stone has learnt something
       slow = dt > 19 ? slow + 1 : Math.max(0, slow - 0.5);
       sum += dt;
@@ -366,6 +372,7 @@ export function mountGem(el: HTMLElement, cuts: CutName[], tilt: number) {
       quad.geometry.dispose();
       for (const x of [material, resolve, copy, env, now0, past, next]) x.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
       renderer.domElement.remove();
     },
     };

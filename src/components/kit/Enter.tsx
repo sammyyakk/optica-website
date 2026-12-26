@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/motion/gsap";
+import { enter } from "@/lib/motion/enter";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { whenRevealed } from "@/components/transition/state";
 
 const FROM = {
-  rise: { y: 48, opacity: 0 },
-  wipe: { clipPath: "inset(0 0 100% 0)", y: 40 },
-} satisfies Record<string, gsap.TweenVars>;
+  rise: { transform: "translateY(48px)", opacity: 0 },
+  wipe: { transform: "translateY(40px)", clipPath: "inset(0 0 100% 0)" },
+} satisfies Record<string, Keyframe>;
 
 /** One entrance per block. `each` staggers the direct children instead. */
 export function Enter({
@@ -35,18 +36,17 @@ export function Enter({
       const el = ref.current!;
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        gsap.set(el, { visibility: "visible" });
-        const tw = gsap.from(each ? Array.from(el.children) : el, {
-          ...FROM[how],
-          duration: 1.3,
-          ease: "expo.out",
-          stagger: each,
-          delay,
-          clearProps: "transform,opacity,clipPath",
-          paused: now,
-          scrollTrigger: now ? undefined : { trigger: el, start: "top 88%", once: true },
-        });
-        return now ? whenRevealed(() => tw.play()) : undefined;
+        let played: Animation[] = [];
+        const play = () => {
+          el.style.visibility = "visible";
+          played = enter(each ? Array.from(el.children) : [el], FROM[how], { duration: 1.3, delay, each });
+        };
+        const cancel = now ? whenRevealed(play) : undefined;
+        if (!now) ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: play });
+        return () => {
+          cancel?.();
+          played.forEach((a) => a.cancel());
+        };
       });
       return () => mm.revert();
     },

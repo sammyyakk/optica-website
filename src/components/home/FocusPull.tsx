@@ -25,7 +25,7 @@ export default function FocusPull() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        const words = gsap.utils.toArray<HTMLElement>("[data-word]").map((el) => ({ el, on: true, layers: Array.from(el.children) as HTMLElement[] }));
+        const words = gsap.utils.toArray<HTMLElement>("[data-word]").map((el) => ({ el, on: null as boolean | null, layers: Array.from(el.children) as HTMLElement[] }));
         const names = gsap.utils.toArray<HTMLElement>("[data-name]");
         const ring = root.current!.querySelector<HTMLElement>("[data-ring]")!;
         let front = -1;
@@ -39,7 +39,10 @@ export default function FocusPull() {
             const a = Math.abs(d);
             // only one ever shows; the next is painted ahead, unseen, so it does not have to be on the frame it appears
             const on = a < 1.3;
-            if (on !== w.on) w.el.style.visibility = (w.on = on) ? "visible" : "hidden";
+            if (on !== w.on) {
+              w.el.style.visibility = (w.on = on) ? "visible" : "hidden";
+              w.el.toggleAttribute("data-live", on);
+            }
             if (!on) return;
             w.el.style.transform = `scale(${(1 + d * 0.36).toFixed(4)})`;
             const [violet, pink, sharp] = w.layers;
@@ -75,7 +78,7 @@ export default function FocusPull() {
   };
 
   return (
-    <section ref={root} data-cursor="focus" aria-label="What we cover" className="relative motion-safe:h-[290svh] md:motion-safe:h-[430svh] motion-reduce:py-24">
+    <section ref={root} data-cursor="focus" aria-label="What we cover" className="relative motion-safe:h-[290svh] motion-safe:[content-visibility:auto] md:motion-safe:h-[430svh] motion-reduce:py-24">
       <ul className="motion-safe:sr-only motion-reduce:px-[var(--gutter)] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:gap-x-10 motion-reduce:gap-y-3">
         {NAMES.map((n) => <li key={n} className="d3">{n}</li>)}
       </ul>

@@ -1,10 +1,13 @@
 /* every word is set as large as the screen lets it be, up to one shared limit */
 .word {
-  position: absolute; inset: 0 0 calc(8.5rem + var(--bar)); display: grid; place-items: center; text-align: center; will-change: transform;
+  position: absolute; inset: 0 0 calc(8.5rem + var(--bar)); display: grid; place-items: center; text-align: center;
   font-family: var(--font-display); font-stretch: 108%; font-weight: 560; line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap;
   font-size: min(38vw, 30svh, calc((100vw - 2 * var(--gutter)) / (var(--slim) * 0.64)));
 }
-.word > span { grid-area: 1 / 1; padding: 0.12em 0.16em 0.2em; margin: 0; will-change: transform, opacity; }
+.word > span { grid-area: 1 / 1; padding: 0.12em 0.16em 0.2em; margin: 0; }
+/* layers are kept only for the word on show and its neighbours */
+.word[data-live] { will-change: transform; }
+.word[data-live] > span { will-change: transform, opacity; }
 .line { display: block; }
 .join { display: block; }
 /* the blur is a shadow, painted once with the word; a filter would be worked out again for every frame */
@@ -20,7 +23,7 @@
 .base { position: absolute; inset: auto 0 var(--bar); height: 10.5rem; -webkit-mask: linear-gradient(to top, transparent, #000 3.6rem); mask: linear-gradient(to top, transparent, #000 3.6rem); }
 .dial { --r: 34rem; position: absolute; left: 50%; top: calc(100% - 7.4rem); }
 @media (min-width: 768px) { .dial { --r: 58rem; top: calc(100% - 8.2rem); } }
-.dial .lens { position: absolute; left: calc(var(--r) * -1); top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; }
+.dial .lens { position: absolute; left: calc(var(--r) * -1); top: 0; width: calc(var(--r) * 2); height: calc(var(--r) * 2); --plate-r: 50%; }
 [data-glass] .dial .lens { background: none; }
 [data-glass] .dial .lens::before { display: none; }
 .ring { position: absolute; left: 0; top: var(--r); width: 0; height: 0; will-change: transform; }

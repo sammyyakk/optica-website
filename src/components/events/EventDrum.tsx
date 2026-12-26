@@ -13,7 +13,6 @@ import {
   PerspectiveCamera,
   Scene,
   ShaderMaterial,
-  TextureLoader,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -22,6 +21,7 @@ import {
   type Texture,
 } from "three";
 import { step } from "@/lib/sound";
+import { photo } from "@/components/optics/photo";
 
 export type DrumState = { p: number };
 
@@ -53,7 +53,7 @@ void main(){
   vec2 uv = vUv;
   float k = uCardA / max(uImgA, 0.01);
   if(k < 1.0) uv.x = (uv.x - 0.5) * k + 0.5; else uv.y = (uv.y - 0.5) / k + 0.5;
-  vec3 img = texture2D(uMap, uv).rgb;
+  vec3 img = texture2D(uMap, vec2(uv.x, 1.0 - uv.y)).rgb;
   vec3 hold = mix(vec3(0.07,0.035,0.19), vec3(0.19,0.11,0.40), vUv.y) + 0.05 * sin(uTime * 1.3 + vUv.x * 6.0 + uSeed);
   vec3 base = mix(hold, img, uLoad);
   float lum = dot(base, vec3(0.3, 0.59, 0.11));
@@ -173,9 +173,8 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
     };
     const mats: ShaderMaterial[] = [];
     const meshes: Mesh[][] = [];
-    const textures: Texture[] = [];
+    const textures: Texture<ImageBitmap>[] = [];
     const loaded: boolean[] = new Array(N).fill(false);
-    const loader = new TextureLoader();
     const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
     for (let i = 0; i < N; i++) {
@@ -225,21 +224,15 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
 
     let disposed = false;
     covers.forEach((src, i) => {
-      loader.load(
-        `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`,
-        (t) => {
-          if (disposed) return void t.dispose();
-          t.anisotropy = anisotropy;
-          textures.push(t);
-          const u = mats[i].uniforms;
-          u.uMap.value = t;
-          u.uImgA.value = (t.image as HTMLImageElement).width / (t.image as HTMLImageElement).height;
-          loaded[i] = true;
-          if (still) draw();
-        },
-        undefined,
-        () => {},
-      );
+      photo(`/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`, renderer, (t) => (t.anisotropy = anisotropy), () => disposed).then((t) => {
+        if (!t) return;
+        textures.push(t);
+        const u = mats[i].uniforms;
+        u.uMap.value = t;
+        u.uImgA.value = t.image.width / t.image.height;
+        loaded[i] = true;
+        if (still) draw();
+      }, () => {});
     });
 
     let helix = true;
@@ -306,7 +299,9 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
         cb.current(idx);
       }
     };
+    let ready = false;
     const draw = () => {
+      if (!ready) return;
       pose(1 / 60);
       renderer.render(scene, camera);
     };
@@ -318,6 +313,7 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
       raf = requestAnimationFrame(loop);
       const dt = Math.min((t - (prev || t)) / 1000, 0.05);
       prev = t;
+      if (!ready) return;
       shared.uTime.value += dt;
       pose(dt);
       renderer.render(scene, camera);
@@ -342,6 +338,13 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("visibilitychange", sync);
     layout();
+    // asking for errors makes the browser wait for the compiler
+    if (process.env.NODE_ENV === "production") renderer.debug.checkShaderErrors = false;
+    renderer.compileAsync(scene, camera).then(() => {
+      if (disposed) return;
+      ready = true;
+      draw();
+    });
 
     return () => {
       disposed = true;
@@ -356,8 +359,12 @@ export default function EventDrum({ covers, state, onFocus, className }: { cover
       ringGeo.dispose();
       glow.dispose();
       mats.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
+      textures.forEach((t) => {
+        t.dispose();
+        t.image.close();
+      });
       renderer.dispose();
+      renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
       renderer.domElement.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

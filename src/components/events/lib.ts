@@ -45,13 +45,11 @@ export const CATEGORY_LABEL: Record<EventCategory, string> = {
 
 export const STATUS_LABEL = { upcoming: "Upcoming", ongoing: "Ongoing", completed: "Completed" } as const;
 
+const piece = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" });
+const [DAY, MONTH, YEAR] = [piece({ day: "2-digit" }), piece({ month: "short" }), piece({ year: "numeric" })];
 const parts = (iso: string) => {
   const d = new Date(iso);
-  return {
-    day: d.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "UTC" }),
-    month: d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }),
-    year: d.toLocaleDateString("en-GB", { year: "numeric", timeZone: "UTC" }),
-  };
+  return { day: DAY.format(d), month: MONTH.format(d), year: YEAR.format(d) };
 };
 
 export const dateParts = parts;

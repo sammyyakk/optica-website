@@ -1,5 +1,6 @@
 import { gsap } from "@/lib/motion/gsap";
 import type { WebGLRenderer } from "three";
+import { rest as resting } from "./rest";
 
 /**
  * One governor for every WebGL scene on the site. Scenes cannot tell which of
@@ -49,12 +50,20 @@ export function keepPace(renderer: WebGLRenderer) {
   let best = 99; // the screen's own frame time, as far as seen
   let easy = performance.now();
   let raised = -1e9;
+  let want = -1; // a step down waiting for the page to stop
   let floor = 0; // a level that failed soon after it was tried again
   gsap.ticker.add((_t: number, dt: number) => {
     const now = performance.now();
     if (scrollY !== y) still = now;
     y = scrollY;
     pace.scrolling = now - still < 160;
+    // a new level means new buffers, and making those would itself drop frames mid-scroll
+    if (want >= 0 && resting(140)) {
+      set(want);
+      want = -1;
+      rest = now + 600;
+      sum = count = 0;
+    }
     if (document.hidden || dt > 400) return void ((rest = now + 800), (sum = count = 0));
     if (now < rest) return;
     sum += dt;
@@ -65,8 +74,7 @@ export function keepPace(renderer: WebGLRenderer) {
     if (mean > best * 1.3 && mean > 11) easy = now;
     if (mean > SLOW && pace.level < LAST) {
       if (now - raised < 8000) floor = pace.level + 1;
-      set(pace.level + 1);
-      rest = now + 600;
+      want = pace.level + 1;
     } else if (now - easy > 8000 && !pace.scrolling && pace.level > floor) {
       raised = easy = now;
       set(pace.level - 1);

@@ -40,7 +40,7 @@ export default function PhotoRush({ photos, count }: { photos: string[]; count: 
     { scope: root },
   );
   return (
-    <section data-cursor="focus" ref={root} className="relative motion-safe:h-[260svh] md:motion-safe:h-[460svh]">
+    <section data-cursor="focus" ref={root} className="relative motion-safe:h-[260svh] motion-safe:[content-visibility:auto] md:motion-safe:h-[460svh]">
       <div className="sticky top-0 flex h-lvh items-center justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:flex-col motion-reduce:gap-10 motion-reduce:py-24">
         <Gem cuts={["crystal", "brilliant"]} handleRef={gem} className="absolute left-1/2 top-1/2 size-[min(96vw,78svh)] -translate-x-1/2 -translate-y-1/2 opacity-80 motion-reduce:hidden" />
         <div className="motion-safe:absolute motion-safe:inset-0 motion-safe:[perspective:900px] motion-reduce:order-2 motion-reduce:grid motion-reduce:grid-cols-3 motion-reduce:gap-3 motion-reduce:px-5">

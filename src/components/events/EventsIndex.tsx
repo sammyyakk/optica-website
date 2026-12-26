@@ -3,11 +3,13 @@
 import LiquidGlass from "@/components/optics/LiquidGlass";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { clsx } from "clsx";
 import { gsap, Flip, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
+import { enter } from "@/lib/motion/enter";
 import { ButtonLink } from "@/components/ui/Button";
 import { Type } from "@/components/kit/Type";
+import CardLink from "@/components/kit/CardLink";
 import { Enter } from "@/components/kit/Enter";
 import EventCover from "./EventCover";
 import type { DrumState } from "./EventDrum";
@@ -29,7 +31,7 @@ const chip = (on: boolean) =>
 function PlateCard({ e }: { e: EventCard }) {
   const p = dateParts(e.date);
   return (
-    <Link href={`/events/${e.slug}`} className="plate lit group flex h-full gap-4 [--pad:0.75rem] p-(--pad) md:[--pad:0.875rem] md:block">
+    <CardLink href={`/events/${e.slug}`} className="plate lit group flex h-full gap-4 [--pad:0.75rem] p-(--pad) md:[--pad:0.875rem] md:block">
       <div className={clsx("plate-img relative w-28 shrink-0 md:w-full", !e.cover && "max-md:hidden")}>
         <EventCover src={e.cover} label={CATEGORY_LABEL[e.category]} sizes="(min-width:1280px) 28vw, (min-width:768px) 38vw, 120px" className="aspect-[4/3] md:aspect-[3/2]" imgClassName="transition-[scale] duration-1000 ease-(--ease-out-expo) group-hover:scale-110" />
         <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.4),rgb(255_143_184/0.2),transparent)] opacity-0 transition-[translate,opacity] duration-0 group-hover:translate-x-[520%] group-hover:opacity-100 group-hover:duration-[1100ms]" />
@@ -42,7 +44,7 @@ function PlateCard({ e }: { e: EventCard }) {
         <h3 className="d4 mt-1.5 line-clamp-3 transition-colors duration-500 group-hover:text-violet-soft">{e.title}</h3>
         {e.subtitle ? <p className="mt-2 line-clamp-2 hidden text-sm text-fog md:block">{e.subtitle}</p> : null}
       </div>
-    </Link>
+    </CardLink>
   );
 }
 
@@ -74,17 +76,67 @@ function Upcoming({ e }: { e: EventCard }) {
   );
 }
 
+/** The event at the front of the drum. It keeps its own count, so a turn of the drum does not render the whole archive again. */
+function Front({ spun, turnRef, beam }: { spun: EventCard[]; turnRef: RefObject<(i: number) => void>; beam: RefObject<HTMLDivElement | null> }) {
+  const caption = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState(0);
+  const now = spun[Math.min(focus, spun.length - 1)];
+  useLayoutEffect(() => {
+    turnRef.current = setFocus;
+  }, [turnRef]);
+
+  // the caption re-strikes each time the drum brings a new cover to the front
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION, () => {
+        const struck = enter(Array.from(caption.current!.children), { transform: "translateY(18px)", opacity: 0 }, { duration: 0.8, each: 0.06 });
+        return () => struck.forEach((a) => a.cancel());
+      });
+      return () => mm.revert();
+    },
+    { scope: caption, dependencies: [focus] },
+  );
+
+  return (
+    <div className="plate lit w-full p-5 max-md:bg-ink/85 max-md:bg-none md:w-[26rem] md:p-6">
+      <div ref={caption}>
+        <p className="tnum text-sm text-mist">
+          {fmtDate(now.date)}
+          <span className="text-fog"> &nbsp;{CATEGORY_LABEL[now.category]}</span>
+        </p>
+        {/* always three lines tall, or the card jumps as titles change */}
+        <div className="d3 mt-2 min-h-[3lh]">
+          <h2 className="line-clamp-3">
+            <Link href={`/events/${now.slug}`} className="transition-colors hover:text-violet-soft">
+              {now.title}
+            </Link>
+          </h2>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <ButtonLink href={`/events/${now.slug}`} tone="line" className="!min-h-11">
+            Open event
+          </ButtonLink>
+          <a href="#archive" className="link-draw text-mist hover:text-white">
+            Jump to the archive
+          </a>
+        </div>
+      </div>
+      <div ref={beam} aria-hidden className="beam mt-5" />
+    </div>
+  );
+}
+
 export default function EventsIndex({ events }: { events: EventCard[] }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
-  const caption = useRef<HTMLDivElement>(null);
   const beam = useRef<HTMLDivElement>(null);
   const archive = useRef<HTMLDivElement>(null);
   const drum = useRef<DrumState>({ p: 0 });
   const flip = useRef<ReturnType<typeof Flip.getState> | null>(null);
-  const reveals = useRef<gsap.core.Tween[]>([]);
-  const [focus, setFocus] = useState(0);
+  const reveals = useRef<ScrollTrigger[]>([]);
+  const turn = useRef<(i: number) => void>(() => {});
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
 
@@ -92,7 +144,6 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
   const past = useMemo(() => events.filter((e) => !e.upcoming), [events]);
   const spun = useMemo(() => events.filter((e) => e.cover).slice(0, DRUM_MAX), [events]);
   const covers = useMemo(() => spun.map((e) => e.cover), [spun]);
-  const now = spun[Math.min(focus, spun.length - 1)];
 
   const categories = useMemo(() => {
     const m = new Map<string, number>();
@@ -135,8 +186,16 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
           gsap.to(head.current, { opacity: 0, yPercent: -24, ease: "none", scrollTrigger: { trigger: track.current, start: "top top", end: () => `+=${innerHeight * 1.1}`, scrub: true } });
         }
         // plates rise out of the dark as they arrive; settled before any filter reshuffles them
-        reveals.current = gsap.utils.toArray<HTMLElement>("[data-plate]").map((el) =>
-          gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", clearProps: "opacity,visibility,transform", scrollTrigger: { trigger: el, start: "top 94%", once: true } }),
+        const plates = gsap.utils.toArray<HTMLElement>("[data-plate]");
+        gsap.set(plates, { visibility: "hidden" });
+        reveals.current = plates.map((el) =>
+          ScrollTrigger.create({
+            trigger: el, start: "top 94%", once: true,
+            onEnter: () => {
+              el.style.visibility = "";
+              enter([el], { transform: "translateY(56px)", opacity: 0 }, { duration: 1.1 });
+            },
+          }),
         );
         gsap.utils.toArray<HTMLElement>("[data-year]").forEach((el) =>
           gsap.fromTo(el, { yPercent: 12 }, { yPercent: -6, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: lag(0.6) } }),
@@ -147,25 +206,9 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
     { scope: root },
   );
 
-  // the caption re-strikes each time the drum brings a new cover to the front
-  useGSAP(
-    () => {
-      if (!caption.current) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        gsap.fromTo(Array.from(caption.current!.children), { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.06, ease: "expo.out", overwrite: true });
-      });
-      return () => mm.revert();
-    },
-    { scope: caption, dependencies: [focus] },
-  );
-
   const reshuffle = (apply: () => void) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
-    reveals.current.forEach((t) => {
-      t.scrollTrigger?.kill();
-      t.kill();
-    });
+    reveals.current.forEach((t) => t.kill());
     reveals.current = [];
     const items = gsap.utils.toArray<HTMLElement>("[data-plate]", archive.current);
     gsap.set(items, { clearProps: "opacity,visibility,transform" });
@@ -192,7 +235,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
       <section data-cursor="drag" aria-label="Events turning on a glass drum">
         <div ref={track} className={clsx("relative", spun.length ? "motion-safe:h-[300svh] md:motion-safe:h-[460svh]" : "")}>
           <div className={clsx("overflow-hidden", spun.length ? "sticky top-0 h-lvh motion-reduce:relative" : "")}>
-            {spun.length > 0 && <EventDrum covers={covers} state={drum} onFocus={setFocus} className="absolute inset-0" />}
+            {spun.length > 0 && <EventDrum covers={covers} state={drum} onFocus={(i) => turn.current(i)} className="absolute inset-0" />}
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(10_3_32/0.82),transparent_30%,transparent_58%,rgb(10_3_32/0.92)),radial-gradient(70%_60%_at_65%_50%,rgb(111_86_214/0.2),transparent)] max-md:bg-[linear-gradient(to_bottom,rgb(10_3_32/0.9),transparent_26%,transparent_52%,rgb(10_3_32/0.94)_88%)]" />
             <div className={clsx("wrap relative z-10 flex flex-col", spun.length ? "h-full pb-[calc(3.5svh+var(--bar))] pt-[calc(var(--nav-h)+3svh)]" : "pb-16 pt-[calc(var(--nav-h)+12svh)]")}>
               <div ref={head} className="relative isolate">
@@ -204,33 +247,9 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
                   </p>
                 </Enter>
               </div>
-              {now && (
+              {spun.length > 0 && (
                 <div className="mt-auto flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                  <div className="plate lit w-full p-5 max-md:bg-ink/85 max-md:bg-none md:w-[26rem] md:p-6">
-                    <div ref={caption}>
-                      <p className="tnum text-sm text-mist">
-                        {fmtDate(now.date)}
-                        <span className="text-fog"> &nbsp;{CATEGORY_LABEL[now.category]}</span>
-                      </p>
-                      {/* always three lines tall, or the card jumps as titles change */}
-                      <div className="d3 mt-2 min-h-[3lh]">
-                        <h2 className="line-clamp-3">
-                        <Link href={`/events/${now.slug}`} className="transition-colors hover:text-violet-soft">
-                          {now.title}
-                        </Link>
-                      </h2>
-                      </div>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-                        <ButtonLink href={`/events/${now.slug}`} tone="line" className="!min-h-11">
-                          Open event
-                        </ButtonLink>
-                        <a href="#archive" className="link-draw text-mist hover:text-white">
-                          Jump to the archive
-                        </a>
-                      </div>
-                    </div>
-                    <div ref={beam} aria-hidden className="beam mt-5" />
-                  </div>
+                  <Front spun={spun} turnRef={turn} beam={beam} />
                   <p aria-hidden className="hidden pb-2 text-mist md:block">Scroll to turn the drum</p>
                 </div>
               )}
@@ -257,7 +276,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
             <p className="tnum text-mist">{past.length} past events</p>
           </div>
         </div>
-        <div className="wrap parked z-30 mt-[6vh] max-md:!static">
+        <div className="wrap parked z-30 mt-[6vh] max-md:!static max-md:!transition-none">
           <div className="tray flex flex-col gap-2 p-2 lg:flex-row lg:items-center lg:justify-between">
             <LiquidGlass />
             <div role="group" aria-label="Category" data-lenis-prevent className="hide-scrollbar flex min-w-0 gap-2 overflow-x-auto rounded-full">
@@ -302,7 +321,7 @@ export default function EventsIndex({ events }: { events: EventCard[] }) {
             const any = list.some(match);
             return (
               <section key={year} hidden={!any} aria-label={`Events in ${year}`} className="grid gap-x-10 gap-y-5 pb-14 md:grid-cols-[11rem_1fr] md:pb-20">
-                <div className="parked self-start [--under:6rem] max-md:!static">
+                <div className="parked self-start [--under:6rem] max-md:!static max-md:!transition-none">
                   <p data-year className="metal lit tnum w-fit font-display text-[3.6rem] font-semibold leading-[0.9] md:text-[4.6rem] tracking-[-0.05em]">{year}</p>
                 </div>
                 <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">

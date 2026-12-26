@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type ElementType } from "react";
 import { clsx } from "clsx";
 import { gsap, HOVER_MOTION, MOTION, useGSAP, lag } from "@/lib/motion/gsap";
+import { enter } from "@/lib/motion/enter";
 import { whenRevealed } from "@/components/transition/state";
 
 /**
@@ -45,22 +46,16 @@ export function Type({
 
       mm.add(MOTION, () => {
         let cancel = () => {};
-        const tl = gsap.timeline({
-          paused: true,
-          delay,
-          onComplete: () => {
-            settled = true;
-          },
-        });
-        gsap.set(el, { visibility: "visible" });
-        rows.forEach((chars, r) =>
-          tl.fromTo(
-            chars,
-            { scaleX: 0.6, yPercent: 104 },
-            { scaleX: 1, yPercent: 0, duration: 1.5, stagger: 0.02, ease: "expo.out" },
-            r * 0.12,
-          ),
-        );
+        const rises: Animation[] = [];
+        // run by the browser itself, off the main thread, so letters rise evenly even while the page is busy
+        const play = () => {
+          if (rises.length) return;
+          gsap.set(el, { visibility: "visible" });
+          rows.forEach((chars, r) =>
+            rises.push(...enter(chars, { transform: "translateY(104%) scaleX(0.6)" }, { duration: 1.5, delay: delay + r * 0.12, each: 0.02 })),
+          );
+          rises.at(-1)?.finished.then(() => (settled = true), () => {});
+        };
         // the reflection slides along the metal as the line crosses the screen
         // every step repaints all the letters, so it takes a step only when there is one to see
         const sheen = { v: -0.55 };
@@ -74,9 +69,12 @@ export function Type({
         };
         gsap.fromTo(sheen, { v: -0.55 }, { v: 0.55, ease: "none", onUpdate: slide, scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: lag(0.6) } });
         el.style.setProperty("--sheen", "-0.55");
-        if (now) cancel = whenRevealed(() => tl.play());
-        else gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%", once: true, onEnter: () => tl.play() } });
-        return () => cancel();
+        if (now) cancel = whenRevealed(play);
+        else gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%", once: true, onEnter: play } });
+        return () => {
+          cancel();
+          rises.forEach((a) => a.cancel());
+        };
       });
 
       if (lens)

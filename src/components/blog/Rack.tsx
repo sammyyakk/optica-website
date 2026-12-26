@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import Link from "next/link";
+import CardLink from "@/components/kit/CardLink";
 import type { BlogPost } from "@/lib/blog/types";
 import { gsap, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { useLenis } from "@/lib/motion/LenisProvider";
@@ -43,6 +43,8 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
         const el = root.current!;
         const slots = gsap.utils.toArray<HTMLElement>("[data-slot]", el);
         const dots = gsap.utils.toArray<HTMLElement>("[data-dot]", el);
+        // told one by one: inherited, the number would have every word on the slide styled again on every frame
+        const parts = slots.map((sl) => [sl, ...sl.querySelectorAll<HTMLElement>("[data-d]")]);
         let target = 0;
         let cur = 0;
         let shown = NaN;
@@ -55,7 +57,7 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
             const d = i - cur;
             const on = d > -0.55 && d < 3.6;
             // a slide nobody can see is not worth styling
-            if (on || sl.style.visibility !== "hidden") sl.style.setProperty("--d", d.toFixed(3));
+            if (on || sl.style.visibility !== "hidden") parts[i].forEach((e) => e.style.setProperty("--ahead", d.toFixed(3)));
             sl.style.visibility = on ? "" : "hidden";
           });
           const f = Math.max(0, Math.min(n - 1, Math.round(cur)));
@@ -99,8 +101,8 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
           intro.scrollTrigger?.kill();
           intro.kill();
           trigger.current = null;
-          slots.forEach((sl) => {
-            sl.style.removeProperty("--d");
+          slots.forEach((sl, i) => {
+            parts[i].forEach((e) => e.style.setProperty("--ahead", String(i)));
             sl.style.visibility = "";
             sl.removeAttribute("data-front");
           });
@@ -121,20 +123,21 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
           <div ref={deck} className={s.deck}>
             <ul className={s.list} aria-label="Latest articles">
               {posts.map((p, i) => (
-                <li key={p.slug} data-slot className={s.slot} style={{ "--d": i } as CSSProperties} data-front={i === 0 ? "true" : "false"}>
+                <li key={p.slug} data-slot className={s.slot} style={{ "--ahead": i } as CSSProperties} data-front={i === 0 ? "true" : "false"}>
                   <div className={s.slab}>
-                    <span aria-hidden className={s.back} />
-                    <span aria-hidden className={`${s.edge} ${s.edgeTop}`} />
-                    <span aria-hidden className={`${s.edge} ${s.edgeBottom}`} />
-                    <span aria-hidden className={`${s.edge} ${s.edgeLeft}`} />
-                    <span aria-hidden className={`${s.edge} ${s.edgeRight}`} />
-                    <span aria-hidden className={s.floor} />
-                    <Link
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={s.back} />
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={`${s.edge} ${s.edgeTop}`} />
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={`${s.edge} ${s.edgeBottom}`} />
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={`${s.edge} ${s.edgeLeft}`} />
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={`${s.edge} ${s.edgeRight}`} />
+                    <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={s.floor} />
+                    <CardLink
                       data-cursor="slit"
                       href={`/blog/${p.slug}`}
                       onFocus={() => live && trigger.current && goTo(i)}
                       className={`plate lit group [--pad:0.625rem] md:[--pad:0.75rem] ${s.face}`}
-                      style={{ "--pr": "6px" } as CSSProperties}
+                      data-d
+                      style={{ "--pr": "6px", "--ahead": i } as CSSProperties}
                     >
                       <PostCover
                         post={p}
@@ -153,9 +156,9 @@ export default function Rack({ posts }: { posts: BlogPost[] }) {
                           <ArrowUpRight className="size-4 transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-1 group-hover:-translate-y-1" />
                         </span>
                       </div>
-                      <span aria-hidden className={s.rake} />
-                      <span aria-hidden className={s.veil} />
-                    </Link>
+                      <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={s.rake} />
+                      <span aria-hidden data-d style={{ "--ahead": i } as CSSProperties} className={s.veil} />
+                    </CardLink>
                   </div>
                 </li>
               ))}

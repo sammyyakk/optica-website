@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
@@ -36,7 +35,12 @@
   --bar-top: 5.25rem; /* where a parked bar sits: below the navbar, or in its place while it is away */
   color-scheme: dark;
 }
-:root[data-nav-away] { --bar-top: 0.75rem; }
+/* the slide rack writes these on every frame, on each part that uses them; inherited, they would restyle every word on the slides */
+@property --ahead { syntax: "*"; inherits: false; }
+@property --seen { syntax: "*"; inherits: false; }
+@property --raked { syntax: "*"; inherits: false; }
+/* set on the bars alone: a property changed on the root is worked out again for every element of the page */
+:root[data-nav-away] .parked { --bar-top: 0.75rem; }
 
 html { overflow-x: clip; background: var(--color-ink-deep); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
@@ -58,6 +62,7 @@ body {
 ::selection { background: var(--color-violet); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-violet); outline-offset: 4px; }
 p { text-wrap: pretty; }
+@layer base { a { text-decoration: none; } } /* Tailwind inherits it, which ties every link to its moving parent */
 
 /* how much taller the screen gets when a phone's toolbar slides away; 0 elsewhere. Pinned stages fill the tall screen (lvh). */
 :root { --bar: calc(100lvh - 100svh); }
@@ -111,7 +116,8 @@ p { text-wrap: pretty; }
   .plate { --plate-r: 24px; --pad: 0px; position: relative; isolation: isolate; border-radius: var(--plate-r); background: linear-gradient(160deg, rgb(70 44 150 / 0.5), rgb(16 5 48 / 0.72) 45%, rgb(34 14 84 / 0.66)); }
   @media (min-width: 768px) { .plate { --plate-r: 30px; } }
   [data-glass] .plate { background: linear-gradient(170deg, rgb(10 3 32 / 0.16), rgb(10 3 32 / 0.34)); }
-  .plate::before, .plate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  /* not "inherit": a child that inherits a radius is styled again on every frame its parent moves */
+  .plate::before, .plate::after { content: ""; position: absolute; inset: 0; border-radius: var(--plate-r); pointer-events: none; }
   .plate::before {
     z-index: 2; opacity: 0.85;
     box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(201 188 250 / 0.16), inset 0 -1px 1px rgb(255 143 184 / 0.4), inset 0 18px 30px -22px rgb(201 188 250 / 0.75), inset 0 -22px 34px -26px rgb(233 30 99 / 0.6);

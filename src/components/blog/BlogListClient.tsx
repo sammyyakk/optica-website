@@ -2,12 +2,12 @@
 
 import LiquidGlass from "@/components/optics/LiquidGlass";
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import clsx from "clsx";
 import type { BlogPost } from "@/lib/blog/types";
 import { BLOG_CATEGORIES } from "@/lib/blog/types";
 import { gsap, MOTION, ScrollTrigger, useGSAP, lag } from "@/lib/motion/gsap";
 import { Type } from "@/components/kit/Type";
+import CardLink from "@/components/kit/CardLink";
 import { Enter } from "@/components/kit/Enter";
 import { Button } from "@/components/ui/Button";
 import PostCover, { PostMeta } from "./PostCover";
@@ -24,7 +24,7 @@ const chipOff =
 function Row({ post }: { post: BlogPost }) {
   return (
     <li>
-      <Link
+      <CardLink
         href={`/blog/${post.slug}`}
         data-row
         className="plate lit group grid gap-4 [--pad:0.625rem] p-(--pad) md:[--pad:0.75rem] transition-[translate] duration-500 ease-(--ease-out-expo) hover:-translate-y-1 md:grid-cols-[18rem_minmax(0,1fr)_auto] md:items-center md:gap-10 md:pr-10 lg:grid-cols-[22rem_minmax(0,1fr)_auto]"
@@ -43,7 +43,7 @@ function Row({ post }: { post: BlogPost }) {
         >
           <ArrowUpRight className="size-5 transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
-      </Link>
+      </CardLink>
     </li>
   );
 }

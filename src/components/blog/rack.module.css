@@ -1,7 +1,8 @@
 /*
-  The slide rack. Every transform is a function of one number per slide, --d
+  The slide rack. Every transform is a function of one number per slide, --ahead
   (how many slides it sits ahead of the one facing you; negative once it has
-  been passed). Script only writes --d, so the first paint is already correct.
+  been passed). Script only writes --ahead, on each part that
+  moves (it does not inherit), so the first paint is already correct.
   Without script or with reduced motion the slides are an ordinary column.
 */
 .root { --t: 30px; --w: min(70rem, calc(100vw - 2 * var(--gutter))); --h: min(34rem, calc(100svh - var(--nav-h) - 9rem)); position: relative; }
@@ -37,30 +38,32 @@
 :global(.js) .root[data-live="true"] .deck { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
 :global(.js) .root[data-live="true"] .list { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
 
+:global(.js) .root[data-live="true"] [data-d], :global(.js) .root[data-live="true"] .slot {
+  --seen: calc(clamp(0, calc((3.5 - max(var(--ahead), 0)) / 1.2), 1) * clamp(0, calc(1 + min(var(--ahead), 0) * 2), 1));
+  --raked: clamp(0, calc(1.15 - max(var(--ahead), 0 - var(--ahead)) * 0.9), 1);
+}
 :global(.js) .root[data-live="true"] .slot {
-  --o: calc(clamp(0, calc((3.5 - max(var(--d), 0)) / 1.2), 1) * clamp(0, calc(1 + min(var(--d), 0) * 2), 1));
-  --lit: clamp(0, calc(1.15 - max(var(--d), 0 - var(--d)) * 0.9), 1);
   position: absolute; left: 50%; top: calc(50% + var(--nav-h) / 2);
   width: var(--w); height: var(--h);
   margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
   transform-style: preserve-3d; transform-origin: 50% 100%;
   transform:
-    translate3d(calc(max(var(--d), 0) * var(--xs) * var(--side, 1)), calc(max(var(--d), 0) * var(--ys) * -1 + min(var(--d), 0) * var(--lift)), calc(max(var(--d), 0) * var(--zs) * -1))
-    rotateX(calc(min(max(var(--d), 0), 1) * var(--lean) - min(var(--d), 0) * var(--away)))
-    rotateY(calc(max(var(--d), 0) * var(--fan) * var(--side, 1) * -1));
+    translate3d(calc(max(var(--ahead), 0) * var(--xs) * var(--side, 1)), calc(max(var(--ahead), 0) * var(--ys) * -1 + min(var(--ahead), 0) * var(--lift)), calc(max(var(--ahead), 0) * var(--zs) * -1))
+    rotateX(calc(min(max(var(--ahead), 0), 1) * var(--lean) - min(var(--ahead), 0) * var(--away)))
+    rotateY(calc(max(var(--ahead), 0) * var(--fan) * var(--side, 1) * -1));
   pointer-events: none;
   will-change: transform;
 }
-@media (max-width: 767px) { :global(.js) .root[data-live="true"] .slot { --o: calc(clamp(0, calc((3.5 - max(var(--d), 0)) / 1.2), 1) * clamp(0, calc((var(--d) + 0.5) * 9), 1)); } }
+@media (max-width: 767px) { :global(.js) .root[data-live="true"] [data-d], :global(.js) .root[data-live="true"] .slot { --seen: calc(clamp(0, calc((3.5 - max(var(--ahead), 0)) / 1.2), 1) * clamp(0, calc((var(--ahead) + 0.5) * 9), 1)); } }
 :global(.js) .root[data-live="true"] .slot[data-front="true"] { pointer-events: auto; }
 .slot:nth-child(even) { --side: -1; }
 
 :global(.js) .root[data-live="true"] .slab { position: absolute; inset: 0; transform-style: preserve-3d; }
-:global(.js) .root[data-live="true"] .face { position: absolute; inset: 0; opacity: var(--o); will-change: opacity; }
+:global(.js) .root[data-live="true"] .face { position: absolute; inset: 0; opacity: var(--seen); will-change: opacity; }
 
 /* thick glass: four rims and a back, each lit where the light rakes across */
 :global(.js) .root[data-live="true"] .edge,
-:global(.js) .root[data-live="true"] .back { display: block; position: absolute; pointer-events: none; opacity: var(--o); backface-visibility: hidden; }
+:global(.js) .root[data-live="true"] .back { display: block; position: absolute; pointer-events: none; opacity: var(--seen); backface-visibility: hidden; }
 .edgeTop, .edgeBottom {
   left: 0; width: 100%; height: var(--t);
   background: linear-gradient(90deg, #1b0e4a, #3c2a94 26%, #c9bcfa 47%, #fff 51%, #5a45c4 60%, #3c2a94 74%, #1b0e4a);
@@ -77,19 +80,19 @@
 
 /* light raking across the face as the slide turns to meet you: a strip that slides, so nothing repaints */
 :global(.js) .root[data-live="true"] .rake {
-  display: block; position: absolute; inset: 0 auto 0 0; width: 46%; z-index: 3; pointer-events: none; opacity: var(--lit);
-  transform: translateX(calc(60% - var(--d) * 195%)) skewX(-14deg); will-change: transform, opacity;
+  display: block; position: absolute; inset: 0 auto 0 0; width: 46%; z-index: 3; pointer-events: none; opacity: var(--raked);
+  transform: translateX(calc(60% - var(--ahead) * 195%)) skewX(-14deg); will-change: transform, opacity;
   background: linear-gradient(90deg, transparent, rgb(164 143 245 / 0.13) 35%, rgb(255 255 255 / 0.22) 58%, rgb(255 143 184 / 0.13) 70%, transparent);
 }
 :global(.js) .root[data-live="true"] .veil {
   display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
-  background: #08021a; opacity: calc((1 - var(--lit)) * 0.78); will-change: opacity;
+  background: #08021a; opacity: calc((1 - var(--raked)) * 0.78); will-change: opacity;
 }
 /* floor reflection under the slide that faces you */
 :global(.js) .root[data-live="true"] .floor {
   display: block; position: absolute; left: 6%; right: 6%; bottom: -34px; height: 60px; pointer-events: none;
   background: radial-gradient(closest-side, rgb(164 143 245 / 0.42), rgb(233 30 99 / 0.12) 55%, transparent);
-  opacity: calc(var(--o) * var(--lit)); will-change: opacity; transform: translateZ(-1px);
+  opacity: calc(var(--seen) * var(--raked)); will-change: opacity; transform: translateZ(-1px);
 }
 
 /* progress rail */

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { page } from "@/components/optics/rest";
 import { gsap, ScrollTrigger } from "./gsap";
 
 const LenisContext = createContext<Lenis | null>(null);
@@ -24,8 +25,15 @@ export function LenisProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const instance = new Lenis({ autoRaf: false, lerp: 0.09, smoothWheel: true, anchors: { offset: -90 }, allowNestedScroll: true });
-    instance.on("scroll", ScrollTrigger.update);
+    const instance: Lenis = new Lenis({
+      autoRaf: false, lerp: 0.09, smoothWheel: true, anchors: { offset: -90 }, allowNestedScroll: true,
+      // a finger already moving the page needs nothing from Lenis, which would look up the style of every parent for each move
+      virtualScroll: ({ event }) => !(event.type === "touchmove" && instance.isScrolling === "native" && !instance.isStopped && !instance.isLocked),
+    });
+    if (matchMedia("(pointer: coarse)").matches)
+      // a finger scrolls the page itself: ScrollTrigger hears that on its own, and where the page stands was read when the frame began
+      Object.defineProperty(instance, "actualScroll", { get: () => (instance.isScrolling === "smooth" ? window.scrollY : page.y) });
+    else instance.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => instance.raf(time * 1000);
     // first in the frame: everything drawn after it sees where the page really is
     gsap.ticker.add(tick, false, true);

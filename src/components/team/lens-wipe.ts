@@ -1,4 +1,6 @@
-import { LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2, WebGLRenderer } from "three";
+import { LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer, type Texture } from "three";
+import { photo } from "@/components/optics/photo";
+import { warm } from "@/components/optics/warm";
 
 /**
  * A drop of glass grows across the portrait with the next one inside it. Its
@@ -10,8 +12,9 @@ precision highp float;
 uniform sampler2D uA, uB;
 uniform vec2 uRes, uCropA, uCropB;
 uniform float uT, uSide;
-vec3 a(vec2 p){ return texture2D(uA, clamp((p/vec2(uRes.x/uRes.y,1.0))*uCropA+0.5,0.001,0.999)).rgb; }
-vec3 b(vec2 p){ return texture2D(uB, clamp((p/vec2(uRes.x/uRes.y,1.0))*uCropB+0.5,0.001,0.999)).rgb; }
+vec2 on(vec2 p, vec2 crop){ vec2 q = clamp((p/vec2(uRes.x/uRes.y,1.0))*crop+0.5,0.001,0.999); return vec2(q.x,1.0-q.y); }
+vec3 a(vec2 p){ return texture2D(uA, on(p,uCropA)).rgb; }
+vec3 b(vec2 p){ return texture2D(uB, on(p,uCropB)).rgb; }
 void main(){
   vec2 p = (gl_FragCoord.xy-0.5*uRes)/uRes.y;
   if(uT<=0.0){ gl_FragColor = vec4(a(p),1.0); return; }
@@ -45,14 +48,13 @@ void main(){
 /** Lays the drop over the photographs in el. Throws when WebGL is missing. */
 export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: false, depth: false, stencil: false });
-  const maps = photos.map(() => {
-    const t = new Texture<HTMLImageElement>();
+  const maps: (Texture<ImageBitmap> | null)[] = photos.map(() => null);
+  const smooth = (t: Texture) => {
     t.minFilter = LinearMipmapLinearFilter;
     t.magFilter = LinearFilter;
     t.anisotropy = 4;
-    return t;
-  });
-  const u = { uA: { value: maps[0] }, uB: { value: maps[0] }, uRes: { value: new Vector2(1, 1) }, uCropA: { value: new Vector2(1, 1) }, uCropB: { value: new Vector2(1, 1) }, uT: { value: 0 }, uSide: { value: 1 } };
+  };
+  const u = { uA: { value: null as Texture | null }, uB: { value: null as Texture | null }, uRes: { value: new Vector2(1, 1) }, uCropA: { value: new Vector2(1, 1) }, uCropB: { value: new Vector2(1, 1) }, uT: { value: 0 }, uSide: { value: 1 } };
   const material = new ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: FRAG, uniforms: u, blending: NoBlending, depthTest: false });
   const quad = new Mesh(new PlaneGeometry(2, 2), material);
   quad.frustumCulled = false;
@@ -64,9 +66,10 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
   canvas.setAttribute("aria-hidden", "true");
   el.appendChild(canvas);
 
-  const ready = (i: number) => !!maps[i].image;
+  let warmed = false;
+  const ready = (i: number) => warmed && !!maps[i];
   const crop = (i: number, to: Vector2) => {
-    const own = maps[i].image.naturalWidth / maps[i].image.naturalHeight;
+    const own = maps[i]!.image.width / maps[i]!.image.height;
     const box = u.uRes.value.x / u.uRes.value.y;
     to.set(Math.min(box / own, 1), Math.min(own / box, 1));
   };
@@ -94,19 +97,21 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
     if (!img) return () => {};
     // an image picked from a srcset reports a size scaled by density, which the upload trips over: use a plain copy
     const load = () => {
-      const plain = new window.Image();
-      plain.src = img.currentSrc || img.src;
-      plain.decode().then(() => {
-        if (gone) return;
-        maps[i].dispose();
-        maps[i].image = plain;
-        maps[i].needsUpdate = true;
+      photo(img.currentSrc || img.src, renderer, smooth, () => gone).then((t) => {
+        if (!t) return;
+        maps[i]?.dispose();
+        maps[i] = t;
         draw();
       }, () => {});
     };
     if (img.complete && img.naturalWidth) load();
     img.addEventListener("load", load);
     return () => img.removeEventListener("load", load);
+  });
+  warm(renderer, [[material, null]]).then(() => {
+    if (gone) return;
+    warmed = true;
+    draw();
   });
   const ro = new ResizeObserver(() => {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -135,10 +140,14 @@ export function mountWipe(el: HTMLElement, photos: (HTMLImageElement | null)[]) 
       gone = true;
       ro.disconnect();
       off.forEach((f) => f());
-      maps.forEach((t) => t.dispose());
+      maps.forEach((t) => {
+        t?.dispose();
+        t?.image.close();
+      });
       quad.geometry.dispose();
       material.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // phones allow about eight contexts, and a disposed one keeps its place until it is collected
       canvas.remove();
     },
   };

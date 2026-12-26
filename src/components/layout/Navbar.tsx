@@ -9,6 +9,7 @@ import { useLenis } from "@/lib/motion/LenisProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { JOIN_URL, LINKS } from "./nav-links";
 import LiquidGlass from "@/components/optics/LiquidGlass";
+import { page } from "@/components/optics/rest";
 import NavLens from "./NavLens";
 import s from "./navbar.module.css";
 import SoundToggle from "@/components/sound/SoundToggle";
@@ -39,7 +40,7 @@ export default function Navbar() {
       gsap.to(bar.current, { yPercent: away ? -150 : 0, duration: 0.7, overwrite: true });
     };
     const onScroll = () => {
-      const y = scrollY;
+      const y = page.y;
       const hide = y > last && y > 300 && !openRef.current;
       if (Math.abs(y - last) > 3) tuck.current(hide);
       beam.current!.style.transform = `scaleX(${Math.min(1, y / length).toFixed(4)})`;

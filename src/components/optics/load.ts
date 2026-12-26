@@ -1,19 +1,29 @@
+import { rest } from "./rest";
+
 /** Scenes further down, built one at a time while the page rests, so none has to be built mid-scroll. */
-const waiting: (() => Promise<void>)[] = [];
+type Job = { go: () => Promise<void>; el: Element };
+const waiting: Job[] = [];
 let pumping = false;
 
+const away = ({ el }: Job) => {
+  const b = el.getBoundingClientRect();
+  return Math.max(b.top - innerHeight, -b.bottom, 0);
+};
+
 const pump = () => {
-  if (pumping || matchMedia("(pointer: coarse)").matches) return; // phones have less memory to spare: there, build when near
+  if (pumping) return;
   pumping = true;
-  let y = scrollY;
   const step = async () => {
-    const resting = scrollY === y && !document.hidden && document.readyState === "complete";
-    y = scrollY;
-    if (resting) await waiting.shift()?.();
-    if (waiting.length) setTimeout(step, 350);
+    if (waiting.length && rest(180) && !document.hidden && document.readyState === "complete") {
+      // the nearest first: it is the one that may be needed next
+      const next = waiting.reduce((a, b) => (away(b) < away(a) ? b : a));
+      waiting.splice(waiting.indexOf(next), 1);
+      await next.go();
+    }
+    if (waiting.length) setTimeout(step, 220);
     else pumping = false;
   };
-  setTimeout(step, 1500);
+  setTimeout(step, 900);
 };
 
 /**
@@ -35,17 +45,17 @@ export function load3d<M>(get: () => Promise<M>, mount: (m: M) => () => void, ne
       if (!dead) stop = mount(m);
     } catch {} // no WebGL: the page stands on its own
   };
-  if (near) {
-    io = new IntersectionObserver(([e]) => e.isIntersecting && void go(), { rootMargin: "120% 0px" });
+  const job = near && { go, el: near };
+  if (near && job) {
+    io = new IntersectionObserver(([e]) => e.isIntersecting && void go(), { rootMargin: "60% 0px" });
     io.observe(near);
-    waiting.push(go);
+    waiting.push(job);
     pump();
   } else void go();
   return () => {
     dead = true;
     io?.disconnect();
-    const i = waiting.indexOf(go);
-    if (i >= 0) waiting.splice(i, 1);
+    if (job && waiting.includes(job)) waiting.splice(waiting.indexOf(job), 1);
     stop?.();
   };
 }
