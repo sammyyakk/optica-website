@@ -15,6 +15,11 @@ const FOLLOW = [
   { icon: "linkedin", href: "https://www.linkedin.com/company/bvp-optica/" },
   { icon: "twitter", href: "https://twitter.com/bvpoptica" },
 ] as const;
+const CONTACT = [
+  { label: "General", email: "contact@bvpoptica.com" },
+  { label: "Sponsorship", email: "outreach@bvpoptica.com" },
+  { label: "Presidents", email: "president@bvpoptica.com" },
+];
 const ELSEWHERE = [
   { name: "OptiArchitects", href: "/optiarchitects" },
   { name: "Optica", href: "https://www.optica.org/" },
@@ -65,6 +70,24 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
+        <address className="wrap relative mt-10 not-italic md:mt-14">
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:flex lg:justify-between">
+            {CONTACT.map(({ label, email }) => (
+              <div key={email}>
+                <dt className="text-mist">{label}</dt>
+                <dd><a href={`mailto:${email}`} className={`${f.small} text-lg`}>{email}</a></dd>
+              </div>
+            ))}
+            <div>
+              <dt className="text-mist">Find us</dt>
+              <dd>
+                <a href="https://www.google.com/maps/search/?api=1&query=Bharati+Vidyapeeth%27s+College+of+Engineering+Paschim+Vihar+New+Delhi" target="_blank" rel="noopener noreferrer" className={`${f.small} max-w-[30ch] text-lg leading-snug`}>
+                  Bharati Vidyapeeth&apos;s College of Engineering, Paschim Vihar, New Delhi
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </address>
         <div className="wrap relative mt-10 flex flex-col gap-8 md:mt-12 md:flex-row md:items-center md:justify-between">
           <ul className="flex gap-3">
             {FOLLOW.map(({ icon, href }) => (
@@ -75,7 +98,6 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <p className="max-w-[34ch] text-paper/90 md:text-center">Bharati Vidyapeeth&apos;s College of Engineering, Paschim Vihar, New Delhi</p>
           <ul className="flex flex-wrap gap-x-7">
             {ELSEWHERE.map((l) => (
               <li key={l.name}>
